@@ -2,9 +2,14 @@
 //  Clase Máster UNIR — Cómo construyo aplicaciones nativas y AI Native
 //  con dbv-specs-ops + dbv-tauri-starter
 //  Autor: David Bueno Vallejo · Licencia MIT
-//  Todo el documento usa solo primitivas de Typst (sin paquetes de Universe),
-//  así que compila sin conexión.
+//  Paquetes de Typst Universe: fletcher (diagramas con flechas) y codly
+//  (bloques de código). Tras la primera compilación quedan en la caché local
+//  y el documento compila sin conexión.
 // ============================================================================
+
+#import "@preview/fletcher:0.6.0" as fletcher: diagram, node, edge
+#import "@preview/codly:2.0.0" as codly
+#import "@preview/codly-languages:0.1.10": codly-languages
 
 // ---------------------------------------------------------------- Paleta ----
 #let marino  = rgb("#0f2a4a")
@@ -25,10 +30,11 @@
 #set list(marker: text(fill: azul)[▸])
 #set enum(numbering: n => text(fill: azul, weight: "bold")[#n.])
 
-#show raw.where(block: true): it => block(
-  fill: rgb("#f6f8fa"), stroke: 0.6pt + rgb("#d0d7de"), radius: 6pt, inset: 9pt, width: 100%,
-  text(size: 8.2pt, it),
-)
+// Bloques de código con codly: tema claro, icono del lenguaje y números de línea.
+#show: codly.lang-set_(languages: codly-languages)
+#show: codly.theme("github-light", accent: rgb("#1d6fd6"))
+#show raw.where(block: true): set text(size: 8pt)
+#show raw.where(block: true): codly.new
 #show raw.where(block: false): it => box(
   fill: fondo, inset: (x: 3pt), outset: (y: 2pt), radius: 2pt,
   text(fill: marino, size: 0.92em, it),
@@ -91,6 +97,31 @@
     #if sub != none [ \ #text(fill: gris, size: 8pt, sub)]
   ],
 )
+
+// Nodos para los diagramas de fletcher (relleno sólido o claro con borde).
+#let fn(pos, color, titulo, sub: none, name: none, width: 3.6cm, ..args) = node(
+  pos,
+  box(width: width - 14pt, {
+    set par(justify: false)
+    text(fill: white, weight: "bold", size: 9.5pt, titulo)
+    if sub != none { linebreak(); text(fill: white.transparentize(12%), size: 7.6pt, sub) }
+  }),
+  fill: color, stroke: none, shape: "rect", corner-radius: 6pt, inset: 7pt,
+  name: name, ..args,
+)
+#let fn-claro(pos, color, titulo, sub: none, name: none, width: 3.6cm, ..args) = node(
+  pos,
+  box(width: width - 14pt, {
+    set par(justify: false)
+    text(fill: color.darken(30%), weight: "bold", size: 9.5pt, titulo)
+    if sub != none { linebreak(); text(fill: gris, size: 7.6pt, sub) }
+  }),
+  fill: color.lighten(88%), stroke: 1.2pt + color, shape: "rect", corner-radius: 6pt, inset: 7pt,
+  name: name, ..args,
+)
+// Arista con etiqueta pequeña sobre fondo blanco.
+#let fe(..args, stroke: 1.1pt + gris) = edge(..args, stroke: stroke, label-fill: white)
+#let et(cuerpo) = text(size: 7.8pt, fill: gris, cuerpo)
 
 #let derecha = align(center + horizon, text(size: 18pt, fill: gris)[➜])
 #let abajo   = align(center, text(size: 18pt, fill: gris)[⬇])
@@ -266,41 +297,45 @@
 
 == El ciclo de vida: seis comandos
 
-#v(4pt)
-#let fase(color, cmd, nombre, sale) = block(width: 100%, breakable: false)[
-  #box(width: 100%, fill: color, radius: (top: 8pt), inset: 7pt,
-    align(center, text(fill: white, weight: "black", size: 8.5pt, raw(cmd))))
-  #v(-12pt)
-  #box(width: 100%, height: 74pt, fill: color.lighten(88%), radius: (bottom: 8pt), inset: 7pt)[
-    #align(center, text(weight: "bold", size: 9pt, fill: color.darken(30%), nombre))
-    #v(-4pt)
-    #set text(size: 7.8pt)
-    #set par(justify: false)
-    #sale
-  ]
-]
-
-#grid(columns: (1fr, auto, 1fr, auto, 1fr, auto, 1fr, auto, 1fr, auto, 1fr), column-gutter: 2pt, align: horizon,
-  fase(azul, "/spec", [Especificar], [Requisitos (RF) con criterios de aceptación. *Spec before code.*]),
-  text(fill: gris)[›],
-  fase(cian, "/plan", [Planificar], [Revisión de arquitecto adversaria, riesgos y plan por tareas.]),
-  text(fill: gris)[›],
-  fase(verde, "/build", [Construir], [Implementación incremental, por pasos pequeños.]),
-  text(fill: gris)[›],
-  fase(naranja, "/test", [Probar], [Tests y *evals* obligatorios; cifras medidas.]),
-  text(fill: gris)[›],
-  fase(morado, "/code-simplify", [Simplificar], [Revisión por pases y refactor sin cambiar conducta.]),
-  text(fill: gris)[›],
-  fase(rojo, "/ship", [Publicar], [Versión, changelog, tag, release y tiendas.]),
+#v(2pt)
+#let fase(pos, color, cmd, nombre, sale, name) = node(
+  pos,
+  box(width: 5.1cm - 16pt, {
+    set par(justify: false)
+    box(fill: color, radius: 10pt, inset: (x: 7pt, y: 3pt), text(fill: white, weight: "black", size: 8.5pt, raw(cmd)))
+    h(5pt)
+    text(weight: "bold", size: 9.5pt, fill: color.darken(30%), nombre)
+    linebreak()
+    text(size: 7.8pt, sale)
+  }),
+  fill: color.lighten(90%), stroke: 1.2pt + color, shape: "rect", corner-radius: 8pt,
+  inset: 8pt, name: name,
 )
-#v(4pt)
-#block(width: 100%, fill: fondo, radius: 8pt, inset: 8pt)[
-  #align(center)[
-    #text(fill: morado, weight: "bold")[↺ #raw("memory.md") + #raw("task.md")]
-    #text(fill: gris, size: 9pt)[ unen todas las fases: si la sesión se corta, el "Snapshot de Contexto" dice exactamente cómo seguir.]
-    \ #text(size: 9pt, fill: gris)[Fase opcional: ] #chip(gris, raw("/maintain")) #text(size: 9pt, fill: gris)[ para diagnosticar un fallo encontrado en producción.]
-  ]
-]
+#align(center, diagram(
+  spacing: (6mm, 8mm),
+  fase((0, 0), azul, "/spec", [Especificar], [Requisitos (RF) con criterios de aceptación. *Spec before code.*], <spec>),
+  fase((1, 0), cian, "/plan", [Planificar], [Revisión de arquitecto adversaria, riesgos y plan por tareas.], <plan>),
+  fase((2, 0), verde, "/build", [Construir], [Implementación incremental, por pasos pequeños.], <build>),
+  fase((2, 2), naranja, "/test", [Probar], [Tests y *evals* obligatorios; cifras medidas.], <test>),
+  fase((1, 2), morado, "/code-simplify", [Simplificar], [Revisión por pases; refactor sin cambiar la conducta.], <simp>),
+  fase((0, 2), rojo, "/ship", [Publicar], [Versión, changelog, tag, release y tiendas.], <ship>),
+  node((1, 1), {
+    text(fill: white, weight: "bold", size: 9.5pt)[🧠 #raw("memory.md") + #raw("task.md")]
+    linebreak()
+    text(fill: white, size: 7.6pt)[decisiones (ADR) y "Snapshot de Contexto": \ si la sesión se corta, se sigue desde aquí]
+  }, fill: marino, stroke: none, shape: "rect", corner-radius: 8pt, inset: 8pt, width: 6.2cm, name: <mem>),
+  fe(<spec>, <plan>, "-|>"),
+  fe(<plan>, <build>, "-|>"),
+  fe(<build>, <test>, "-|>", et[código \ listo]),
+  fe(<test>, <simp>, "-|>"),
+  fe(<simp>, <ship>, "-|>"),
+  fe(<ship>, <spec>, "-|>", et[siguiente \ versión], stroke: 1.6pt + rojo),
+  fe(<mem>, <plan>, "<|-|>", stroke: (paint: morado, thickness: 1pt, dash: "dashed")),
+  fe(<mem>, <simp>, "<|-|>", stroke: (paint: morado, thickness: 1pt, dash: "dashed")),
+))
+#align(center, text(size: 9pt, fill: gris)[
+  Fase opcional: #chip(gris, raw("/maintain")) para diagnosticar un fallo encontrado en producción y devolverlo al ciclo.
+])
 
 == Las piezas que marcan la diferencia
 
@@ -366,15 +401,15 @@
   ],
   [
     #align(center, text(weight: "bold", fill: marino)[Arquitectura])
-    #v(-2pt)
-    #nodo(gris, [💻 Sistema operativo], sub: [Windows · macOS · Linux])
-    #abajo
-    #nodo(naranja, [🦀 Núcleo en Rust], sub: [comandos #raw("#[tauri::command]") · ficheros · red · keyring])
-    #v(-2pt)
-    #align(center, text(size: 9pt, fill: gris)[⇅ puente IPC: #raw("invoke()") y eventos])
-    #v(-2pt)
-    #nodo(azul, [🌐 Interfaz en el WebView del sistema], sub: [HTML · CSS · JS (IIFE, sin bundler)])
-    #v(6pt)
+    #align(center, diagram(
+      spacing: (4mm, 9mm),
+      fn((0, 0), gris, [💻 Sistema operativo], sub: [Windows · macOS · Linux], name: <so>, width: 7.4cm),
+      fn((0, 1), naranja, [🦀 Núcleo en Rust], sub: [comandos #raw("#[tauri::command]") · ficheros · red · keyring], name: <rust>, width: 7.4cm),
+      fn((0, 2), azul, [🌐 Interfaz en el WebView del sistema], sub: [HTML · CSS · JS (IIFE, sin bundler)], name: <web>, width: 7.4cm),
+      fe(<so>, <rust>, "-|>", et[arranca]),
+      fe(<web>, <rust>, "<|-|>", et[#raw("invoke()") ⇄ eventos]),
+    ))
+    #v(4pt)
     #text(size: 8.5pt, fill: gris)[*Regla de oro:* el código de la app no debería tener `if windows…`. Lo que cambia por plataforma se resuelve en el *empaquetado*.]
   ],
 )
@@ -416,7 +451,7 @@
 #grid(columns: (1fr, 1fr), gutter: 10pt,
   [
     #text(weight: "bold", fill: naranja)[🦀 Backend (Rust) — `src-tauri/src/lib.rs`]
-    ```rust
+    #codly.new(```rust
     #[tauri::command]
     fn saludar(nombre: &str) -> String {
         format!("¡Hola, {nombre}, desde Rust!")
@@ -424,11 +459,11 @@
 
     // y se registra al construir la app:
     .invoke_handler(tauri::generate_handler![saludar])
-    ```
+    ```, highlighted: ((line: 1), (line: 7)))
   ],
   [
     #text(weight: "bold", fill: azul)[🌐 Frontend (JS) — `src/app.js`]
-    ```js
+    #codly.new(```js
     (function () {
       const { invoke } = window.__TAURI__.core;
       document.querySelector('#btn')
@@ -438,7 +473,7 @@
           console.log(msg);
         });
     })();
-    ```
+    ```, highlighted: ((line: 5),))
   ],
 )
 #text(size: 9pt, fill: gris)[El paso que todo el mundo olvida: declarar los *permisos* (`capabilities`) que la ventana tiene sobre cada comando. Está explicado en `TAURI_TUTORIAL.md` de la plantilla.]
@@ -457,45 +492,51 @@
     Yo trabajo *solo con el PC*: escribo, pruebo en Windows, y al subir un tag las máquinas de Linux y Mac hacen su parte.
   ],
   [
-    #nodo(marino, [💻 Mi PC con Windows], sub: [código · tests · .msix para la Store])
-    #abajo
-    #nodo(gris, [#raw("git tag v0.15.1") · #raw("git push --tags")])
-    #abajo
-    #nodo(naranja, [⚙️ GitHub Actions], sub: [se dispara con cada tag #raw("v*.*.*")])
+    #cifra(naranja, [1 tag], [se convierte en instaladores para  Windows, macOS y Linux])
+    #v(-4pt)
+    #cifra(verde, [0 Mac · 0 Linux], [máquinas propias necesarias: \ compilan los *runners* de GitHub])
   ],
 )
 
 == El flujo completo de una versión
 
-#v(4pt)
-#grid(columns: (1fr, 1fr, 1fr), gutter: 10pt,
-  nodo(rgb("#E95420"), [🐧 release-linux.yml], sub: [runner #raw("ubuntu-22.04")]),
-  nodo(rgb("#222222"), [🍎 release-macos.yml], sub: [runner #raw("macos-latest") (Apple Silicon)]),
-  nodo(rgb("#0078D7"), [🪟 Windows], sub: [en el PC: .msixbundle \ (o release-windows.yml)]),
-)
-#grid(columns: (1fr, 1fr, 1fr), gutter: 10pt, abajo, abajo, abajo)
-#grid(columns: (1fr, 1fr, 1fr), gutter: 10pt,
-  nodo-claro(rgb("#E95420"), [.deb + .AppImage], sub: [y .zsync para actualizaciones incrementales]),
-  nodo-claro(rgb("#222222"), [.dmg universal], sub: [Intel + Apple Silicon en un solo binario]),
-  nodo-claro(rgb("#0078D7"), [.msixbundle], sub: [subido a Partner Center]),
-)
-#grid(columns: (1fr, 1fr, 1fr), gutter: 10pt, abajo, abajo, abajo)
-#grid(columns: (2fr, 1fr), gutter: 10pt,
-  nodo(verde, [📦 Borrador acumulativo de GitHub Release], sub: [cada workflow añade sus artefactos al mismo borrador → reviso → *Publish*]),
-  nodo(morado, [🏪 Microsoft Store], sub: [certificación de Microsoft]),
-)
-#grid(columns: (2fr, 1fr), gutter: 10pt, abajo, [])
-#grid(columns: (1fr, 1fr), gutter: 10pt,
-  nodo-claro(naranja, [🍺 update-homebrew-tap.yml], sub: [actualiza la fórmula de Homebrew con el SHA nuevo]),
-  nodo-claro(cian, [📚 Catálogos], sub: [AppImageHub, Uptodown, web del proyecto…]),
-)
+#v(2pt)
+#let lin = rgb("#E95420")
+#let mac = rgb("#222222")
+#let win = rgb("#0078D7")
+#align(center, diagram(
+  spacing: (9mm, 8mm),
+  fn((0, 0), marino, [💻 Mi PC con Windows], sub: [#raw("git tag v0.15.1") \ #raw("git push --tags")], name: <pc>, width: 4.7cm),
+  fn((1, 0), naranja, [⚙️ GitHub Actions], sub: [se dispara con cada tag #raw("v*.*.*")], name: <gha>, width: 4.7cm),
+  fn((0, 1), lin, [🐧 release-linux.yml], sub: [runner #raw("ubuntu-22.04")], name: <lin>, width: 4.7cm),
+  fn((1, 1), mac, [🍎 release-macos.yml], sub: [runner #raw("macos-latest") (Apple Silicon)], name: <mac>, width: 4.7cm),
+  fn((2, 1), win, [🪟 Windows, en mi PC], sub: [empaquetado en local \ (o #raw("release-windows.yml"))], name: <win>, width: 4.7cm),
+  fn-claro((0, 2), lin, [.deb + .AppImage], sub: [y .zsync para actualizar por partes], name: <deb>, width: 4.7cm),
+  fn-claro((1, 2), mac, [.dmg universal], sub: [Intel + Apple Silicon en un binario], name: <dmg>, width: 4.7cm),
+  fn-claro((2, 2), win, [.msixbundle], sub: [firmado por la Store], name: <msix>, width: 4.7cm),
+  fn((0.5, 3), verde, [📦 Borrador acumulativo de GitHub Release], sub: [cada workflow añade sus artefactos → reviso → *Publish*], name: <rel>, width: 9cm),
+  fn((2, 3), morado, [🏪 Microsoft Store], sub: [Partner Center · certificación], name: <store>, width: 4.7cm),
+  fn-claro((0, 4), naranja, [🍺 Homebrew tap], sub: [#raw("update-homebrew-tap.yml") pone el SHA nuevo], name: <brew>, width: 4.7cm),
+  fn-claro((1, 4), cian, [📚 Catálogos], sub: [AppImageHub, Uptodown, web…], name: <cat>, width: 4.7cm),
+  fe(<pc>, <gha>, "-|>", stroke: 1.8pt + naranja),
+  fe(<gha>, <lin>, "-|>"),
+  fe(<gha>, <mac>, "-|>"),
+  fe(<lin>, <deb>, "-|>"),
+  fe(<mac>, <dmg>, "-|>"),
+  fe(<win>, <msix>, "-|>"),
+  fe(<deb>, <rel>, "-|>"),
+  fe(<dmg>, <rel>, "-|>"),
+  fe(<msix>, <store>, "-|>", et[subida]),
+  fe(<rel>, <brew>, "-|>"),
+  fe(<rel>, <cat>, "-|>"),
+))
 
 == El esqueleto de un workflow
 
 #grid(columns: (1.25fr, 1fr), gutter: 12pt,
   [
     #set text(size: 0.92em)
-    ```yaml
+    #codly.new(```yaml
     name: Release macOS
     on:
       push:
@@ -521,19 +562,20 @@
               args: --target universal-apple-darwin
               releaseDraft: true
               includeUpdaterJson: false
-    ```
+    ```, highlighted: ((line: 12, color: rgb("#fde2c4")), (line: 14, color: rgb("#fde2c4")), (line: 19, color: rgb("#fde2c4")), (line: 23, color: rgb("#fde2c4")), (line: 25, color: rgb("#fde2c4"))))
   ],
   [
     #tarjeta(naranja, [Lecciones que costaron horas], icono: "⚠️")[
       #set text(size: 9pt)
-      + *`macos-latest` es Apple Silicon:* sin `universal-apple-darwin`, un Mac Intel no puede abrir tu app.
-      + *El `GITHUB_TOKEN` es de solo lectura* por defecto: concede `contents: write` solo al workflow que sube artefactos.
+      + *`macos-latest` es Apple Silicon* (l. 12, 19, 23): sin `universal-apple-darwin`, un Mac Intel no puede abrir tu app.
+      + *El `GITHUB_TOKEN` es de solo lectura* por defecto (l. 14): concede `contents: write` solo al workflow que sube artefactos.
       + *Lee la versión de `tauri.conf.json`*, no del tag: así puedes relanzar el workflow a mano.
-      + *Sin claves de firma, los artefactos del actualizador rompen el build*: desactívalos explícitamente.
+      + *Sin claves de firma, los artefactos del actualizador rompen el build* (l. 25): desactívalos explícitamente.
       + *En Linux, prueba el AppImage reempaquetado:* el workflow comprueba que los sidecars arrancan y que los permisos son correctos (lo exigía AppImageHub).
     ]
     #v(4pt)
-    #text(size: 8.5pt, fill: gris)[Todo esto está documentado en `dbv-specs-ops/docs/NATIVE_APPS_RELEASE_CI.md`, y los workflows ya vienen hechos en la plantilla.]
+    #set par(justify: false)
+    #text(size: 8.5pt, fill: gris)[Las líneas en ámbar son las de cada lección. Todo está documentado en `dbv-specs-ops/docs/NATIVE_APPS_RELEASE_CI.md`, y los workflows ya vienen hechos en la plantilla.]
   ],
 )
 
@@ -546,28 +588,31 @@
 
 == Dos direcciones: la app usa la IA… y la IA usa la app
 
-#grid(columns: (1fr, 1fr), gutter: 12pt,
-  block(width: 100%, fill: azul.lighten(90%), radius: 10pt, inset: 12pt)[
-    #align(center, text(weight: "black", size: 13pt, fill: azul)[➡️ La app usa la IA])
-    #v(-4pt)
-    #align(center, text(size: 9pt, fill: gris)[panel de IA dentro de la aplicación])
-    #nodo(cian, [🏠 Modelos locales], sub: [Ollama · LM Studio · servidor propio \ *tus datos no salen del PC*])
-    #v(3pt)
-    #nodo(azul, [☁️ API en la nube], sub: [Anthropic · OpenAI · Gemini · OpenRouter \ clave en el almacén del sistema])
-    #v(3pt)
-    #nodo(marino, [🎟️ Tu suscripción vía ACP], sub: [Claude Code · Codex · Gemini CLI · Copilot \ *sin pagar tokens aparte*])
-  ],
-  block(width: 100%, fill: morado.lighten(90%), radius: 10pt, inset: 12pt)[
-    #align(center, text(weight: "black", size: 13pt, fill: morado)[⬅️ La IA usa la app])
-    #v(-4pt)
-    #align(center, text(size: 9pt, fill: gris)[servidor MCP integrado en el ejecutable])
-    #nodo(morado, [🤖 Cualquier agente externo], sub: [Claude Desktop · Claude Code · Cursor · Gemini CLI…])
-    #align(center, text(size: 9pt, fill: morado)[⇅ MCP sobre stdio (JSON-RPC)])
-    #nodo(morado.darken(20%), [⚙️ #raw("mi-app --mcp --project <carpeta>")], sub: [el *mismo* ejecutable, en modo servidor])
-    #align(center, text(size: 9pt, fill: morado)[⬇])
-    #nodo-claro(morado, [🧰 Las capacidades de la app], sub: [compilar, renderizar, buscar, generar, controlar…])
-  ],
-)
+#align(center, diagram(
+  spacing: (10mm, 7mm),
+  node((0, -1), text(weight: "black", size: 12pt, fill: azul)[➡️ La app usa la IA], stroke: none),
+  node((2, -1), text(weight: "black", size: 12pt, fill: morado)[⬅️ La IA usa la app], stroke: none),
+  fn((0, 0), cian, [🏠 Modelos locales], sub: [Ollama · LM Studio · servidor propio \ *tus datos no salen del PC*], name: <loc>, width: 4.6cm),
+  fn((0, 1), azul, [☁️ API en la nube], sub: [Anthropic · OpenAI · Gemini · OpenRouter \ clave en el almacén del sistema], name: <api>, width: 4.6cm),
+  fn((0, 2), marino, [🎟️ Tu suscripción vía ACP], sub: [Claude Code · Codex · Gemini CLI · Copilot \ *sin pagar tokens aparte*], name: <acp>, width: 4.6cm),
+  node((1, 1), {
+    set par(justify: false)
+    text(size: 22pt)[🖥️]
+    linebreak()
+    text(weight: "black", size: 11pt, fill: marino)[Tu app]
+    linebreak()
+    text(size: 7.6pt, fill: gris)[Tauri v2 \ panel de IA \ modo #raw("--mcp")]
+  }, fill: amarillo.lighten(75%), stroke: 2pt + amarillo, shape: "rect", corner-radius: 10pt, inset: 9pt, width: 3cm, name: <app>),
+  fn((2, 0), morado, [🤖 Agentes externos], sub: [Claude Desktop · Claude Code \ Cursor · Gemini CLI…], name: <ag>, width: 4.6cm),
+  fn((2, 1), morado.darken(25%), [⚙️ #raw("mi-app --mcp")], sub: [el *mismo* ejecutable, \ en modo servidor], name: <mcp>, width: 4.6cm),
+  fn-claro((2, 2), morado, [🧰 Capacidades de la app], sub: [compilar, renderizar, buscar, \ generar, controlar…], name: <cap>, width: 4.6cm),
+  fe(<app>, <loc>, "-|>", et[HTTP], stroke: 1.3pt + azul),
+  fe(<app>, <api>, "-|>", et[HTTP], stroke: 1.3pt + azul),
+  fe(<app>, <acp>, "-|>", et[ACP], stroke: 1.3pt + azul),
+  fe(<ag>, <mcp>, "<|-|>", et[MCP · stdio], stroke: 1.3pt + morado),
+  fe(<mcp>, <app>, "--", stroke: (paint: morado, thickness: 1.3pt, dash: "dashed")),
+  fe(<mcp>, <cap>, "-|>", stroke: 1.3pt + morado),
+))
 
 #v(6pt)
 #idea[
@@ -576,7 +621,7 @@
 
 == ¿Qué es MCP?
 
-#grid(columns: (1.2fr, 1fr), gutter: 12pt,
+#block(breakable: false, grid(columns: (1.2fr, 1fr), gutter: 12pt,
   [
     El *Model Context Protocol* es un estándar abierto para que los asistentes de IA se conecten a herramientas y datos externos. Es como un *"USB-C para la IA"*: escribes el servidor una vez y lo usan *todos* los clientes compatibles.
 
@@ -601,7 +646,7 @@
     ```
     #text(size: 8.5pt, fill: gris)[La propia app muestra este bloque en *Ajustes*, con la ruta real del ejecutable, *listo para copiar*.]
   ],
-)
+))
 
 == Ejemplo 1 · DBV Typst Editor: la IA escribe, la app compila y renderiza
 
@@ -616,15 +661,17 @@ Un agente externo ya sabe leer y escribir ficheros. Lo que *no* tiene es lo que 
   tarjeta(cian, raw("list_bibliography"))[#set text(size: 9pt); Claves reales del `.bib`: *cita solo lo que existe*.],
 )
 #v(4pt)
-#grid(columns: (1fr, auto, 1fr, auto, 1fr, auto, 1fr), column-gutter: 4pt, align: horizon,
-  nodo(morado, [✍️ El agente edita], sub: [con su propio acceso a ficheros]),
-  derecha,
-  nodo(azul, [🔨 compile_project], sub: [errores con línea]),
-  derecha,
-  nodo(cian, [👁️ render_page], sub: [¿se ve bien?]),
-  derecha,
-  nodo(verde, [✅ Corrige y repite], sub: [hasta que compila y se ve bien]),
-)
+#align(center, diagram(
+  spacing: (7mm, 6mm),
+  fn((0, 0), morado, [✍️ El agente edita], sub: [con su propio acceso \ a los ficheros], name: <ed>, width: 3.4cm),
+  fn((1, 0), azul, [🔨 #raw("compile_project")], sub: [errores con \ fichero y línea], name: <co>, width: 3.4cm),
+  fn((2, 0), cian, [👁️ #raw("render_page")], sub: [¿se ve bien \ la página?], name: <re>, width: 3.4cm),
+  fn((3, 0), verde, [✅ Listo], sub: [compila y \ se ve bien], name: <ok>, width: 3.4cm),
+  fe(<ed>, <co>, "-|>"),
+  fe(<co>, <re>, "-|>"),
+  fe(<re>, <ok>, "-|>", et[sí]),
+  fe(<re>, <ed>, "-|>", et[no: corrige y repite], bend: 35deg, stroke: 1.4pt + rojo),
+))
 #v(2pt)
 #text(size: 8.5pt, fill: gris)[Resultado medido en las evals: *0 paquetes inventados* en 10 ejecuciones con el catálogo real de Universe.]
 
@@ -640,17 +687,16 @@ Un agente externo ya sabe leer y escribir ficheros. Lo que *no* tiene es lo que 
     - *Caja negra*: herramientas `session_*` para que la IA analice con datos lo que pasó mientras jugabas.
   ],
   [
-    #nodo(morado, [🤖 Claude Code / Cursor / Gemini CLI])
-    #align(center, text(size: 9pt, fill: morado)[⇅ MCP (stdio)])
-    #nodo(marino, [🎮 #raw("dbv-unreal-ai --mcp")])
-    #grid(columns: (1fr, 1fr), gutter: 6pt,
-      align(center, text(size: 9pt, fill: gris)[⇅ MCP HTTP]),
-      align(center, text(size: 9pt, fill: gris)[⇅ API]),
-    )
-    #grid(columns: (1fr, 1fr), gutter: 6pt,
-      nodo-claro(marino, [Editor Unreal 5.8/5.9], sub: [Python · C++ · toolsets]),
-      nodo-claro(naranja, [Tripo · World Labs], sub: [modelos y mundos 3D]),
-    )
+    #align(center, diagram(
+      spacing: (4mm, 9mm),
+      fn((0.5, 0), morado, [🤖 Claude Code / Cursor / Gemini CLI], name: <ag>, width: 6.8cm),
+      fn((0.5, 1), marino, [🎮 #raw("dbv-unreal-ai --mcp")], sub: [valida, enseña el diff y pide permiso], name: <ua>, width: 6.8cm),
+      fn-claro((0, 2), marino, [Editor Unreal 5.8/5.9], sub: [Python · C++ · toolsets], name: <ue>, width: 3.7cm),
+      fn-claro((1, 2), naranja, [Tripo · World Labs], sub: [modelos y mundos 3D], name: <tr>, width: 3.7cm),
+      fe(<ag>, <ua>, "<|-|>", et[MCP · stdio], stroke: 1.3pt + morado),
+      fe(<ua>, <ue>, "<|-|>", et[MCP HTTP]),
+      fe(<ua>, <tr>, "<|-|>", et[API]),
+    ))
     #v(4pt)
     #block(fill: rojo.lighten(88%), radius: 6pt, inset: 8pt, width: 100%)[
       #set text(size: 8.8pt)
@@ -659,7 +705,6 @@ Un agente externo ya sabe leer y escribir ficheros. Lo que *no* tiene es lo que 
   ],
 )
 
-#pagebreak()
 == Principios de diseño de un servidor MCP en una app DBV
 
 #grid(columns: (1fr, 1fr, 1fr), gutter: 8pt,
@@ -694,30 +739,24 @@ Un agente externo ya sabe leer y escribir ficheros. Lo que *no* tiene es lo que 
 
 == El efecto volante: lo que aprende una, lo aprenden todas
 
-#v(4pt)
-#align(center)[
-  #box(width: 62%)[
-    #nodo(marino, [⚡ dbv-specs-ops], sub: [metodología + lecciones generalizadas en docs/])
-  ]
-]
-#grid(columns: (1fr, 1fr), gutter: 10pt,
-  align(center, text(size: 9pt, fill: gris)[⬇ #raw("git subtree") (sincronización semanal)]),
-  align(center, text(size: 9pt, fill: gris)[⬆ cada lección vuelve al framework]),
-)
-#align(center)[
-  #box(width: 62%)[
-    #nodo(verde, [🧩 dbv-tauri-starter], sub: [Tauri v2 · IA · CI · tests · MCP])
-  ]
-]
 #v(2pt)
-#align(center, text(size: 14pt, fill: gris)[⬇ ⬇ ⬇ ⬇])
-#grid(columns: (1fr, 1fr, 1fr, 1fr), gutter: 8pt,
-  nodo(cian, [📖 dbv-md-reader], sub: [de aquí nació la plantilla]),
-  nodo(azul, [📝 dbv-typst-editor], sub: [editor + IA + MCP]),
-  nodo(morado, [🎮 dbv-unreal-ai], sub: [IA + Unreal + 3D]),
-  box(width: 100%, stroke: (paint: amarillo, thickness: 2pt, dash: "dashed"), radius: 7pt, inset: 8pt,
-    align(center)[#text(weight: "black", fill: naranja)[⭐ TU APP] \ #text(size: 8pt, fill: gris)[mismas posibilidades]]),
-)
+#align(center, diagram(
+  spacing: (5mm, 11mm),
+  fn((1.5, 0), marino, [⚡ dbv-specs-ops], sub: [metodología + lecciones generalizadas en #raw("docs/")], name: <fw>, width: 7cm),
+  fn((1.5, 1), verde, [🧩 dbv-tauri-starter], sub: [Tauri v2 · IA · CI · tests · MCP], name: <st>, width: 7cm),
+  fn((0, 2), cian, [📖 dbv-md-reader], sub: [de aquí nació la plantilla], name: <md>, width: 3.7cm),
+  fn((1, 2), azul, [📝 dbv-typst-editor], sub: [editor + IA + MCP], name: <ty>, width: 3.7cm),
+  fn((2, 2), morado, [🎮 dbv-unreal-ai], sub: [IA + Unreal + 3D], name: <un>, width: 3.7cm),
+  node((3, 2), box(width: 3.7cm - 16pt)[#text(weight: "black", fill: naranja)[⭐ TU APP] \ #text(size: 7.6pt, fill: gris)[las mismas posibilidades]],
+    stroke: (paint: amarillo, thickness: 2pt, dash: "dashed"), fill: amarillo.lighten(85%), shape: "rect", corner-radius: 6pt, inset: 8pt, name: <tu>),
+  fe(<fw>, <st>, "-|>", et[#raw("git subtree") · cada lunes], stroke: 1.5pt + verde),
+  fe(<st>, <md>, "-|>", stroke: 1.2pt + verde),
+  fe(<st>, <ty>, "-|>", stroke: 1.2pt + verde),
+  fe(<st>, <un>, "-|>", stroke: 1.2pt + verde),
+  fe(<st>, <tu>, "-|>", stroke: 1.2pt + verde),
+  fe(<md>, <fw>, "-|>", et[lecciones \ aprendidas], bend: 45deg, stroke: 1.6pt + naranja),
+  fe(<tu>, <fw>, "-|>", et[y las \ vuestras], bend: -45deg, stroke: (paint: naranja, thickness: 1.6pt, dash: "dashed")),
+))
 
 #v(8pt)
 #grid(columns: (1fr, 1fr), gutter: 12pt,

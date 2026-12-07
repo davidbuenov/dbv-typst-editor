@@ -49,6 +49,7 @@
 - [Empaquetado y publicación](#-empaquetado-y-publicación)
 - [Changelog](#-changelog)
 - [Referencias](#-referencias)
+- [Apoyar el proyecto](#-te-ha-ahorrado-horas-de-trabajo)
 - [Licencia](#-licencia)
 - [Agradecimientos](#-agradecimientos)
 - [Autor y Créditos](#-autor-y-créditos)
@@ -379,6 +380,16 @@ El changelog se mantiene en los dos idiomas: [Español](./dbv-specs-ops/CHANGELO
 ## 📚 Referencias
 
 - **Voynov, A., Corbi, A., López-Oliver, P., & Gil, D. (2026).** [*Typst: A Modern Typesetting Engine for Science*](https://doi.org/10.9781/ijimai.2026.2269). *International Journal of Interactive Multimedia and Artificial Intelligence, 9*(7), 107–120. Revisión sistemática del ecosistema Typst (motor, lenguaje, paquetes de Typst Universe, adopción) con estudios de caso en Física, Matemáticas e Informática. La Sección XI ("Application of Typst for Computer Science") cataloga paquetes de diagramación — Fletcher/Matofletcher (diagramas de flujo), CeTZ (árboles, gráficos), Diagraph (DOT/Graphviz vía Wasm), Pintora/Pintorita (diagramas de actividad, clases, ER), Chronos (diagramas de secuencia), Gantty/Timeliney (Gantt) y Kantan (tableros Kanban) — que sirven de mapa de referencia para valorar futuras integraciones en el editor. Uno de sus autores, **Alberto Corbi**, es colaborador de este proyecto (ver la sección de Autor y Créditos más abajo).
+
+---
+
+## ☕ ¿Te ha ahorrado horas de trabajo?
+
+Esta aplicación es y seguirá siendo **100 % gratuita y de código abierto**. Si te ha resultado útil, ayudas muchísimo dejando una **⭐ estrella en GitHub** o compartiéndola con alguien a quien le venga bien.
+
+Y si sientes que has encontrado el editor de Typst de tu vida, te está ahorrando muchas horas de trabajo, estás deseando agradecérselo al programador… y no puedes evitar pulsarlo 😄:
+
+[![Donar con PayPal](https://img.shields.io/badge/Donar-PayPal-00457C?style=flat&logo=paypal&logoColor=white)](https://www.paypal.com/donate?hosted_button_id=J5DXQN5VCBTVE)
 
 ---
 

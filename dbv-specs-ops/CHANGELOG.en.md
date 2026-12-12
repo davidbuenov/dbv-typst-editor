@@ -13,6 +13,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+
+- **Connecting an AI in the Microsoft Store version.** Connecting, for example, Antigravity or Claude Code could fail with "The system cannot move the file to a different disk drive (os error 17)", and the connection was not saved. Now, if Windows does not allow the temporary file to be renamed, the app writes the file directly. This applies to connections, conversations and the cached Typst Universe catalog.
+
 ---
 
 ## [0.15.1] - 2026-11-22

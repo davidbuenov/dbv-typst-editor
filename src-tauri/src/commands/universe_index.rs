@@ -221,8 +221,7 @@ pub fn save_cache(dir: &std::path::Path, raw: &[u8]) -> std::io::Result<()> {
     std::fs::create_dir_all(dir)?;
     let target = dir.join(CACHE_FILE);
     let temporary = dir.join(format!("{CACHE_FILE}.tmp"));
-    std::fs::write(&temporary, raw)?;
-    std::fs::rename(&temporary, &target)
+    crate::ai::connections::replace_file(&temporary, &target, raw)
 }
 
 /// Segundos Unix de la última modificación del índice guardado.

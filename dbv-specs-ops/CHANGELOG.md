@@ -13,6 +13,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Sin publicar] / [Unreleased]
 
+### Fixed
+
+- **Conectar una IA en la versión de Microsoft Store.** Al conectar, por ejemplo, Antigravity o Claude Code podía salir «El sistema no puede mover el archivo a otra unidad de disco (os error 17)» y la conexión no se guardaba. Ahora, si Windows no deja renombrar el fichero temporal, se escribe directamente. Se aplica a las conexiones, a las conversaciones y al catálogo guardado de Typst Universe.
+
 ---
 
 ## [0.15.1] - 2026-11-22

@@ -711,10 +711,13 @@ mod tests {
     }
 
     #[test]
-    fn agent_models_devuelve_modelos_gemini_minimo_3_8_flash() {
+    fn antigravity_siempre_ofrece_modelos_agrupados_y_sin_repetir() {
+        // Si `agy` está instalado, la lista es la suya y cambia con el tiempo: no se comprueba ningún modelo concreto.
         let models = agent_models("antigravity");
-        assert!(models.iter().any(|m| m.contains("3.8-flash") || m.contains("3.8")));
-        assert!(models.contains(&"gemini-3.8-flash".to_string()));
+        assert!(!models.is_empty());
+        assert!(models.iter().all(|m| !m.ends_with("-low") && !m.ends_with("-high")), "el nivel va aparte: {models:?}");
+        let unique: std::collections::HashSet<_> = models.iter().collect();
+        assert_eq!(unique.len(), models.len(), "sin repetir: {models:?}");
     }
 
     #[test]

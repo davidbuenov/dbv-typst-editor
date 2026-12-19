@@ -13,8 +13,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- **Cursor and OpenCode as agents.** “Connect an AI” detects them when installed (`agent acp` or `cursor-agent acp`, and `opencode acp`) and links to their installation page when not.
+
+### Changed
+
+- **Models retired by an agent.** If the saved model is no longer in the agent's list, the settings say so (“no longer available”) instead of showing a different one in its place. Antigravity no longer has a default model: if you do not choose one, it uses its own.
+- **Antigravity questions.** Each answer has its own button, under the title “The agent is asking you”, instead of several identical “Allow once” buttons.
+- **AI accessibility.** The connection guide keeps Tab focus inside and gives it back on closing; the icon buttons of each connection say which one they belong to, and headings in a reply no longer skip levels.
+- **Sync with `dbv-tauri-starter` `template-v0.9.0`.** The canonical AI files are identical to the starter's again. The check with the Typst compiler moves to `project_check.rs` (command `ai_check_project`) and the file filters to `files.rs`. `acp_running`, which nothing used, is removed.
+- **`dbv-specs-ops` framework 2.8.0 → 3.4.0.** The changelogs move to the repository root, and the `dbv-lint`, `doc-audit`, `agent-audit` and `dep-audit` checks run on every commit and in CI.
+
 ### Fixed
 
+- **Agents ask for permission before editing.** Claude Code starts in a mode that edits files without asking, and the application did not change it, so the permission card might never appear. The session now switches to the mode that asks before each message is sent; if the agent has none, the conversation says so.
+- **Claude Code and Codex with Node.js in `C:\Program Files`.** The path was split at the space and the agent did not start on Windows.
 - **Connecting an AI in the Microsoft Store version.** Connecting, for example, Antigravity or Claude Code could fail with "The system cannot move the file to a different disk drive (os error 17)", and the connection was not saved. Now, if Windows does not allow the temporary file to be renamed, the app writes the file directly. This applies to connections, conversations and the cached Typst Universe catalog.
 
 ---
@@ -168,7 +182,7 @@ A built-in, **optional** AI assistant arrives: local (Ollama, LM Studio), in the
 
 ### Added
 
-- **AI usage guide, in the repository and in the help.** New [`docs/IA.en.md`](../docs/IA.en.md) (and its Spanish mirror [`docs/IA.md`](../docs/IA.md)), linked from both READMEs: what must be installed for each route (a local AI with Ollama, LM Studio or your own server such as `llama-server`; cloud with an API key; agents with a subscription, including the exact command DBV launches and the Node.js requirement), how to connect your own OpenAI-compatible server, **the queries that give you the form values** (`ollama list`/`show`/`ps`, `/api/tags`, llama.cpp's `/v1/models` and `/props`, with a PowerShell version) and a table of common problems. The app's Help "AI assistant" section summarizes the same and links to the repository guide in the interface language (`docLink` now accepts `urlEn`).
+- **AI usage guide, in the repository and in the help.** New [`docs/IA.en.md`](./docs/IA.en.md) (and its Spanish mirror [`docs/IA.md`](./docs/IA.md)), linked from both READMEs: what must be installed for each route (a local AI with Ollama, LM Studio or your own server such as `llama-server`; cloud with an API key; agents with a subscription, including the exact command DBV launches and the Node.js requirement), how to connect your own OpenAI-compatible server, **the queries that give you the form values** (`ollama list`/`show`/`ps`, `/api/tags`, llama.cpp's `/v1/models` and `/props`, with a PowerShell version) and a table of common problems. The app's Help "AI assistant" section summarizes the same and links to the repository guide in the interface language (`docLink` now accepts `urlEn`).
 - **The repository website presents the AI and the privacy policy covers it.** `docs/index.html` and `docs/en/index.html` gain the "An AI assistant of your choice" section (eight cards: local or cloud AI, your subscription through agents, proposes-compiles-you-decide, privacy, context control, inline AI, offline documentation, Problems and data) with a link to the usage guide, and the "100% local" stat now says the AI is optional. `privacidad.html` and `privacy.html` (updated 2026-10-02) no longer state, without nuance, that everything happens on the user's machine: they describe what is stored locally (connections without keys, conversations, keys in the system credential store) and the new optional connection to a cloud AI or an agent, which goes directly from the user's machine to the provider they choose, with a prior prompt the first time per project.
 - **AI evaluation (RNF-IA-EVAL).** `npm run eval:ai -- --model <model>` runs the same assistant loop as the app against an Ollama model over a corpus of 32 real Typst tasks (`testfiles/ai-evals/tasks.json`: fixing real compiler errors, converting from LaTeX, tables from CSV, figures and references, multi-file changes, documentation questions), with and without the offline documentation. The judge is the real compiler: the proposal must compile without errors and do what the task asks, without leaving the project. Results with date and model in `testfiles/ai-evals/results/`. Along the way, change blocks tolerate spaces after the separator and the search accepts text with different indentation when the match is unique (small models copy it that way).
 - **Help:** new sections on Problems and documentation, the data viewer and the AI assistant (including what is sent and where). The Ctrl+Shift+I shortcut appears in the shortcut table. `verify:layout` checks the width split with the AI panel open and closed (20/20).

@@ -1,0 +1,2 @@
+# Los hooks son scripts de shell: con CRLF no arrancan en Linux ni macOS.
+.githooks/* text eol=lf

@@ -13,8 +13,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Sin publicar] / [Unreleased]
 
+### Added
+
+- **Cursor y OpenCode como agentes.** «Conectar una IA» los detecta si están instalados (`agent acp` o `cursor-agent acp`, y `opencode acp`) y enlaza a su instalación si no.
+
+### Changed
+
+- **Modelos retirados por un agente.** Si el modelo guardado ya no está en la lista del agente, los ajustes lo dicen («ya no está disponible») en vez de enseñar otro en su lugar. Antigravity deja de tener un modelo por defecto: sin elegir uno, usa el suyo.
+- **Preguntas de Antigravity.** Cada respuesta va en su botón, con el título «El agente te pregunta», en vez de varios botones «Permitir una vez» iguales.
+- **Accesibilidad de la IA.** La guía de conexión no deja salir el foco con Tab y lo devuelve al cerrarse; los botones de icono de cada conexión dicen de cuál son, y los encabezados de una respuesta no se saltan niveles.
+- **Sincronización con `dbv-tauri-starter` `template-v0.9.0`.** Los ficheros canónicos de la IA vuelven a ser idénticos a los del starter. La comprobación con el compilador de Typst pasa a `project_check.rs` (comando `ai_check_project`) y los filtros de ficheros a `files.rs`. Se retira `acp_running`, que no usaba nadie.
+- **Framework `dbv-specs-ops` 2.8.0 → 3.4.0.** Los changelogs pasan a la raíz del repositorio, y las comprobaciones `dbv-lint`, `doc-audit`, `agent-audit` y `dep-audit` corren en cada commit y en la CI.
+
 ### Fixed
 
+- **Los agentes piden permiso antes de editar.** Claude Code arranca en un modo que edita los ficheros sin preguntar, y la aplicación no lo cambiaba, así que la tarjeta de permiso podía no aparecer. Ahora la sesión pasa al modo que pregunta antes de enviar cada mensaje; si el agente no tiene ninguno, la conversación lo avisa.
+- **Claude Code y Codex con Node.js en `C:\Program Files`.** La ruta se partía en el espacio y el agente no arrancaba en Windows.
 - **Conectar una IA en la versión de Microsoft Store.** Al conectar, por ejemplo, Antigravity o Claude Code podía salir «El sistema no puede mover el archivo a otra unidad de disco (os error 17)» y la conexión no se guardaba. Ahora, si Windows no deja renombrar el fichero temporal, se escribe directamente. Se aplica a las conexiones, a las conversaciones y al catálogo guardado de Typst Universe.
 
 ---
@@ -168,7 +182,7 @@ Llega un asistente de IA integrado y **opcional**: local (Ollama, LM Studio), en
 
 ### Added
 
-- **Guía de uso de la IA, en el repositorio y en la ayuda.** Nuevo [`docs/IA.md`](../docs/IA.md) (y su espejo [`docs/IA.en.md`](../docs/IA.en.md)), enlazado desde los dos README: qué hay que tener instalado para cada vía (IA local con Ollama, LM Studio o un servidor propio como `llama-server`; nube con clave de API; agentes con suscripción, con la orden exacta que lanza DBV y el requisito de Node.js), cómo conectar un servidor propio compatible con OpenAI, **las consultas que dan los datos del formulario** (`ollama list`/`show`/`ps`, `/api/tags`, `/v1/models` y `/props` de llama.cpp, con versión PowerShell) y una tabla de problemas frecuentes. La sección «Asistente de IA» de la Ayuda de la aplicación resume lo mismo y enlaza a la guía del repositorio en el idioma de la interfaz (`docLink` admite ahora `urlEn`).
+- **Guía de uso de la IA, en el repositorio y en la ayuda.** Nuevo [`docs/IA.md`](./docs/IA.md) (y su espejo [`docs/IA.en.md`](./docs/IA.en.md)), enlazado desde los dos README: qué hay que tener instalado para cada vía (IA local con Ollama, LM Studio o un servidor propio como `llama-server`; nube con clave de API; agentes con suscripción, con la orden exacta que lanza DBV y el requisito de Node.js), cómo conectar un servidor propio compatible con OpenAI, **las consultas que dan los datos del formulario** (`ollama list`/`show`/`ps`, `/api/tags`, `/v1/models` y `/props` de llama.cpp, con versión PowerShell) y una tabla de problemas frecuentes. La sección «Asistente de IA» de la Ayuda de la aplicación resume lo mismo y enlaza a la guía del repositorio en el idioma de la interfaz (`docLink` admite ahora `urlEn`).
 - **La web del repositorio presenta la IA y la política de privacidad la recoge.** `docs/index.html` y `docs/en/index.html` estrenan la sección «Un asistente de IA que eliges tú» (ocho tarjetas: IA local o en la nube, tu suscripción por agentes, propone-compila-decides, privacidad, control del contexto, IA en línea, documentación sin conexión, Problemas y datos) con enlace a la guía de uso, y la estadística «100 % local» pasa a decir que la IA es opcional. `privacidad.html` y `privacy.html` (actualizadas el 2026-10-02) dejan de afirmar que todo ocurre en el equipo sin matices: describen qué se guarda en local (conexiones sin claves, conversaciones, claves en el almacén de credenciales del sistema) y la nueva conexión opcional con una IA en la nube o un agente, que va directamente del equipo del usuario al proveedor que él elige, con aviso previo la primera vez por proyecto.
 - **Evaluación de la IA (RNF-IA-EVAL).** `npm run eval:ai -- --model <modelo>` ejecuta el mismo bucle del asistente que la aplicación contra un modelo de Ollama sobre un corpus de 32 tareas reales de Typst (`testfiles/ai-evals/tasks.json`: arreglar errores reales del compilador, pasar de LaTeX, tablas desde CSV, figuras y referencias, cambios en varios ficheros, preguntas de documentación), con y sin la documentación offline. El juez es el compilador real: la propuesta debe compilar sin errores y cumplir lo que pide la tarea, sin salir del proyecto. Resultados con fecha y modelo en `testfiles/ai-evals/results/`. De paso, los bloques de cambio toleran espacios tras el separador y la búsqueda acepta el texto con otra sangría si la coincidencia es única (los modelos pequeños los copian así).
 - **Ayuda:** secciones nuevas de Problemas y documentación, visor de datos y asistente de IA (con lo que se envía y a dónde). El atajo Ctrl+Mayús+I aparece en la tabla de atajos. `verify:layout` comprueba el reparto del ancho con el panel de IA abierto y cerrado (20/20).

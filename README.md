@@ -76,7 +76,7 @@ Sigue la misma filosofía que su proyecto hermano [DBV Markdown Reader](https://
   - 🪟 **Windows**: solo a través de la [Microsoft Store](https://apps.microsoft.com/store/detail/9PCPSVTNJMP0?cid=DevShareMCLPCB) (no hay instalador `.exe` en Releases desde `v0.8.0`).
   - 🍎 **macOS**: Archivo `.dmg` universal (compatible con Apple Silicon e Intel).
   - 🐧 **Linux**: Paquetes `.AppImage` (portable) y `.deb` (Debian/Ubuntu/Mint).
-- 🏬 **Microsoft Store:** disponible en la tienda oficial. [🛒 Consíguelo en Microsoft Store (ID 9PCPSVTNJMP0)](https://apps.microsoft.com/store/detail/9PCPSVTNJMP0?cid=DevShareMCLPCB). Si instalaste una versión previa desde la Store, asegúrate de contar con `v0.3.1` o superior (ver [`CHANGELOG.md`](./dbv-specs-ops/CHANGELOG.md)).
+- 🏬 **Microsoft Store:** disponible en la tienda oficial. [🛒 Consíguelo en Microsoft Store (ID 9PCPSVTNJMP0)](https://apps.microsoft.com/store/detail/9PCPSVTNJMP0?cid=DevShareMCLPCB). Si instalaste una versión previa desde la Store, asegúrate de contar con `v0.3.1` o superior (ver [`CHANGELOG.md`](./CHANGELOG.md)).
 - 🧪 **Calidad y estabilidad:** 2.265 pruebas automatizadas pasando al 100% (1.617 tests de frontend + 648 tests de backend en Rust), evaluación de la IA con modelos locales reales y validación de layout en motor Chromium/WebKit real.
 - 🚀 **Novedades de las últimas versiones** (lo que hace la aplicación, agrupado por temas, está en [«Qué puede hacer»](#-qué-puede-hacer)):
   - **Exportar a PDF sin errores de anclas, plantillas en inglés y «Mostrar en el explorador» que selecciona (v0.15.1):** exportar PDF/PNG y el esquema compilan ya el documento exacto, sin las anclas de sincronización que rompían plantillas con funciones (`the character # is not valid in code`); con la aplicación en inglés, las cinco plantillas genéricas se crean en inglés; en Windows, «Mostrar en el explorador» selecciona el fichero aunque la ruta tenga espacios; y en macOS **Archivo, Herramientas y Preferencias pasan a la barra de menús del sistema** (⌘,, ⌘W…), con «Cerrar pestaña» nuevo en Archivo.
@@ -123,7 +123,7 @@ Desde `v0.8.0`, Microsoft Store es el **único** canal de instalación para Wind
 
 El instalador `.exe` de GitHub Releases queda **descontinuado**. Si ya lo tenías instalado así, instala desde la Store para seguir recibiendo actualizaciones: son dos identidades de aplicación distintas, así que convivirán como dos entradas separadas en "Aplicaciones instaladas" hasta que desinstales la antigua. La instalación por `.exe` no recibirá la `v0.8.0` ni posteriores desde "Buscar actualizaciones".
 
-*(Store ID `9PCPSVTNJMP0`. La versión que ofrece la Store es siempre la última que Microsoft ha certificado; puede ir unos días por detrás de la de GitHub. Ver [`CHANGELOG.md`](./dbv-specs-ops/CHANGELOG.md).)*
+*(Store ID `9PCPSVTNJMP0`. La versión que ofrece la Store es siempre la última que Microsoft ha certificado; puede ir unos días por detrás de la de GitHub. Ver [`CHANGELOG.md`](./CHANGELOG.md).)*
 
 ### 🍺 Homebrew (macOS y Linux)
 
@@ -179,7 +179,7 @@ No está firmado ni notarizado (requeriría una cuenta Apple Developer de pago).
 
 ## ✅ Qué puede hacer
 
-Agrupado por lo que quieres hacer. El detalle de cada versión está en el [`CHANGELOG`](./dbv-specs-ops/CHANGELOG.md); la ayuda dentro de la aplicación (botón **?**) explica cada tema paso a paso.
+Agrupado por lo que quieres hacer. El detalle de cada versión está en el [`CHANGELOG`](./CHANGELOG.md); la ayuda dentro de la aplicación (botón **?**) explica cada tema paso a paso.
 
 
 ### ✍️ Escribir
@@ -371,9 +371,9 @@ Preparación para Microsoft Store documentada en [`dbv-specs-ops/docs/MICROSOFT_
 
 ## 📋 Changelog
 
-`v0.15.1` y el historial completo desde la `v0.1.0` viven en [`dbv-specs-ops/CHANGELOG.md`](./dbv-specs-ops/CHANGELOG.md) (exportación a PDF sin anclas, plantillas en inglés, «Mostrar en el explorador» que selecciona y menús en la barra de macOS; y antes: contraste oscuro + 10 temas WCAG, Modo Vim opcional, latencia cero en refresco manual, atajos y menú contextual para snippets, apilamiento de paneles y navegación por teclado, interfaz tripartita de IA con Google Antigravity y manual bilingüe en PDF compuesto en Typst).
+`v0.15.1` y el historial completo desde la `v0.1.0` viven en [`CHANGELOG.md`](./CHANGELOG.md) (exportación a PDF sin anclas, plantillas en inglés, «Mostrar en el explorador» que selecciona y menús en la barra de macOS; y antes: contraste oscuro + 10 temas WCAG, Modo Vim opcional, latencia cero en refresco manual, atajos y menú contextual para snippets, apilamiento de paneles y navegación por teclado, interfaz tripartita de IA con Google Antigravity y manual bilingüe en PDF compuesto en Typst).
 
-El changelog se mantiene en los dos idiomas: [Español](./dbv-specs-ops/CHANGELOG.md) · [English](./dbv-specs-ops/CHANGELOG.en.md).
+El changelog se mantiene en los dos idiomas: [Español](./CHANGELOG.md) · [English](./CHANGELOG.en.md).
 
 ---
 

@@ -14,8 +14,18 @@
 - **Languages:** Rust, HTML, CSS, JavaScript
 - **Technologies / Stack:** Rust, Tauri v2, Typst CLI/crate, HTML5, Tailwind CSS, JavaScript (editor de código en evaluación: Monaco vs. CodeMirror 6 — ver ARCHITECTURE.md)
 - **Agent Readiness (Web):** No
-- **Framework Version:** 2.8.0
+- **Desktop AI Assistant (Local/Cloud/ACP):** Yes
+- **Framework Version:** 3.4.0
+- **Nivel de comprobaciones:** Recomendado
+- **Deriva de:** https://github.com/davidbuenov/dbv-tauri-starter
+- **Última sincronización:** template-v0.9.0 (2026-12-19; solo los ficheros canónicos: faltan por adoptar las piezas de interfaz que lista `task.md`)
 
+
+## Guardarraíles activos
+- Pre-commit: sí (`.githooks/pre-commit`; una vez por clon: `git config core.hooksPath .githooks`)
+- Linter dbv-lint.py (en /code-simplify): sí
+- CI: sí (`.github/workflows/dbv-checks.yml`)
+- Branch protection en CI: no
 
 ---
 

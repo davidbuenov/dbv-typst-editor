@@ -76,7 +76,7 @@ It follows the same philosophy as its sibling project [DBV Markdown Reader](http
   - 🪟 **Windows**: only through the [Microsoft Store](https://apps.microsoft.com/store/detail/9PCPSVTNJMP0?cid=DevShareMCLPCB) (there is no `.exe` installer on Releases since `v0.8.0`).
   - 🍎 **macOS**: Universal `.dmg` (compatible with Apple Silicon & Intel).
   - 🐧 **Linux**: `.AppImage` (portable) and `.deb` (Debian/Ubuntu/Mint) packages.
-- 🏬 **Microsoft Store:** published on the official store. [🛒 Get it from Microsoft Store (ID 9PCPSVTNJMP0)](https://apps.microsoft.com/store/detail/9PCPSVTNJMP0?cid=DevShareMCLPCB). If you installed an earlier Store package, make sure you get `v0.3.1` or later (see [`CHANGELOG.en.md`](./dbv-specs-ops/CHANGELOG.en.md)).
+- 🏬 **Microsoft Store:** published on the official store. [🛒 Get it from Microsoft Store (ID 9PCPSVTNJMP0)](https://apps.microsoft.com/store/detail/9PCPSVTNJMP0?cid=DevShareMCLPCB). If you installed an earlier Store package, make sure you get `v0.3.1` or later (see [`CHANGELOG.en.md`](./CHANGELOG.en.md)).
 - 🧪 **Quality & Stability:** 2,265 automated tests passing at 100% (1,617 frontend tests + 648 Rust backend tests), AI evaluation with real local models and layout verification in real rendering engines.
 - 🚀 **Key Highlights:**
   - **PDF export without anchor errors, English templates and a "Reveal in file manager" that selects (v0.15.1):** PDF/PNG export and the outline now compile the exact document, without the sync anchors that broke templates with functions (`the character # is not valid in code`); with the app in English, the five generic templates are created in English; on Windows, "Reveal in file manager" selects the file even when the path contains spaces; and on macOS **File, Tools and Preferences move to the system menu bar** (⌘,, ⌘W…), with a new "Close tab" in File.
@@ -123,7 +123,7 @@ Since `v0.8.0`, Microsoft Store is the **only** install channel for Windows: the
 
 The `.exe` installer on GitHub Releases is **discontinued**. If you already installed it that way, install from the Store to keep receiving updates: they are two different application identities, so they will coexist as two separate entries in "Installed apps" until you uninstall the old one. The `.exe` install will not receive `v0.8.0` or later through "Check for updates".
 
-*(Store ID `9PCPSVTNJMP0`. The version the Store offers is always the latest one Microsoft has certified; it can lag a few days behind GitHub. See [`CHANGELOG.en.md`](./dbv-specs-ops/CHANGELOG.en.md).)*
+*(Store ID `9PCPSVTNJMP0`. The version the Store offers is always the latest one Microsoft has certified; it can lag a few days behind GitHub. See [`CHANGELOG.en.md`](./CHANGELOG.en.md).)*
 
 ### 🍺 Homebrew (macOS & Linux)
 
@@ -179,7 +179,7 @@ It is not signed or notarized (that would require a paid Apple Developer account
 
 ## ✅ What it can do
 
-Grouped by what you want to do. Each version’s detail is in the [`CHANGELOG`](./dbv-specs-ops/CHANGELOG.en.md); the in-app help (the **?** button) walks through each topic step by step.
+Grouped by what you want to do. Each version’s detail is in the [`CHANGELOG`](./CHANGELOG.en.md); the in-app help (the **?** button) walks through each topic step by step.
 
 
 ### ✍️ Writing
@@ -371,9 +371,9 @@ Microsoft Store preparation checklist documented in [`dbv-specs-ops/docs/MICROSO
 
 ## 📋 Changelog
 
-`v0.15.1` and the full version history since `v0.1.0` are documented in [`dbv-specs-ops/CHANGELOG.en.md`](./dbv-specs-ops/CHANGELOG.en.md) (PDF export without anchors, English templates, a "Reveal in file manager" that selects, and macOS menu-bar menus; and before: dark contrast + 10 WCAG themes, optional Vim mode, zero typing latency in Manual Refresh, snippet keybindings & context menu, floating panel stacking & keyboard navigation, tripartite AI UI with Google Antigravity, and bilingual Typst-typeset PDF User Manual).
+`v0.15.1` and the full version history since `v0.1.0` are documented in [`CHANGELOG.en.md`](./CHANGELOG.en.md) (PDF export without anchors, English templates, a "Reveal in file manager" that selects, and macOS menu-bar menus; and before: dark contrast + 10 WCAG themes, optional Vim mode, zero typing latency in Manual Refresh, snippet keybindings & context menu, floating panel stacking & keyboard navigation, tripartite AI UI with Google Antigravity, and bilingual Typst-typeset PDF User Manual).
 
-The changelog is maintained in both languages: [English](./dbv-specs-ops/CHANGELOG.en.md) · [Español](./dbv-specs-ops/CHANGELOG.md).
+The changelog is maintained in both languages: [English](./CHANGELOG.en.md) · [Español](./CHANGELOG.md).
 
 ---
 

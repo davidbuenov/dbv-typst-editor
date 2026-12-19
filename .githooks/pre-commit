@@ -1,0 +1,26 @@
+#!/bin/sh
+# dbv-specs-ops, nivel Recomendado: comprobaciones sin IA antes de cada commit.
+# Se activa una vez por clon: git config core.hooksPath .githooks
+# Las mismas comprobaciones corren en .github/workflows/dbv-checks.yml.
+
+# Se ejecuta cada candidato porque en Windows `python3` puede ser el acceso directo a la Store.
+PY=""
+for candidate in python3 python; do
+  if "$candidate" -c "import sys; sys.exit(sys.version_info < (3, 8))" >/dev/null 2>&1; then
+    PY="$candidate"
+    break
+  fi
+done
+if [ -z "$PY" ]; then
+  echo "dbv-checks: no hay Python 3.8+; se omiten las comprobaciones (las hará el CI)." >&2
+  exit 0
+fi
+
+S=dbv-specs-ops/scripts
+export PYTHONIOENCODING=utf-8
+status=0
+"$PY" "$S/dbv-lint.py" --staged || status=1
+for check in doc-audit agent-audit dep-audit; do
+  "$PY" "$S/$check.py" || status=1
+done
+exit $status

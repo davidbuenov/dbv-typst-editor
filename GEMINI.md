@@ -22,8 +22,8 @@ El repositorio lo consultan también lectores de habla inglesa, así que el chan
 
 | Fichero | Idioma | Enganchado desde |
 | --- | --- | --- |
-| `dbv-specs-ops/CHANGELOG.md` | Español | `README.md` |
-| `dbv-specs-ops/CHANGELOG.en.md` | Inglés | `README.en.md` |
+| `CHANGELOG.md` | Español | `README.md` |
+| `CHANGELOG.en.md` | Inglés | `README.en.md` |
 
 **Siempre que añadas o muevas una entrada del changelog —en `/build`, `/test` o `/ship`—
 hazlo en los DOS ficheros y en el mismo commit.** No es una traducción automática ni un

@@ -1,0 +1,35 @@
+# dbv-specs-ops, nivel Recomendado: las mismas comprobaciones que .githooks/pre-commit.
+# Sin dependencias: solo Python estándar.
+name: dbv-checks
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dbv-checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Regla de un solo return y trazabilidad
+        run: python -I dbv-specs-ops/scripts/dbv-lint.py
+      - name: Documentación (enlaces rotos)
+        run: python -I dbv-specs-ops/scripts/doc-audit.py
+      - name: Higiene de los ficheros de instrucciones
+        run: python -I dbv-specs-ops/scripts/agent-audit.py
+      - name: Vigencia de las dependencias
+        run: python -I dbv-specs-ops/scripts/dep-audit.py

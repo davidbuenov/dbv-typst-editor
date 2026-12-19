@@ -1,2 +1,4 @@
 # Los hooks son scripts de shell: con CRLF no arrancan en Linux ni macOS.
 .githooks/* text eol=lf
+# La receta de Arch la ejecuta bash, y una suma SHA-256 cambia con CRLF.
+packaging/arch/* text eol=lf

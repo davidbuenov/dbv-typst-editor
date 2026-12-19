@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=DBV Typst Editor
+Comment=Desktop editor for Typst
+Comment[es]=Editor de escritorio para Typst
+Exec=dbv-typst-editor %f
+Icon=dbv-typst-editor
+StartupWMClass=dbv-typst-editor
+Categories=Office;WordProcessor;
+MimeType=text/vnd.typst;
+Terminal=false

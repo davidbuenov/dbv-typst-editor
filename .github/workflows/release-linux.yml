@@ -240,3 +240,10 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: gh workflow run update-homebrew-tap.yml --ref "${{ github.ref_name }}" -f tag="${{ steps.version.outputs.tag }}"
+
+      # Por lo mismo, la receta de Arch lleva la suma del .deb (RF-138).
+      - name: Rehacer la receta de Arch si la Release ya estaba publicada
+        if: steps.draft.outputs.value == 'false'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh workflow run arch-recipe.yml --ref "${{ github.ref_name }}" -f tag="${{ steps.version.outputs.tag }}"

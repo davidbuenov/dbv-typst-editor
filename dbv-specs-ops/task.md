@@ -22,7 +22,7 @@
   - [x] **S186–S187** Niveles de autonomía (RF-132)
   - [x] **S188–S191** Estado, cola, fallos y modelo, adjuntos (RF-133 a RF-136)
   - [x] **S192–S195** Accesibilidad (RF-137)
-  - [ ] **S196–S197** Arch y Omarchy (RF-138)
+  - [x] **S196–S197** Arch y Omarchy (RF-138)
   - [ ] **S198** Documentación (RF-139)
   - Contexto: Alcance aprobado por el usuario: los cuatro primeros puntos de abajo y Archivo ▸ Salir; Tinymist (`sys.inputs`) y Flathub quedan para después. Changelogs en la raíz y nivel de comprobaciones Recomendado. Hecho antes del `/spec`: framework `dbv-specs-ops` 3.4.0 y ficheros canónicos de la IA de `dbv-tauri-starter` `template-v0.9.0` (1 629 Vitest · 657 Rust · clippy 0 · `verify:frontend` 12/12; sin probar en la ventana real). Origen de cada requisito (el detalle que manda es el de §5s):
   - **Issue #6 (`@DrPeterSchulz`, VHDL):** preferencia de ligaduras sí/no y de fuente del editor. `<=` se ve «≤» por las ligaduras de JetBrains Mono / Cascadia Code (`--font-mono`).

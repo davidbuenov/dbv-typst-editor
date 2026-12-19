@@ -94,6 +94,16 @@ pub fn app_data_dir() -> Option<PathBuf> {
     dirs::data_dir().map(|dir| dir.join(IDENTIFIER))
 }
 
+/// La documentación empaquetada respecto a la carpeta del ejecutable: junto a él (Windows), en `Resources` (macOS) o
+/// en `lib/DBV Typst Editor`, con el nombre del producto, que es donde Tauri la deja en Linux (`.deb`, AppImage). La
+/// última es la del paquete de Arch, cuyo ejecutable ya está dentro de `lib` (RF-138).
+fn docs_beside(exe_dir: &Path) -> Vec<PathBuf> {
+    ["resources", ".", "../Resources/resources", "../Resources", "../lib/DBV Typst Editor/resources", "../DBV Typst Editor/resources"]
+        .iter()
+        .map(|relative| exe_dir.join(relative).join(DOCS_RESOURCE))
+        .collect()
+}
+
 /// Dónde puede estar la documentación empaquetada según la plataforma y la forma de instalar.
 fn docs_candidates() -> Vec<PathBuf> {
     let mut found = Vec::new();
@@ -101,9 +111,7 @@ fn docs_candidates() -> Vec<PathBuf> {
         found.push(PathBuf::from(dir).join(DOCS_RESOURCE));
     }
     if let Some(exe_dir) = std::env::current_exe().ok().and_then(|exe| exe.parent().map(Path::to_path_buf)) {
-        for relative in ["resources", ".", "../Resources/resources", "../Resources", "../lib/dbv-typst-editor/resources", "../lib/dbv-typst-editor"] {
-            found.push(exe_dir.join(relative).join(DOCS_RESOURCE));
-        }
+        found.extend(docs_beside(&exe_dir));
     }
     // En desarrollo, el recurso del repositorio.
     found.push(PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("resources").join(DOCS_RESOURCE));
@@ -576,6 +584,16 @@ mod tests {
             std::fs::write(path, text).unwrap();
         }
         dir
+    }
+
+    /// @spec RF-113, RF-138 — en Linux se buscaba en `lib/dbv-typst-editor`, que ningún paquete crea.
+    #[test]
+    fn la_documentacion_se_encuentra_en_el_deb_y_en_el_paquete_de_arch() {
+        let name: String = serde_json::from_str::<Value>(include_str!("../tauri.conf.json")).unwrap()["productName"].as_str().unwrap().into();
+        let root = project(&[(&format!("usr/lib/{name}/resources/{DOCS_RESOURCE}"), "x"), ("usr/bin/a", ""), ("usr/lib/dbv-typst-editor/a", "")]);
+        for exe_dir in ["usr/bin", "usr/lib/dbv-typst-editor"] {
+            assert!(docs_beside(&root.path().join(exe_dir)).iter().any(|path| path.is_file()), "{exe_dir}");
+        }
     }
 
     /// Un entorno hermético: datos y caché de paquetes propios, y la documentación del repositorio.

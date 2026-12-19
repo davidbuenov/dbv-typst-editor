@@ -30,6 +30,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - **El modelo que usa de verdad un agente (RF-135).** Si no acepta el elegido, la conversación lo dice y el panel muestra el que está usando.
 - **Adjuntar imágenes y documentos a la IA (RF-136).** Con 📎 o `Ctrl+V` en su cuadro, desde cualquier carpeta: PNG, JPG y WebP de hasta 10 MB y texto de hasta 256 KB. Se ven antes de enviar, se pueden quitar y valen para un solo mensaje. Un modelo sin visión recibe solo el nombre y la ruta, y se avisa.
 - **Tamaño de la interfaz** (RF-137): `Ctrl` `+`/`-`/`0` (`Cmd` en macOS) amplía o reduce toda la ventana, del 80 al 200 %, y el tamaño se recuerda. También está en Preferencias. Con el cursor en el editor, esas teclas siguen cambiando su letra, y con el ratón o el foco en la vista previa, su zoom; antes, en el resto de la ventana no hacían nada.
+- **Paquete para Arch Linux y Omarchy** (RF-138): cada versión publicada trae en GitHub `dbv-typst-editor-bin.tar.gz`, una receta que se instala con `makepkg -si`. Empaqueta el `.deb` oficial sin compilar nada, convive con los paquetes `typst` y `tinymist` de Arch, aparece en el lanzador y queda asociada a los ficheros `.typ`. Antes de publicarse se construye, instala y desinstala en un Arch limpio. Solo x86_64; falta probarla en un Omarchy real.
 
 ### Changed
 
@@ -55,6 +56,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - **Con la ventana estrecha, o la interfaz muy ampliada, todo sigue teniendo sitio** (RF-137): por debajo de 720 px los paneles abiertos se apilan y la cabecera baja de línea. Antes las tres columnas dejaban el editor sin ancho y los botones se salían por la derecha.
 - **Controles más fáciles de acertar** (RF-137): las cruces de los paneles, los resultados de la búsqueda, los enlaces de Universe y las casillas de Problemas miden al menos 24 px. Las pestañas y la lista de ficheros de una propuesta de la IA ya no llevan un control dentro de otro, que los lectores de pantalla no sabían leer; una pestaña se cierra con Supr o `Ctrl+W`.
 - **El diff de una propuesta de la IA ensanchaba todo el panel** cuando tenía líneas largas; ahora se desplaza él solo.
+- **En Linux, el servidor MCP no encontraba la documentación de Typst** (RF-113): la buscaba en una carpeta que ni el `.deb` ni el AppImage crean, y los agentes externos recibían «the Typst documentation is not in this installation». Dentro de la aplicación no se notaba.
 
 ---
 

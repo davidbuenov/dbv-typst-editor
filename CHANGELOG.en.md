@@ -30,6 +30,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - **The model an agent is really using (RF-135).** If it does not accept the chosen one, the conversation says so and the panel shows the one in use.
 - **Attach images and documents to the AI (RF-136).** With 📎 or `Ctrl+V` in its text box, from any folder: PNG, JPG and WebP up to 10 MB and text up to 256 KB. You see them before sending, can remove them, and they last for one message. A model without vision only gets the name and path, and you are told.
 - **Interface size** (RF-137): `Ctrl` `+`/`-`/`0` (`Cmd` on macOS) makes the whole window larger or smaller, from 80 to 200 %, and the size is remembered. It is also in Preferences. With the cursor in the editor those keys still change its font size, and with the pointer or the focus on the preview, its zoom; elsewhere in the window they used to do nothing.
+- **Package for Arch Linux and Omarchy** (RF-138): every published version now includes `dbv-typst-editor-bin.tar.gz` on GitHub, a recipe installed with `makepkg -si`. It packages the official `.deb` without compiling anything, coexists with Arch's `typst` and `tinymist` packages, appears in the launcher and is associated with `.typ` files. Before it is published it is built, installed and removed on a clean Arch. x86_64 only; still to be tried on a real Omarchy.
 
 ### Changed
 
@@ -55,6 +56,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - **With a narrow window, or a much enlarged interface, everything still has room** (RF-137): below 720 px the open panels are stacked and the header wraps. The three columns used to leave the editor with no width, and buttons ran off the right edge.
 - **Controls that are easier to hit** (RF-137): the panels' close buttons, search results, Universe links and Problems checkboxes are at least 24 px. Tabs and the file list of an AI proposal no longer have one control inside another, which screen readers could not read; a tab closes with Delete or `Ctrl+W`.
 - **The diff of an AI proposal widened the whole panel** when it had long lines; now it scrolls on its own.
+- **On Linux, the MCP server did not find the Typst documentation** (RF-113): it looked in a folder that neither the `.deb` nor the AppImage creates, and external agents got “the Typst documentation is not in this installation”. Inside the application it went unnoticed.
 
 ---
 

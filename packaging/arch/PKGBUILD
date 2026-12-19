@@ -1,0 +1,58 @@
+# =============================================================================
+# DBV Typst Editor — Receta para Arch Linux y derivadas (Omarchy)
+# Copyright (c) 2026 David Bueno Vallejo
+# Licensed under the MIT License. See LICENSE for details.
+# Built with dbv-specs-ops · https://github.com/davidbuenov/dbv-specs-ops
+# =============================================================================
+#
+# Maintainer: David Bueno Vallejo <https://github.com/davidbuenov>
+#
+# Empaqueta el .deb oficial de la Release; no compila nada. `pkgver` y las sumas
+# las pone al día `.github/workflows/arch-recipe.yml` al publicar cada versión.
+#
+# Dos cosas que no se pueden cambiar sin romperla:
+#   - Los tres ejecutables van JUNTOS y fuera de /usr/bin: la aplicación busca su
+#     Typst y su Tinymist al lado de sí misma, y en /usr/bin serían los de los
+#     paquetes `typst` y `tinymist` de Arch, con otra versión y en conflicto.
+#   - Los recursos van en "/usr/lib/DBV Typst Editor", con ese nombre exacto: es la
+#     ruta que Tauri lleva escrita para Linux.
+#
+# @spec RF-138
+
+pkgname=dbv-typst-editor-bin
+pkgver=0.15.1
+pkgrel=1
+pkgdesc='Desktop editor for Typst: academic templates, live preview and offline PDF export'
+arch=('x86_64')
+url='https://github.com/davidbuenov/dbv-typst-editor'
+license=('MIT')
+depends=('webkit2gtk-4.1' 'gtk3')
+optdepends=('git: repository status and cloning from the app'
+            'noto-fonts-emoji: some interface icons are emoji')
+provides=("dbv-typst-editor=$pkgver")
+conflicts=('dbv-typst-editor')
+options=('!strip' '!debug')
+source=("$url/releases/download/v$pkgver/DBV.Typst.Editor_${pkgver}_amd64.deb"
+        "LICENSE-$pkgver::https://raw.githubusercontent.com/davidbuenov/dbv-typst-editor/v$pkgver/LICENSE"
+        'dbv-typst-editor.desktop')
+noextract=("DBV.Typst.Editor_${pkgver}_amd64.deb")
+sha256sums=('6194a2e1493de7e8278724787380720d50474a7f7cb6eb3d5a7eb6cc96bde338'
+            'bd6e26a569777ff8cc2e25e64d7674aeb1ffc4152d1de62be6adb8b3d6a978fb'
+            '44cd1f9292f5c213faf1daa1cd3bfb56355b7ac9513b4cf49d6bbc3569d72abf')
+
+prepare() {
+  bsdtar -xOf "DBV.Typst.Editor_${pkgver}_amd64.deb" 'data.tar.*' > data.tar
+  mkdir -p deb
+  bsdtar -xf data.tar -C deb
+}
+
+package() {
+  local app="$pkgdir/usr/lib/dbv-typst-editor"
+  install -Dm755 -t "$app" deb/usr/bin/dbv-typst-editor deb/usr/bin/typst deb/usr/bin/tinymist
+  install -d "$pkgdir/usr/bin" "$pkgdir/usr/share"
+  ln -s ../lib/dbv-typst-editor/dbv-typst-editor "$pkgdir/usr/bin/dbv-typst-editor"
+  cp -r --no-preserve=ownership 'deb/usr/lib/DBV Typst Editor' "$pkgdir/usr/lib/"
+  cp -r --no-preserve=ownership deb/usr/share/icons "$pkgdir/usr/share/"
+  install -Dm644 -t "$pkgdir/usr/share/applications" dbv-typst-editor.desktop
+  install -Dm644 "LICENSE-$pkgver" "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

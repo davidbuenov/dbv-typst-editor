@@ -569,6 +569,10 @@
 - **Arch: `/opt/dbv-typst-editor` con un enlace en `/usr/bin`.** Tauri busca los sidecars junto al ejecutable y los recursos en `../lib/<nombre>`, así que no hace falta tocar código ni chocar con los paquetes `typst` y `tinymist`. La receta se adjunta a la Release: sin commits automáticos en `master` ni secretos nuevos.
 - **Zoom propio con `setZoom`** en vez de `zoomHotkeysEnabled`, que competiría con los atajos de RF-42.
 - **Carpetas personales comunes** (Descargas, Documentos, Escritorio…) no se abren solas por estar en recientes: ampliarían lo que ve la IA sin que la persona lo pensara.
+- **Corregido en `/build` (S196, S195), con lo comprobado en un Arch limpio:**
+  1. En Linux Tauri lleva **escrita la ruta de los recursos, `/usr/lib/DBV Typst Editor`** (`tauri-utils`, `resource_dir`); no es relativa al ejecutable. Con todo en `/opt` la aplicación habría arrancado sin plantillas. Además, `namcap` da error con ejecutables en `/opt`. Quedan los tres ejecutables en `/usr/lib/dbv-typst-editor/`, los recursos en su ruta fija y un enlace en `/usr/bin`.
+  2. El `.desktop` del `.deb` no declara `MimeType` ni `%f`: no se asocia a los `.typ`. La receta lleva el suyo (`text/vnd.typst`, que `shared-mime-info` ya conoce). El `.deb` sigue igual: sin verificar cómo lo generaría Tauri.
+  3. **Ninguno de los 51 fallos de accesibilidad resultó muy complejo:** la lista queda en cero y no hay excepciones que decidir. Con menos de 720 px los paneles se apilan; axe no detectaba que el editor se quedaba sin ancho.
 - **Riesgos aceptados:** una orden en el nivel Total no se puede acotar (decisión del usuario en `/spec`); la prueba de ligaduras se omite en máquinas sin una fuente que las tenga; el AUR puede seguir cerrado al publicar.
 
 ### ADR-V0151-001 — v0.15.1: menús en la barra de macOS descritos por el DOM, plantillas genéricas en inglés y «Mostrar en el explorador» en Windows (2026-11-22)

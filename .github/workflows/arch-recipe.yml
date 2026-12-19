@@ -1,0 +1,57 @@
+name: Arch Recipe
+
+# RF-138: al publicarse una Release, prepara la receta de Arch Linux para esa
+# versión, la prueba en un Arch limpio y la adjunta a la propia Release. Se instala
+# con `makepkg -si`. No hace commits ni necesita secretos.
+#
+# Se dispara con `release: published` por el mismo motivo que el tap de Homebrew:
+# los ficheros de un borrador no tienen dirección pública que descargar.
+#
+# Si la construcción, la instalación o la desinstalación fallan, no se adjunta nada.
+
+on:
+  release:
+    types: [published]
+  # Para repetirla o probarla con una Release que ya existe.
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Tag de la Release existente (vX.Y.Z)"
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  recipe:
+    runs-on: ubuntu-latest
+    container: archlinux:latest
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      GH_REPO: ${{ github.repository }}
+      # Nunca se interpola en un `run:`: el nombre del tag lo elige quien crea la Release.
+      TAG_NAME: ${{ github.event.release.tag_name || inputs.tag }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Instalar la CLI de GitHub
+        run: pacman -Syu --noconfirm github-cli
+
+      - name: Comprobar que la Release trae el .deb
+        id: deb
+        run: |
+          set -euo pipefail
+          if gh release view "$TAG_NAME" --json assets --jq '.assets[].name' | grep -q '_amd64\.deb$'; then
+            echo "found=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::La Release no trae el .deb: se omite la receta de Arch."
+            echo "found=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Preparar y probar la receta
+        if: steps.deb.outputs.found == 'true'
+        run: bash packaging/arch/make-recipe.sh "${TAG_NAME#v}" out
+
+      - name: Adjuntarla a la Release
+        if: steps.deb.outputs.found == 'true'
+        run: gh release upload "$TAG_NAME" out/dbv-typst-editor-bin.tar.gz --clobber

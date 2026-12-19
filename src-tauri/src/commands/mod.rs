@@ -10,6 +10,7 @@
 // DBV Markdown Reader, que este proyecto va a superar ampliamente.
 
 pub mod app_info;
+pub mod containing_folder;
 pub mod file_io;
 pub mod fonts;
 pub mod fs_ops;

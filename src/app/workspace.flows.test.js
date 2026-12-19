@@ -120,6 +120,7 @@ const backend = {
   exportProjectArchive: vi.fn(),
   fileFingerprint: vi.fn(),
   fileModifiedMs: vi.fn(async () => ({ ok: true, value: 1 })),
+  findProjectFolder: vi.fn(async () => ({ ok: true, value: { path: 'D:/libro', name: 'libro', reason: 'manifest', known: 'D:/libro' } })),
   historyConfigure: vi.fn(async () => ({ ok: true })),
   historySnapshot: vi.fn(async () => ({ ok: true, value: true })),
   openProject: vi.fn(),
@@ -201,6 +202,96 @@ describe('«Cerrar pestaña» del menú Archivo (RF-125.7)', () => {
     expect(await workspace.closeDocument()).toBe(true);
     expect(workspace.state.document).toBeNull();
     expect(closeTab.disabled).toBe(true);
+  });
+});
+
+describe('de documento suelto a su carpeta (@spec RF-140)', () => {
+  const CHAPTER = `${ROOT}/cap/01.typ`;
+  const TABS = 'dbv-typst-tabs:D:/libro';
+  const storeTabs = (tabs, active) => localStorage.setItem(TABS, JSON.stringify({ tabs, active }));
+
+  /** Workspace con `cap/01.typ` abierto como documento suelto. */
+  async function openedChapter() {
+    const lspClient = stub();
+    lspClient.setProjectRoot = vi.fn(async () => {});
+    const mounted = mount({ lspClient });
+    backend.openProject.mockImplementation(async (path) =>
+      path.endsWith('.typ')
+        ? { ok: true, value: { root: `${ROOT}/cap`, name: '01.typ', entrypoint: '01.typ', isSingleFile: true, hasManifest: false } }
+        : { ok: true, value: { root: ROOT, name: 'libro', entrypoint: 'main.typ', isSingleFile: false, hasManifest: true, entrypointSource: 'manifest' } },
+    );
+    backend.readFile.mockImplementation(async (path) => ({
+      ok: true,
+      value: { path, fileName: path.split('/').at(-1), content: `= ${path}`, modifiedMs: 1, contentHash: 'h1' },
+    }));
+    await mounted.workspace.openProjectAt(CHAPTER);
+    return { ...mounted, lspClient };
+  }
+
+  it('enseña el botón con el nombre de la carpeta solo con un documento suelto', async () => {
+    const { workspace, elements } = await openedChapter();
+    expect(elements.openFolderButton.textContent).toContain('libro');
+    expect(elements.openFolderButton.title).toContain('D:/libro');
+    expect(elements.openFolderMenuItem.disabled).toBe(false);
+
+    await workspace.openContainingFolder();
+    expect(elements.openFolderButton.classList.contains('hidden')).toBe(true);
+    expect(elements.openFolderMenuItem.disabled).toBe(true);
+  });
+
+  it('conserva el documento y sus cambios sin guardar, sin releerlo ni preguntar', async () => {
+    const { workspace, dialog, lspClient } = await openedChapter();
+    fakeView.dispatch({ changes: { from: 0, to: 0, insert: 'NUEVO ' } });
+    backend.readFile.mockClear();
+
+    expect(await workspace.openContainingFolder()).toBe(true);
+
+    expect(workspace.getRoot()).toBe(ROOT);
+    expect(workspace.getEntrypoint()).toBe('main.typ');
+    expect(workspace.getDocumentPath()).toBe(CHAPTER);
+    expect(fake.content).toBe(`NUEVO = ${CHAPTER}`);
+    expect(workspace.isDirty()).toBe(true);
+    expect(dialog.ask).not.toHaveBeenCalled();
+    expect(backend.readFile).not.toHaveBeenCalled();
+    // Tinymist pasa a la raíz nueva y recibe el texto sin guardar.
+    expect(lspClient.setProjectRoot).toHaveBeenLastCalledWith(ROOT);
+    expect(lspClient.openDocument).toHaveBeenLastCalledWith(CHAPTER, fake.content);
+    expect(backend.watchProject).toHaveBeenLastCalledWith(ROOT, expect.arrayContaining([CHAPTER]));
+  });
+
+  it('suma las pestañas que el proyecto tenía, sin repetir la del documento', async () => {
+    storeTabs(['main.typ', 'cap/01.typ', 'cap/02.typ'], 'main.typ');
+    const { workspace } = await openedChapter();
+    await workspace.openContainingFolder();
+    expect(workspace.getTabs().map((tab) => tab.path)).toEqual([MAIN, `${ROOT}/cap/02.typ`, CHAPTER]);
+    expect(workspace.getTabs().find((tab) => tab.active).path).toBe(CHAPTER);
+    // Y se pueden activar: se leen del disco entonces.
+    expect(await workspace.activateTab(MAIN)).toBe(true);
+    expect(fake.content).toBe(`= ${MAIN}`);
+  });
+
+  it('un documento suelto abre el pedido, no las pestañas guardadas de esa carpeta, y no las pisa', async () => {
+    localStorage.setItem('dbv-typst-tabs:D:/libro/cap', JSON.stringify({ tabs: ['99.typ'], active: '99.typ' }));
+    const { workspace } = await openedChapter();
+    expect(workspace.getDocumentPath()).toBe(CHAPTER);
+    expect(JSON.parse(localStorage.getItem('dbv-typst-tabs:D:/libro/cap')).tabs).toEqual(['99.typ']);
+  });
+
+  it('si la carpeta no se puede abrir, avisa y el documento sigue como estaba', async () => {
+    const { workspace, notify } = await openedChapter();
+    backend.openProject.mockResolvedValue({ ok: false, error: { message: 'sin permiso' } });
+    expect(await workspace.openContainingFolder()).toBe(false);
+    expect(notify).toHaveBeenCalledWith(expect.stringContaining('sin permiso'), 'error');
+    expect(workspace.state.project.isSingleFile).toBe(true);
+    expect(workspace.getDocumentPath()).toBe(CHAPTER);
+  });
+
+  it('abrir un proyecto con un documento delante conserva sus demás pestañas', async () => {
+    storeTabs(['main.typ'], 'main.typ');
+    const { workspace } = await openedChapter();
+    await workspace.openProjectAt(ROOT, { activate: CHAPTER });
+    expect(workspace.getDocumentPath()).toBe(CHAPTER);
+    expect(workspace.getTabs().map((tab) => tab.path).sort()).toEqual([CHAPTER, MAIN].sort());
   });
 });
 

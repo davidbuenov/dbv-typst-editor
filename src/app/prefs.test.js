@@ -28,6 +28,7 @@ describe('prefs', () => {
       askBeforeUpdatingRefs: false,
       localHistory: true,
       mcpShareState: false,
+      openKnownAsFolder: true,
       codeLigatures: false,
       editorFont: '',
     });
@@ -83,6 +84,7 @@ describe('prefs', () => {
       askBeforeUpdatingRefs: false,
       localHistory: true,
       mcpShareState: false,
+      openKnownAsFolder: true,
       codeLigatures: false,
       editorFont: '',
     });

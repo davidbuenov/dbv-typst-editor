@@ -29,6 +29,7 @@ const CHANGE_EVENT = 'dbv-prefs-changed';
  * @property {boolean} showFullPath RF-65.2 — ruta completa en vez de solo el nombre.
  * @property {boolean} askBeforeUpdatingRefs RF-70.9 — revisar antes de reescribir referencias.
  * @property {boolean} localHistory RF-73.7 — historial local de versiones.
+ * @property {boolean} openKnownAsFolder RF-140.6 — un `.typ` de un proyecto conocido, abierto desde el sistema, abre su carpeta.
  * @property {boolean} codeLigatures RF-130.1 — ligaduras de programación (`<=` como «≤»).
  * @property {string} editorFont RF-130.3 — familia del editor; `''` es la predeterminada.
  * @property {boolean} mcpShareState RF-117.4 — compartir el estado del editor con agentes MCP (desactivado por defecto).
@@ -45,6 +46,7 @@ const DEFAULTS = Object.freeze({
   askBeforeUpdatingRefs: false,
   localHistory: true,
   mcpShareState: false,
+  openKnownAsFolder: true,
   codeLigatures: false,
   editorFont: '',
 });

@@ -19,6 +19,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - **Accessibility suite in a real browser (RF-137, S180).** `npm run test:e2e` opens the interface with a simulated backend and runs axe-core on 36 screens, panels and dialogs with content in all 10 themes, plus keyboard focus and a 320 px window. `scripts/e2e/a11y-known.json` holds the known failures: the suite fails when a new one appears and also when a known one is gone. `axe-core` 4.14.1 is added as a development dependency.
 - **Editor font (RF-130).** Preferences ▸ “Editor font…” lists the system fonts, fixed-width ones first, with a search box and a sample of the characters that are easily confused. It only changes the editor: the interface and the PDF stay the same. If the chosen font is uninstalled, the default one is used and the dialog says so.
 - **File ▸ Quit (RF-131).** On Windows and Linux, with `Ctrl+Q`. It treats unsaved changes like the window's ✕: with autosave on it saves and quits, and with it off it asks once. Nothing changes on macOS: “Quit ⌘Q” was already in the application menu.
+- **From a standalone document to its folder, without closing anything (RF-140).** With a standalone `.typ`, the header shows “Open its folder: …” (also in the File menu). It opens the project the file belongs to —the nearest folder with `settings/dbv-project.toml` or `typst.toml`, or one you have opened before— and keeps the cursor, the unsaved changes and Undo.
 
 ### Changed
 
@@ -27,6 +28,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - **AI accessibility.** The connection guide keeps Tab focus inside and gives it back on closing; the icon buttons of each connection say which one they belong to, and headings in a reply no longer skip levels.
 - **Sync with `dbv-tauri-starter` `template-v0.9.0`.** The canonical AI files are identical to the starter's again. The check with the Typst compiler moves to `project_check.rs` (command `ai_check_project`) and the file filters to `files.rs`. `acp_running`, which nothing used, is removed.
 - **`dbv-specs-ops` framework 2.8.0 → 3.4.0.** The changelogs move to the repository root, and the `dbv-lint`, `doc-audit`, `agent-audit` and `dep-audit` checks run on every commit and in CI.
+- **Double-clicking a `.typ` from a known project opens its folder (RF-140).** It applies to folders with `settings/dbv-project.toml` and to those you have opened before; the file you clicked ends up in front. Turn it off in Preferences ▸ “Open known projects as a folder”. To recognise them, 50 projects are remembered instead of 10; the launcher still shows 10.
 
 ### Fixed
 
@@ -34,6 +36,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - **Claude Code and Codex with Node.js in `C:\Program Files`.** The path was split at the space and the agent did not start on Windows.
 - **Connecting an AI in the Microsoft Store version.** Connecting, for example, Antigravity or Claude Code could fail with "The system cannot move the file to a different disk drive (os error 17)", and the connection was not saved. Now, if Windows does not allow the temporary file to be renamed, the app writes the file directly. This applies to connections, conversations and the cached Typst Universe catalog.
 - **The editor shows `<=` as typed, not as “≤” (RF-130, [Issue #6](https://github.com/davidbuenov/dbv-typst-editor/issues/6)).** With fonts such as Cascadia Code, ligatures merged `<=`, `>=`, `=>` or `!=` into a single sign, also inside a code block in another language. They are now off in the editor and everywhere the application shows code; anyone who prefers them can turn them on in Preferences ▸ “Programming ligatures”. The file never changed: only the drawing did.
+- **Opening from the system a file of the open project no longer closes the project (RF-140).** It is added as a tab.
+- **A standalone document no longer mixes its tabs with those of the project in its folder.** If that folder had saved tabs, opening the standalone `.typ` opened them instead of the requested document, and its own tabs replaced them.
 
 ---
 

@@ -82,6 +82,7 @@ const RESPONSES = {
   git_status: { isRepo: true, branch: 'main', ahead: 1, behind: 0, modifiedFiles: ['main.typ'], untrackedFiles: ['foto.png'], conflictedFiles: [] },
   history_list: [{ id: 1760000000000, reason: 'save', size: 900, hash: 'x' }, { id: 1750000000000, reason: 'ai', size: 800, hash: 'y' }],
   history_read: '= Introducción\n\nVersión anterior.',
+  find_project_folder: { path: PROJECT, name: 'tesis', reason: 'manifest', known: PROJECT },
   list_editor_fonts: [{ name: 'Arial', monospace: false }, { name: 'Cascadia Code', monospace: true }, { name: 'Consolas', monospace: true }],
   project_images: [{ path: '/foto.png', name: 'foto.png' }],
   supported_asset_extensions: { images: ['png'], fonts: ['ttf'] },
@@ -130,6 +131,7 @@ export function fakeBackend(overrides = {}) {
         return { path, content: files[path] ?? '= Nota\\n', dirPath: path.split('/').slice(0, -1).join('/'), fileName: path.split('/').at(-1), modifiedMs: 1, contentHash: 'a' };
       }
       if (cmd === 'list_directory') return args.path.replaceAll('\\\\', '/') === ${JSON.stringify(PROJECT)} ? tree : [];
+      if (cmd === 'open_project' && /\\.typ$/.test(args.path)) return { ...responses.open_project, name: args.path.split('/').at(-1), entrypoint: args.path.split('/').at(-1), isSingleFile: true, hasManifest: false, entrypointSource: 'heuristic' };
       if (cmd === 'typst_preview_page') return responses.typst_compile_preview.pages[0];
       if (cmd === 'ai_chat') {
         chats += 1;

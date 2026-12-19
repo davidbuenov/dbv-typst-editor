@@ -192,6 +192,12 @@ export const createProject = ({ templateName, templateVersion, parentDir, projec
 
 // ─── Proyectos recientes ─────────────────────────────────────────────────────
 
+/**
+ * RF-140: carpeta de proyecto de un `.typ`, la más cercana hacia arriba.
+ * `known`: la más cercana con manifiesto DBV o abierta antes como carpeta.
+ * @returns {Promise<{ok: boolean, value?: {path: string, name: string, reason: 'manifest'|'recent'|'typstToml'|'parent', known: string | null}}>}
+ */
+export const findProjectFolder = (path) => call('find_project_folder', { path });
 export const getRecentProjects = () => call('get_recent_projects');
 /**
  * Registra una apertura. `path` es lo que habrá que reabrir: la carpeta del

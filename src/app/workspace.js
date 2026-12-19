@@ -76,6 +76,7 @@ import {
   exportProjectArchive,
   fileFingerprint,
   fileModifiedMs,
+  findProjectFolder,
   historyConfigure,
   historySnapshot,
   on,
@@ -553,6 +554,10 @@ export function createWorkspace({ tree, elements, notify, dialog, diffModal, lsp
     }
   }
 
+  /** Carpeta que abriría «Abrir su carpeta», o `null` (RF-140). */
+  let containingFolder = null;
+  document.addEventListener('dbv-lang-changed', () => renderProjectBar());
+
   function renderProjectBar() {
     const hasProject = Boolean(state.project);
     elements.projectName.textContent = hasProject ? state.project.name : t('project.none');
@@ -567,13 +572,16 @@ export function createWorkspace({ tree, elements, notify, dialog, diffModal, lsp
     }
     // El aviso de "proyecto sin manifiesto DBV" es informativo, nunca una
     // degradación (RF-02b): se muestra como etiqueta neutra, no como error.
-    elements.projectKind.textContent = !hasProject
-      ? ''
-      : state.project.isSingleFile
-        ? t('project.singleFile')
-        : state.project.hasManifest
-          ? t('project.dbv')
-          : t('project.external');
+    // Con un documento suelto, en su sitio va el botón que abre su carpeta (RF-140.2).
+    const single = hasProject && state.project.isSingleFile;
+    elements.projectKind.textContent = !hasProject || single ? '' : state.project.hasManifest ? t('project.dbv') : t('project.external');
+    const folder = single ? containingFolder : null;
+    if (elements.openFolderMenuItem) elements.openFolderMenuItem.disabled = !folder;
+    if (elements.openFolderButton) {
+      elements.openFolderButton.classList.toggle('hidden', !folder);
+      elements.openFolderButton.textContent = folder ? t('project.openItsFolder').replace('{folder}', folder.name) : '';
+      elements.openFolderButton.title = folder ? t('project.openItsFolderTitle').replace('{path}', folder.path) : '';
+    }
   }
 
   /**
@@ -660,7 +668,7 @@ export function createWorkspace({ tree, elements, notify, dialog, diffModal, lsp
   }
 
   function persistTabs() {
-    if (state.project) storeTabs(state.project.root, tabs);
+    if (state.project && !state.project.isSingleFile) storeTabs(state.project.root, tabs);
     tabsChanged();
   }
 
@@ -945,8 +953,10 @@ export function createWorkspace({ tree, elements, notify, dialog, diffModal, lsp
   /**
    * Abre una carpeta de proyecto o un `.typ` suelto. Solo lee: ni crea el
    * manifiesto, ni toca la estructura de la carpeta (R-MVP-3).
+   *
+   * `activate`: documento que queda delante, en vez del de la última vez (RF-140.6).
    */
-  async function openProjectAt(path) {
+  async function openProjectAt(path, { activate = null } = {}) {
     if (!(await confirmDiscardChanges())) return false;
 
     const result = await openProject(path);
@@ -956,7 +966,33 @@ export function createWorkspace({ tree, elements, notify, dialog, diffModal, lsp
     }
 
     dropAllTabs();
-    state.project = result.value;
+    state.document = null;
+    state.dirty = false;
+    state.previewDocument = null;
+    await enterProject(result.value);
+
+    // RF-79.5: se restauran las pestañas de la última vez (las que ya no
+    // existen se omiten). Solo se lee del disco la activa; las demás, al
+    // activarlas. Sin pestañas guardadas se abre el principal, como siempre.
+    const restored = await restoreProjectTabs();
+    const active = activate ?? restored.active;
+    if (active) {
+      tabs = restored;
+      addUnloadedTabs(restored.paths, active);
+      await openDocument(active, { force: true });
+    } else if (state.project.entrypoint) {
+      await openDocument(joinPath(state.project.root, state.project.entrypoint), { force: true });
+    } else {
+      await watchTabs();
+      notify(t('project.noEntrypoint'));
+    }
+    return true;
+  }
+
+  /** Hace de `project` el proyecto activo, sin tocar las pestañas ni el documento. */
+  async function enterProject(project) {
+    state.project = project;
+    containingFolder = null;
     entrypointWarned = false;
     configureHistory();
     // RF-83.3: manda el principal del manifiesto (el backend ya comprobó que
@@ -968,10 +1004,11 @@ export function createWorkspace({ tree, elements, notify, dialog, diffModal, lsp
     if (storedEntrypoint && (await fileModifiedMs(joinPath(state.project.root, storedEntrypoint))).ok) {
       state.project = { ...state.project, entrypoint: storedEntrypoint };
     }
-    state.document = null;
-    state.dirty = false;
-    state.previewDocument = null;
-    state.previewScope = readStoredScope(result.value.root);
+    if (state.project.isSingleFile) {
+      const found = await findProjectFolder(joinPath(state.project.root, state.project.entrypoint));
+      containingFolder = found.ok ? found.value : null;
+    }
+    state.previewScope = readStoredScope(project.root);
     renderProjectBar();
     renderDocumentBar();
 
@@ -994,36 +1031,65 @@ export function createWorkspace({ tree, elements, notify, dialog, diffModal, lsp
     // pequeño, o el usuario desde la insignia si no (ver `LSP_AUTOSTART_MAX_CHARS`).
     lspClient?.setProjectRoot(state.project.root).catch(console.error);
     listeners.projectOpened?.(state.project);
+  }
 
-    // RF-79.5: se restauran las pestañas de la última vez (las que ya no
-    // existen se omiten). Solo se lee del disco la activa; las demás, al
-    // activarlas. Sin pestañas guardadas se abre el principal, como siempre.
-    const restored = await restoreProjectTabs(state.project.root);
-    if (restored.active) {
-      tabs = restored;
-      for (const path of restored.paths) {
-        if (pathKey(path) === pathKey(restored.active)) continue;
-        background.set(pathKey(path), {
-          document: { path, fileName: baseName(path) },
-          dirty: false,
-          saved: null,
-          readOnly: false,
-          conflictNotified: false,
-          missingNotified: false,
-        });
-      }
-      await openDocument(restored.active, { force: true });
-    } else if (state.project.entrypoint) {
-      await openDocument(joinPath(state.project.root, state.project.entrypoint), { force: true });
+  /** Añade pestañas de fondo sin cargar: se leen del disco al activarlas. */
+  function addUnloadedTabs(paths, active) {
+    for (const path of paths) {
+      if (pathKey(path) === pathKey(active) || background.has(pathKey(path))) continue;
+      background.set(pathKey(path), {
+        document: { path, fileName: baseName(path) },
+        dirty: false,
+        saved: null,
+        readOnly: false,
+        conflictNotified: false,
+        missingNotified: false,
+      });
+    }
+  }
+
+  /**
+   * Pasa del documento suelto a su carpeta sin cerrar nada (RF-140.4): el editor no
+   * se toca, así que siguen el cursor, los cambios sin guardar y Deshacer. Se suman
+   * las pestañas que el proyecto tenía la última vez.
+   * @returns {Promise<boolean>} true si la carpeta quedó abierta.
+   */
+  async function openContainingFolder(folder = containingFolder?.path) {
+    if (!state.project?.isSingleFile || !folder) return false;
+    const before = state.project;
+    const result = await openProject(folder);
+    // Mientras se leía la carpeta se pudo abrir otra cosa.
+    if (state.project !== before) return false;
+    if (!result.ok) {
+      notify(`${t('project.openError')} — ${result.error.message}`, 'error');
+      return false;
+    }
+    await enterProject(result.value);
+    const restored = await restoreProjectTabs();
+    // `tabs` se mira ahora: se ha podido escribir o cambiar de pestaña entretanto.
+    const isOpen = (path) => tabs.paths.some((open) => pathKey(open) === pathKey(path));
+    const added = restored.paths.filter((path) => !isOpen(path));
+    tabs = { paths: [...added, ...tabs.paths], active: tabs.active };
+    addUnloadedTabs(added, tabs.active);
+    if (state.document) {
+      // `setProjectRoot` ha parado Tinymist, que tenía la carpeta de antes como raíz.
+      if (isTypstPath(state.document.path)) lspClient?.openDocument?.(state.document.path, editor.getContent());
+      await presentActive();
     } else {
+      persistTabs();
       await watchTabs();
-      notify(t('project.noEntrypoint'));
     }
     return true;
   }
 
-  /** Pestañas guardadas de `root`, solo las de ficheros que siguen existiendo. */
-  async function restoreProjectTabs(root) {
+  /**
+   * Pestañas guardadas del proyecto, solo las de ficheros que siguen existiendo. Un
+   * documento suelto no tiene: su carpeta puede ser la de un proyecto, y abriría las
+   * de ese proyecto en vez del documento pedido.
+   */
+  async function restoreProjectTabs() {
+    const { root, isSingleFile } = state.project;
+    if (isSingleFile) return emptyTabs();
     const raw = readStoredTabs(root);
     const candidates = restoreTabs(raw, root, () => true);
     const existing = new Set();
@@ -1728,6 +1794,7 @@ export function createWorkspace({ tree, elements, notify, dialog, diffModal, lsp
       dotEditor?.openNear(triggerEl);
     },
     openProjectAt,
+    openContainingFolder,
     openDocument,
     /**
      * Lleva el editor a `file:line` (RF-16, render → editor). `file` viene

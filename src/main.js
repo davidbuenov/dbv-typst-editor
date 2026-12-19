@@ -12,6 +12,7 @@
 
 import { createWorkspace, joinPath } from './app/workspace.js';
 import { createUpdater } from './app/updater.js';
+import { decideSystemOpen } from './app/systemOpen.js';
 import { createQuit, isQuitShortcut } from './app/quit.js';
 import { tabShortcutAction } from './app/tabBar.js';
 import { PANELS, getPanelState, initPanels, togglePanel } from './app/workspacePanels.js';
@@ -20,7 +21,7 @@ import { applyEditorFont } from './editor/editorFont.js';
 import { createFontDialog } from './editor/fontDialog.js';
 import { clampEditorFontSize, EDITOR_FONT_DEFAULT, stepEditorFontSize } from './editor/fontSize.js';
 import { decideImageDrop, pathsWithExtension } from './app/dropTarget.js';
-import { relativeToRoot } from './app/paths.js';
+import { isTypstPath, relativeToRoot, samePath } from './app/paths.js';
 import { pickImageFromClipboard, readFileAsBase64 } from './app/clipboardImage.js';
 import { applyTranslations, getLanguage, setLanguage, t } from './i18n/i18n.js';
 import { createHelp } from './help/help.js';
@@ -80,6 +81,7 @@ import {
   readFile,
   writeFile,
   isPackagedApp,
+  findProjectFolder,
   getStartupDocument,
   getSupportedAssetExtensions,
   getTypstVersion,
@@ -724,6 +726,8 @@ async function bootstrap() {
       formatButton: el('btn-format-doc'),
       projectName: el('project-name'),
       projectKind: el('project-kind'),
+      openFolderButton: el('btn-open-its-folder'),
+      openFolderMenuItem: el('btn-menu-open-its-folder'),
       projectActions: el('project-actions'),
       workspaceView: el('workspace-view'),
       emptyView: el('empty-view'),
@@ -1018,6 +1022,7 @@ async function bootstrap() {
   });
 
   let lastTargetDocument = null;
+  let lastTargetRoot;
   /** RF-94: esquema de la última compilación (herramienta `get_outline`). */
   let lastOutline = [];
   /** Versión de Typst vendorizada (instrucciones del asistente, RF-94.6). */
@@ -1056,7 +1061,11 @@ async function bootstrap() {
       lastTargetDocument = targetDoc;
       outline.clear();
       preview.restart();
+    } else if (target?.root !== lastTargetRoot) {
+      // El mismo documento con otra raíz (RF-140): `/imagen.png` ya es otro fichero.
+      preview.onContentChanged();
     }
+    lastTargetRoot = target?.root;
   });
   // Abrir un fichero acompañante (`.bib`, `.toml`) no cambia el documento
   // objetivo, pero sí puede cambiar el render: un `.bib` editado en vivo afecta
@@ -1164,12 +1173,30 @@ async function bootstrap() {
   // se importan en el documento abierto. La plantilla reutiliza el asistente
   // normal (solo pedirá nombre y ubicación: las de Universe no traen
   // formulario); el paquete es una transacción del editor.
-  const openPath = async (path) => {
-    const opened = await workspace.openProjectAt(path);
-    if (opened) {
-      await launcher.refreshRecent();
-      await gitManager.refresh();
-    }
+  const afterOpening = async (opened) => {
+    if (!opened) return;
+    await launcher.refreshRecent();
+    await gitManager.refresh();
+  };
+  const openPath = async (path, options) => afterOpening(await workspace.openProjectAt(path, options));
+  /** RF-140.2: del documento suelto a su carpeta, sin cerrar nada. */
+  const openItsFolder = async () => afterOpening(await workspace.openContainingFolder());
+  /** RF-140.5 y .6: doble clic, «Abrir con» o consola. */
+  const openFromSystem = async (path) => {
+    const found = isTypstPath(path) ? await findProjectFolder(path) : null;
+    const documentPath = workspace.getDocumentPath();
+    const decision = decideSystemOpen({
+      path,
+      project: workspace.state.project,
+      documentPath,
+      known: found?.ok ? found.value.known : null,
+      openKnownAsFolder: getPref('openKnownAsFolder'),
+    });
+    if (decision.action === 'tab') await workspace.openDocument(decision.path);
+    else if (decision.action === 'open') await openPath(decision.path);
+    // Si ya estaba abierto suelto, se conservan sus cambios y su cursor.
+    else if (samePath(documentPath, path)) await afterOpening(await workspace.openContainingFolder(decision.folder));
+    else await openPath(decision.folder, { activate: path });
   };
 
   const wizard = createWizard({
@@ -1469,6 +1496,7 @@ async function bootstrap() {
     localHistory: el('pref-local-history'),
     mcpShareState: el('pref-mcp-share'),
     codeLigatures: el('pref-ligatures'),
+    openKnownAsFolder: el('pref-open-known'),
   };
   const renderPrefCheckbox = (key) => {
     prefCheckboxes[key]?.setAttribute('aria-checked', String(getPref(key)));
@@ -1651,6 +1679,8 @@ async function bootstrap() {
 
   el('btn-open-folder').addEventListener('click', openFolder);
   el('btn-empty-open-folder').addEventListener('click', openFolder);
+  el('btn-open-its-folder').addEventListener('click', openItsFolder);
+  el('btn-menu-open-its-folder').addEventListener('click', openItsFolder);
   el('btn-new-document').addEventListener('click', newDocument);
   document.addEventListener('keydown', (event) => {
     if (!isNewDocumentShortcut(event)) return;
@@ -2324,7 +2354,7 @@ async function bootstrap() {
   // Doble clic sobre un `.typ` en el explorador del SO (asociación de fichero,
   // RF-12): se abre ese documento en vez del lanzador.
   const startup = await getStartupDocument();
-  if (startup.ok && startup.value) await openPath(startup.value);
+  if (startup.ok && startup.value) await openFromSystem(startup.value);
 
   // Chincheta de ventana encima (RF-28), portada de DBV Markdown Reader. La
   // ventana se inyecta en vez de importarse dentro del módulo para que este se
@@ -2339,7 +2369,7 @@ async function bootstrap() {
   // `.typ` con la app ya abierta) no crea un proceso nuevo — el backend
   // enfoca esta misma ventana y emite este evento con la ruta a abrir.
   on('open-document', (path) => {
-    if (path) openPath(path);
+    if (path) openFromSystem(path);
   });
 
   // Menú nativo de macOS (Beta, macos_menu.rs): cada ítem propio del menú

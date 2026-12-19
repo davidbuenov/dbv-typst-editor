@@ -154,6 +154,7 @@ pub fn run() {
             ai::fonts::ai_font_remove,
             ai::fonts::ai_list_fonts,
             commands::fonts::list_editor_fonts,
+            commands::containing_folder::find_project_folder,
             ai::commands::ai_project_state_load,
             ai::commands::ai_project_state_save,
             ai::project_check::ai_release,

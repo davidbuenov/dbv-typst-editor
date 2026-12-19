@@ -27,6 +27,8 @@ import { truncateParentPath } from '../app/paths.js';
  * gustó al usuario) revela el resto sin ningún viaje nuevo al backend.
  */
 export const RECENT_DISPLAY_LIMIT = 5;
+/** Los que enseña «Ver todos»: se guardan más, pero una lista larga deja de ser útil. */
+export const RECENT_MAX_SHOWN = 10;
 
 /** Nombre de la plantilla «Proyecto en blanco» en el catálogo de fábrica. */
 export const BLANK_TEMPLATE_NAME = 'dbv-blank';
@@ -187,7 +189,7 @@ export function createLauncher({ recentEl, recentToggleEl, onOpenRecent }) {
 
   async function renderRecent() {
     const result = await getRecentProjects();
-    const projects = result.ok ? result.value : [];
+    const projects = result.ok ? result.value.slice(0, RECENT_MAX_SHOWN) : [];
 
     if (projects.length === 0) {
       const empty = document.createElement('p');

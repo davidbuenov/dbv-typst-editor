@@ -19,6 +19,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - **Banco de accesibilidad en un navegador real (RF-137, S180).** `npm run test:e2e` abre la interfaz con un backend simulado y pasa axe-core por 36 pantallas, paneles y diálogos con contenido en los 10 temas, además del foco con el teclado y la ventana a 320 px. `scripts/e2e/a11y-known.json` guarda los fallos conocidos: el banco falla si aparece uno nuevo y también si uno ya no está. `axe-core` 4.14.1 entra como dependencia de desarrollo.
 - **Fuente del editor (RF-130).** Preferencias ▸ «Fuente del editor…» lista las fuentes del sistema, primero las de ancho fijo, con buscador y una muestra de los caracteres que se confunden. Solo cambia el editor: la interfaz y el PDF siguen igual. Si la fuente elegida se desinstala, se usa la predeterminada y el diálogo lo dice.
 - **Archivo ▸ Salir (RF-131).** En Windows y Linux, con `Ctrl+Q`. Trata los cambios sin guardar igual que la ✕ de la ventana: con guardado automático guarda y sale, y sin él pregunta una vez. En macOS no cambia nada: «Salir ⌘Q» ya estaba en el menú de la aplicación.
+- **De documento suelto a su carpeta, sin cerrar nada (RF-140).** Con un `.typ` suelto, la cabecera enseña «Abrir su carpeta: …» (también en el menú Archivo). Abre el proyecto al que pertenece —la carpeta más cercana con `settings/dbv-project.toml` o `typst.toml`, o que ya hayas abierto— y conserva el cursor, los cambios sin guardar y Deshacer.
 
 ### Changed
 
@@ -27,6 +28,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - **Accesibilidad de la IA.** La guía de conexión no deja salir el foco con Tab y lo devuelve al cerrarse; los botones de icono de cada conexión dicen de cuál son, y los encabezados de una respuesta no se saltan niveles.
 - **Sincronización con `dbv-tauri-starter` `template-v0.9.0`.** Los ficheros canónicos de la IA vuelven a ser idénticos a los del starter. La comprobación con el compilador de Typst pasa a `project_check.rs` (comando `ai_check_project`) y los filtros de ficheros a `files.rs`. Se retira `acp_running`, que no usaba nadie.
 - **Framework `dbv-specs-ops` 2.8.0 → 3.4.0.** Los changelogs pasan a la raíz del repositorio, y las comprobaciones `dbv-lint`, `doc-audit`, `agent-audit` y `dep-audit` corren en cada commit y en la CI.
+- **El doble clic en un `.typ` de un proyecto conocido abre su carpeta (RF-140).** Vale para las carpetas con `settings/dbv-project.toml` y para las que ya hayas abierto; el fichero pulsado queda delante. Se apaga en Preferencias ▸ «Abrir los proyectos conocidos como carpeta». Para reconocerlas se recuerdan 50 proyectos en vez de 10; el lanzador sigue enseñando 10.
 
 ### Fixed
 
@@ -34,6 +36,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - **Claude Code y Codex con Node.js en `C:\Program Files`.** La ruta se partía en el espacio y el agente no arrancaba en Windows.
 - **Conectar una IA en la versión de Microsoft Store.** Al conectar, por ejemplo, Antigravity o Claude Code podía salir «El sistema no puede mover el archivo a otra unidad de disco (os error 17)» y la conexión no se guardaba. Ahora, si Windows no deja renombrar el fichero temporal, se escribe directamente. Se aplica a las conexiones, a las conversaciones y al catálogo guardado de Typst Universe.
 - **El editor muestra `<=` como se escribe, no como «≤» (RF-130, [Issue #6](https://github.com/davidbuenov/dbv-typst-editor/issues/6)).** Con fuentes como Cascadia Code, las ligaduras fundían `<=`, `>=`, `=>` o `!=` en un solo signo, también dentro de un bloque de código de otro lenguaje. Ahora vienen desactivadas en el editor y en todos los sitios donde la aplicación enseña código; quien las prefiera las activa en Preferencias ▸ «Ligaduras de programación». El fichero nunca cambió: era solo el dibujo.
+- **Abrir desde el sistema un fichero del proyecto abierto ya no cierra el proyecto (RF-140).** Se añade como pestaña.
+- **Un documento suelto ya no mezcla sus pestañas con las del proyecto de su carpeta.** Si esa carpeta tenía pestañas guardadas, al abrir el `.typ` suelto se abrían ellas en vez del documento pedido, y sus pestañas las sustituían.
 
 ---
 

@@ -58,6 +58,8 @@
         <span class="app-header__title">DBV Typst Editor</span>
         <span class="app-header__project" id="project-name">—</span>
         <span class="app-header__badge" id="project-kind"></span>
+        <!-- RF-140: con un documento suelto, en el sitio de la etiqueta. -->
+        <button id="btn-open-its-folder" class="app-header__badge app-header__badge--action hidden" type="button"></button>
         <div id="git-indicator" class="git-indicator hidden">
           <button id="git-btn" class="git-btn" type="button" title="Git Status">
             <span class="git-icon">⎇</span>
@@ -133,6 +135,9 @@
             </button>
             <button id="btn-open-file" class="menu-item" type="button" role="menuitem" data-accel="Mod-Shift-o">
               <svg class="menu-item__icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6.3 2.5h5l3.4 3.4V16a1 1 0 0 1-1 1H6.3a1 1 0 0 1-1-1V3.5a1 1 0 0 1 1-1Z"/><path d="M11.3 2.5V6h3.4"/><path d="M7.3 10h5.4M7.3 12.6h5.4"/></svg><span data-i18n="action.openFile"></span>
+            </button>
+            <button id="btn-menu-open-its-folder" class="menu-item" type="button" role="menuitem" disabled>
+              <svg class="menu-item__icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2.5 6.2c0-.7.6-1.3 1.3-1.3h3.5l1.5 1.8h7.2c.7 0 1.3.6 1.2 1.3l-.9 6.2c-.1.7-.7 1.2-1.3 1.2H4.1c-.7 0-1.2-.5-1.3-1.2L2.5 6.2Z"/><path d="M10 13V9.2M8.2 10.8 10 9l1.8 1.8"/></svg><span data-i18n="action.openItsFolder"></span>
             </button>
             <button id="btn-menu-import-archive" class="menu-item" type="button" role="menuitem">
               <svg class="menu-item__icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 6.3 4.1 3h11.8l1.1 3.3"/><rect x="3" y="6.3" width="14" height="9.7" rx="1"/><path d="M8 10h4"/></svg><span data-i18n="action.importArchive"></span>
@@ -276,6 +281,9 @@
             </button>
             <button id="pref-ask-refs" class="menu-item" type="button" role="menuitemcheckbox" aria-checked="false">
               <span class="menu-item__check" aria-hidden="true"></span><span data-i18n="prefs.askBeforeUpdatingRefs"></span>
+            </button>
+            <button id="pref-open-known" class="menu-item" type="button" role="menuitemcheckbox" aria-checked="true" data-i18n-title="prefs.openKnownAsFolderTitle">
+              <span class="menu-item__check" aria-hidden="true"></span><span data-i18n="prefs.openKnownAsFolder"></span>
             </button>
             <button id="pref-local-history" class="menu-item" type="button" role="menuitemcheckbox" aria-checked="true">
               <span class="menu-item__check" aria-hidden="true"></span><span data-i18n="prefs.localHistory"></span>

@@ -9,7 +9,7 @@
 // comparando imágenes con Cascadia Code, que viene con Windows 11; si no está
 // instalada, esa comprobación se omite y se dice.
 //
-// @spec RF-130, RF-131
+// @spec RF-130, RF-131, RF-140
 
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -96,5 +96,43 @@ try {
 } finally {
   await page.close();
   rmSync(shots, { recursive: true, force: true });
+}
+
+// RF-140: del documento suelto a su carpeta, con el editor de verdad.
+const DOCUMENT = 'C:/demo/tesis/main.typ';
+const loose = await launch({
+  backend: fakeBackend({ startup_document: DOCUMENT }),
+  storage: { 'dbv-typst-lang': 'es', 'dbv-typst-prefs': JSON.stringify({ openKnownAsFolder: false }) },
+});
+try {
+  const tabs = () => loose.eval(`return [...document.querySelectorAll('#document-tabs [role="tab"]')].map((n) => n.textContent.trim())`);
+  const line = () => loose.eval(`return document.querySelector('.cm-activeLine')?.textContent`);
+  check('con la preferencia apagada se abre suelto, con el botón de su carpeta', await loose.eval(`const b = document.getElementById('btn-open-its-folder'); return b.checkVisibility() && b.textContent.includes('tesis')`));
+  await loose.eval(`document.querySelector('.cm-content').focus();`);
+  await loose.key('ArrowDown', 'ArrowDown', 40);
+  await loose.eval(`document.execCommand('insertText', false, 'ZZZ'); await wait(200);`);
+  const before = await line();
+  await loose.eval(`document.getElementById('btn-open-its-folder').click(); await wait(900);`);
+  check('la carpeta queda abierta sin preguntar', await loose.eval(`return document.getElementById('project-name').textContent === 'tesis' && !document.getElementById('btn-open-its-folder').checkVisibility() && !document.getElementById('choice-dialog').checkVisibility()`));
+  check('siguen el cambio sin guardar y el cursor', before.includes('ZZZ') && (await line()) === before, `${before} → ${await line()}`);
+  await loose.eval(`document.querySelector('.cm-content').focus();`);
+  await loose.key('z', 'KeyZ', 90, 2);
+  await loose.sleep(200);
+  check('Deshacer sigue funcionando', !(await loose.eval(`return document.querySelector('.cm-content').textContent`)).includes('ZZZ'));
+
+  await loose.eval(`window.__emit('open-document', 'c:\\\\DEMO\\\\tesis\\\\capitulos\\\\01.typ'); await wait(900);`);
+  const opened = await tabs();
+  check('abrir desde el sistema un fichero del proyecto añade una pestaña', opened.length === 2 && opened.some((name) => name.includes('01.typ')), JSON.stringify(opened));
+  const errors = loose.errors();
+  check('sin excepciones al cambiar a la carpeta', errors.length === 0, errors.slice(0, 3).join('\n'));
+} finally {
+  await loose.close();
+}
+
+const known = await launch({ backend: fakeBackend({ startup_document: DOCUMENT }), storage: { 'dbv-typst-lang': 'es' } });
+try {
+  check('de fábrica, un fichero de un proyecto conocido abre su carpeta', await known.eval(`return document.getElementById('project-name').textContent === 'tesis' && document.querySelector('.cm-line') !== null`));
+} finally {
+  await known.close();
 }
 process.exit(failures.length ? 1 : 0);

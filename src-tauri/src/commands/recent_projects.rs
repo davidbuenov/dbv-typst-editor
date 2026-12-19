@@ -20,9 +20,9 @@ use tauri::Manager;
 
 use crate::error::AppError;
 
-/// Máximo de proyectos recordados. El lanzador muestra una lista, no un
-/// historial: más allá de una decena la lista deja de ser útil.
-const MAX_RECENT: usize = 10;
+/// Máximo de proyectos recordados. El lanzador enseña diez; el resto sirve para
+/// reconocer la carpeta de un `.typ` abierto desde el sistema (RF-140).
+const MAX_RECENT: usize = 50;
 
 const STORAGE_FILE: &str = "recent_projects.json";
 
@@ -67,7 +67,7 @@ fn storage_path(app: &tauri::AppHandle) -> Result<PathBuf, AppError> {
     Ok(dir.join(STORAGE_FILE))
 }
 
-fn load(app: &tauri::AppHandle) -> Result<Vec<RecentProject>, AppError> {
+pub(crate) fn load(app: &tauri::AppHandle) -> Result<Vec<RecentProject>, AppError> {
     let path = storage_path(app)?;
     if !path.is_file() {
         return Ok(Vec::new());
@@ -177,9 +177,9 @@ mod tests {
     }
 
     #[test]
-    fn upsert_recent_recorta_a_diez_descartando_la_mas_antigua() {
+    fn upsert_recent_recorta_descartando_la_mas_antigua() {
         let mut list = Vec::new();
-        for index in 0..10 {
+        for index in 0..MAX_RECENT {
             list = upsert_recent(list, entry(&format!("/p{index}"), index as u64));
         }
         let updated = upsert_recent(list, entry("/nuevo", 99));

@@ -82,6 +82,7 @@ const RESPONSES = {
   git_status: { isRepo: true, branch: 'main', ahead: 1, behind: 0, modifiedFiles: ['main.typ'], untrackedFiles: ['foto.png'], conflictedFiles: [] },
   history_list: [{ id: 1760000000000, reason: 'save', size: 900, hash: 'x' }, { id: 1750000000000, reason: 'ai', size: 800, hash: 'y' }],
   history_read: '= Introducción\n\nVersión anterior.',
+  list_editor_fonts: [{ name: 'Arial', monospace: false }, { name: 'Cascadia Code', monospace: true }, { name: 'Consolas', monospace: true }],
   project_images: [{ path: '/foto.png', name: 'foto.png' }],
   supported_asset_extensions: { images: ['png'], fonts: ['ttf'] },
   check_python_status: { installed: true, version: '3.12', interpreterPath: 'python', interpreterKind: 'system', hasMatplotlib: false, os: 'windows' },

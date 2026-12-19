@@ -17,6 +17,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 - **Cursor y OpenCode como agentes.** «Conectar una IA» los detecta si están instalados (`agent acp` o `cursor-agent acp`, y `opencode acp`) y enlaza a su instalación si no.
 - **Banco de accesibilidad en un navegador real (RF-137, S180).** `npm run test:e2e` abre la interfaz con un backend simulado y pasa axe-core por 36 pantallas, paneles y diálogos con contenido en los 10 temas, además del foco con el teclado y la ventana a 320 px. `scripts/e2e/a11y-known.json` guarda los fallos conocidos: el banco falla si aparece uno nuevo y también si uno ya no está. `axe-core` 4.14.1 entra como dependencia de desarrollo.
+- **Fuente del editor (RF-130).** Preferencias ▸ «Fuente del editor…» lista las fuentes del sistema, primero las de ancho fijo, con buscador y una muestra de los caracteres que se confunden. Solo cambia el editor: la interfaz y el PDF siguen igual. Si la fuente elegida se desinstala, se usa la predeterminada y el diálogo lo dice.
 
 ### Changed
 
@@ -31,6 +32,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - **Los agentes piden permiso antes de editar.** Claude Code arranca en un modo que edita los ficheros sin preguntar, y la aplicación no lo cambiaba, así que la tarjeta de permiso podía no aparecer. Ahora la sesión pasa al modo que pregunta antes de enviar cada mensaje; si el agente no tiene ninguno, la conversación lo avisa.
 - **Claude Code y Codex con Node.js en `C:\Program Files`.** La ruta se partía en el espacio y el agente no arrancaba en Windows.
 - **Conectar una IA en la versión de Microsoft Store.** Al conectar, por ejemplo, Antigravity o Claude Code podía salir «El sistema no puede mover el archivo a otra unidad de disco (os error 17)» y la conexión no se guardaba. Ahora, si Windows no deja renombrar el fichero temporal, se escribe directamente. Se aplica a las conexiones, a las conversaciones y al catálogo guardado de Typst Universe.
+- **El editor muestra `<=` como se escribe, no como «≤» (RF-130, [Issue #6](https://github.com/davidbuenov/dbv-typst-editor/issues/6)).** Con fuentes como Cascadia Code, las ligaduras fundían `<=`, `>=`, `=>` o `!=` en un solo signo, también dentro de un bloque de código de otro lenguaje. Ahora vienen desactivadas en el editor y en todos los sitios donde la aplicación enseña código; quien las prefiera las activa en Preferencias ▸ «Ligaduras de programación». El fichero nunca cambió: era solo el dibujo.
 
 ---
 

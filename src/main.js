@@ -15,6 +15,8 @@ import { createUpdater } from './app/updater.js';
 import { tabShortcutAction } from './app/tabBar.js';
 import { PANELS, getPanelState, initPanels, togglePanel } from './app/workspacePanels.js';
 import { figureActionForPath, jogsAction } from './editor/toolbarActions.js';
+import { applyEditorFont } from './editor/editorFont.js';
+import { createFontDialog } from './editor/fontDialog.js';
 import { clampEditorFontSize, EDITOR_FONT_DEFAULT, stepEditorFontSize } from './editor/fontSize.js';
 import { decideImageDrop, pathsWithExtension } from './app/dropTarget.js';
 import { relativeToRoot } from './app/paths.js';
@@ -53,6 +55,7 @@ import {
   copyFontIntoProject,
   engineDiagnostics,
   engineSetMode,
+  listEditorFonts,
   fileFingerprint,
   fsCopyInto,
   fsCreateDir,
@@ -1435,6 +1438,25 @@ async function bootstrap() {
   document.addEventListener('dbv-lang-changed', () => {
     if (!el('theme-panel').classList.contains('hidden')) themeDialog.render();
   });
+  // RF-130: fuente del editor y ligaduras.
+  const refreshEditorFont = () =>
+    applyEditorFont({ rootEl: document.documentElement, hostEl: el('editor-host'), family: getPref('editorFont'), ligatures: getPref('codeLigatures') });
+  refreshEditorFont();
+  onPrefsChanged(({ key }) => {
+    if (key === 'editorFont' || key === 'codeLigatures') refreshEditorFont();
+  });
+  const fontDialog = createFontDialog({ bodyEl: el('font-dialog-body'), listFonts: listEditorFonts });
+  const fontPanel = registerPanel(el('font-panel'), {
+    trigger: el('pref-editor-font'),
+    onOpen: () => {
+      preferencesMenu.close();
+      fontDialog.open();
+    },
+  });
+  el('btn-font-close').addEventListener('click', fontPanel.close);
+  document.addEventListener('dbv-lang-changed', () => {
+    if (!el('font-panel').classList.contains('hidden')) fontDialog.render();
+  });
   const prefCheckboxes = {
     showHiddenFiles: el('pref-show-hidden'),
     showLineNumbers: el('pref-line-numbers'),
@@ -1445,6 +1467,7 @@ async function bootstrap() {
     askBeforeUpdatingRefs: el('pref-ask-refs'),
     localHistory: el('pref-local-history'),
     mcpShareState: el('pref-mcp-share'),
+    codeLigatures: el('pref-ligatures'),
   };
   const renderPrefCheckbox = (key) => {
     prefCheckboxes[key]?.setAttribute('aria-checked', String(getPref(key)));

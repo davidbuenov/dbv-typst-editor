@@ -403,6 +403,8 @@
   --font-ui:
     -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
   --font-mono: 'JetBrains Mono', 'Cascadia Code', Consolas, 'SF Mono', Menlo, monospace;
+  /* RF-130: `editorFont.js` lo pone en `normal` si se activan las ligaduras. */
+  --code-ligatures: none;
   --radius: 8px;
   --transition: 120ms ease;
 

@@ -29,6 +29,8 @@ const CHANGE_EVENT = 'dbv-prefs-changed';
  * @property {boolean} showFullPath RF-65.2 — ruta completa en vez de solo el nombre.
  * @property {boolean} askBeforeUpdatingRefs RF-70.9 — revisar antes de reescribir referencias.
  * @property {boolean} localHistory RF-73.7 — historial local de versiones.
+ * @property {boolean} codeLigatures RF-130.1 — ligaduras de programación (`<=` como «≤»).
+ * @property {string} editorFont RF-130.3 — familia del editor; `''` es la predeterminada.
  * @property {boolean} mcpShareState RF-117.4 — compartir el estado del editor con agentes MCP (desactivado por defecto).
  */
 
@@ -43,6 +45,8 @@ const DEFAULTS = Object.freeze({
   askBeforeUpdatingRefs: false,
   localHistory: true,
   mcpShareState: false,
+  codeLigatures: false,
+  editorFont: '',
 });
 
 function readStored() {
@@ -52,10 +56,11 @@ function readStored() {
     const parsed = JSON.parse(raw);
     if (!parsed || typeof parsed !== 'object') return { ...DEFAULTS };
     // Cada campo se valida por separado: un booleano roto o una clave que ya
-    // no existe (una versión futura la quitó) no invalida el resto.
+    // no existe (una versión futura la quitó) no invalida el resto. El tipo
+    // válido es el del valor por defecto.
     const result = { ...DEFAULTS };
     for (const key of Object.keys(DEFAULTS)) {
-      if (typeof parsed[key] === 'boolean') result[key] = parsed[key];
+      if (typeof parsed[key] === typeof DEFAULTS[key]) result[key] = parsed[key];
     }
     return result;
   } catch {
@@ -82,7 +87,7 @@ export function getPrefs() {
 
 /**
  * @param {keyof Prefs} key
- * @returns {boolean}
+ * @returns {boolean | string}
  */
 export function getPref(key) {
   return current[key];
@@ -90,10 +95,10 @@ export function getPref(key) {
 
 /**
  * @param {keyof Prefs} key
- * @param {boolean} value
+ * @param {boolean | string} value Del mismo tipo que su valor por defecto.
  */
 export function setPref(key, value) {
-  if (!(key in DEFAULTS) || typeof value !== 'boolean') return;
+  if (!(key in DEFAULTS) || typeof value !== typeof DEFAULTS[key]) return;
   if (current[key] === value) return;
   current = { ...current, [key]: value };
   writeStored();
@@ -106,7 +111,7 @@ export function togglePref(key) {
 }
 
 /**
- * @param {(detail: {key: keyof Prefs, value: boolean}) => void} listener
+ * @param {(detail: {key: keyof Prefs, value: boolean | string}) => void} listener
  * @returns {() => void} Función para dejar de escuchar.
  */
 export function onPrefsChanged(listener) {

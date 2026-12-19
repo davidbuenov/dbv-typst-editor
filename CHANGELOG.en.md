@@ -17,6 +17,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 - **Cursor and OpenCode as agents.** “Connect an AI” detects them when installed (`agent acp` or `cursor-agent acp`, and `opencode acp`) and links to their installation page when not.
 - **Accessibility suite in a real browser (RF-137, S180).** `npm run test:e2e` opens the interface with a simulated backend and runs axe-core on 36 screens, panels and dialogs with content in all 10 themes, plus keyboard focus and a 320 px window. `scripts/e2e/a11y-known.json` holds the known failures: the suite fails when a new one appears and also when a known one is gone. `axe-core` 4.14.1 is added as a development dependency.
+- **Editor font (RF-130).** Preferences ▸ “Editor font…” lists the system fonts, fixed-width ones first, with a search box and a sample of the characters that are easily confused. It only changes the editor: the interface and the PDF stay the same. If the chosen font is uninstalled, the default one is used and the dialog says so.
 
 ### Changed
 
@@ -31,6 +32,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - **Agents ask for permission before editing.** Claude Code starts in a mode that edits files without asking, and the application did not change it, so the permission card might never appear. The session now switches to the mode that asks before each message is sent; if the agent has none, the conversation says so.
 - **Claude Code and Codex with Node.js in `C:\Program Files`.** The path was split at the space and the agent did not start on Windows.
 - **Connecting an AI in the Microsoft Store version.** Connecting, for example, Antigravity or Claude Code could fail with "The system cannot move the file to a different disk drive (os error 17)", and the connection was not saved. Now, if Windows does not allow the temporary file to be renamed, the app writes the file directly. This applies to connections, conversations and the cached Typst Universe catalog.
+- **The editor shows `<=` as typed, not as “≤” (RF-130, [Issue #6](https://github.com/davidbuenov/dbv-typst-editor/issues/6)).** With fonts such as Cascadia Code, ligatures merged `<=`, `>=`, `=>` or `!=` into a single sign, also inside a code block in another language. They are now off in the editor and everywhere the application shows code; anyone who prefers them can turn them on in Preferences ▸ “Programming ligatures”. The file never changed: only the drawing did.
 
 ---
 

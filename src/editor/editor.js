@@ -139,7 +139,8 @@ function buildTheme(isDark) {
         fontSize: 'var(--editor-font-size, 13px)',
       },
       '.cm-scroller': {
-        fontFamily: 'var(--font-mono)',
+        // RF-130: igual que el tamaño, la fuente elegida llega por una variable.
+        fontFamily: 'var(--editor-font-family, var(--font-mono))',
         lineHeight: '1.6',
         overflow: 'auto',
       },
@@ -647,6 +648,14 @@ export function createEditor(
 
   // Reacciona en caliente al menú Preferencias (RF-63.2 / RF-120): reconfigurar
   // el compartimento no pierde ni el cursor ni el historial de deshacer.
+  // RF-130: otra fuente cambia el ancho de cada carácter. Renovar el tema es lo que
+  // hace que CodeMirror vuelva a medir; si no, el cursor caería donde no es.
+  const unsubscribeFont = onPrefsChanged(({ key }) => {
+    if (key === 'editorFont' || key === 'codeLigatures') {
+      view.dispatch({ effects: themeCompartment.reconfigure(buildTheme(isDarkTheme(currentTheme))) });
+    }
+  });
+
   const unsubscribeLineNumbers = onPrefsChanged(({ key }) => {
     if (key !== 'showLineNumbers' && key !== 'relativeLineNumbers') return;
     view.dispatch({
@@ -842,6 +851,7 @@ export function createEditor(
     destroy() {
       destroyed = true;
       cancelPendingLspChange();
+      unsubscribeFont();
       unsubscribeLineNumbers();
       unsubscribeVimMode();
       view.destroy();

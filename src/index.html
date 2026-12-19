@@ -277,7 +277,13 @@
             <button id="pref-mcp-share" class="menu-item" type="button" role="menuitemcheckbox" aria-checked="false" data-i18n-title="prefs.mcpShareStateTitle">
               <span class="menu-item__check" aria-hidden="true"></span><span data-i18n="prefs.mcpShareState"></span>
             </button>
+            <button id="pref-ligatures" class="menu-item" type="button" role="menuitemcheckbox" aria-checked="false" data-i18n-title="prefs.codeLigaturesTitle">
+              <span class="menu-item__check" aria-hidden="true"></span><span data-i18n="prefs.codeLigatures"></span>
+            </button>
             <div class="menu-separator" role="separator"></div>
+            <button id="pref-editor-font" class="menu-item" type="button" role="menuitem">
+              <span class="menu-item__check" aria-hidden="true">A</span><span data-i18n="prefs.editorFont"></span>
+            </button>
             <button id="pref-theme-dialog" class="menu-item" type="button" role="menuitem">
               <span class="menu-item__check" aria-hidden="true">🎨</span><span data-i18n="prefs.themes"></span>
             </button>
@@ -1400,6 +1406,15 @@
         <button id="btn-theme-close" class="icon-button icon-button--small" type="button" data-i18n-title="action.close">✕</button>
       </div>
       <div id="theme-dialog-body" class="theme-dialog__body"></div>
+    </div>
+
+    <!-- RF-130: fuente del editor. -->
+    <div id="font-panel" class="floating-panel floating-panel--theme hidden" role="dialog" aria-modal="false" aria-labelledby="font-panel-title">
+      <div class="panel__header">
+        <h2 class="floating-panel__title" id="font-panel-title" data-i18n="font.title"></h2>
+        <button id="btn-font-close" class="icon-button icon-button--small" type="button" data-i18n-title="action.close">✕</button>
+      </div>
+      <div id="font-dialog-body" class="font-dialog"></div>
     </div>
 
     <script type="module" src="./main.js"></script>

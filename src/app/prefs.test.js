@@ -28,6 +28,8 @@ describe('prefs', () => {
       askBeforeUpdatingRefs: false,
       localHistory: true,
       mcpShareState: false,
+      codeLigatures: false,
+      editorFont: '',
     });
   });
 
@@ -45,6 +47,19 @@ describe('prefs', () => {
 
     setPref('autoSave', 'si');
     expect(getPref('autoSave')).toBe(false);
+  });
+
+  it('una preferencia de texto solo admite texto (RF-130)', () => {
+    setPref('editorFont', true);
+    expect(getPref('editorFont')).toBe('');
+    setPref('editorFont', 'Cascadia Mono');
+    reloadPrefsForTests();
+    expect(getPref('editorFont')).toBe('Cascadia Mono');
+
+    localStorage.setItem('dbv-typst-prefs', JSON.stringify({ editorFont: 7, codeLigatures: 'true' }));
+    reloadPrefsForTests();
+    expect(getPref('editorFont')).toBe('');
+    expect(getPref('codeLigatures')).toBe(false);
   });
 
   it('sobrevive a reiniciar: se lee de localStorage', () => {
@@ -68,6 +83,8 @@ describe('prefs', () => {
       askBeforeUpdatingRefs: false,
       localHistory: true,
       mcpShareState: false,
+      codeLigatures: false,
+      editorFont: '',
     });
   });
 

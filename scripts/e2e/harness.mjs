@@ -146,6 +146,8 @@ export async function launch({ backend, storage = {}, width = 1400, height = 900
   const page = await connect(targets.find((target) => target.type === 'page').webSocketDebuggerUrl);
   await page.send('Page.enable');
   await page.send('Runtime.enable');
+  // Sin esto la ventana no tiene el foco y CodeMirror no dibuja el cursor.
+  await page.send('Emulation.setFocusEmulationEnabled', { enabled: true });
   await page.send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false });
   const mock = `(() => {
     for (const [key, value] of Object.entries(${JSON.stringify(storage)})) localStorage.setItem(key, value);

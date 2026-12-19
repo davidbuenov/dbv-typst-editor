@@ -432,6 +432,8 @@ export const aiFontInstall = (root, family, createAnyway = false) => call('ai_fo
 /** Deshacer: quita de `fonts/` los ficheros que instaló la acción. */
 export const aiFontRemove = (root, files, removeFolder) => call('ai_font_remove', { root, files, removeFolder });
 /** Familias de fuente que el compilador conoce en el proyecto. */
+/** RF-130: familias instaladas en el sistema, para el editor. */
+export const listEditorFonts = () => call('list_editor_fonts');
 export const aiListFonts = (root, query = '') => call('ai_list_fonts', { root, query });
 /** Renderiza páginas a PNG para que la IA las vea (con lo sin guardar y, si se manda, una propuesta). */
 export const aiRenderPages = (request) => call('ai_render_pages', { request });

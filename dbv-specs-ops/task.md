@@ -16,7 +16,7 @@
     | Foco de la galería: Tab se escapa, Escape no cierra, no vuelve | 3 | 2.1.2, 2.4.3 | Medio, con `dialogFocus.js`; los demás diálogos se miden en S193 |
     | Cabecera a 320 px | 1 | 1.4.10 | Medio |
     - Fuera del alcance de axe y sin medir: alternativa al arrastre en los editores de diagramas, Gantt y Kanban (2.5.7), lector de pantalla y editor con proyecto abierto a 320 px.
-  - [ ] **S181–S182** Ligaduras y fuente del editor (RF-130)
+  - [x] **S181–S182** Ligaduras y fuente del editor (RF-130): comprobado en navegador real con `scripts/e2e/editor.e2e.mjs`
   - [ ] **S183** Archivo ▸ Salir (RF-131)
   - [ ] **S184–S185** De documento suelto a carpeta (RF-140)
   - [ ] **S186–S187** Niveles de autonomía (RF-132)

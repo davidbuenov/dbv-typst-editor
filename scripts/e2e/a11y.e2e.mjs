@@ -60,6 +60,7 @@ const SCREENS = [
   panel('menú Herramientas', 'tools-menu', click('btn-tools-menu')),
   panel('menú Preferencias', 'preferences-menu', click('btn-preferences-menu')),
   panel('temas y colores', 'theme-panel', menu('btn-preferences-menu', 'pref-theme-dialog')),
+  panel('fuente del editor', 'font-panel', menu('btn-preferences-menu', 'pref-editor-font')),
   panel('git', 'git-popover', `${click('git-btn')} await wait(400);`),
   panel('terminal', 'terminal-panel', menu('btn-tools-menu', 'btn-terminal')),
   panel('Python', 'python-panel', menu('btn-tools-menu', 'btn-python')),

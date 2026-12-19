@@ -2725,3 +2725,14 @@ button.document__lsp-badge {
   margin-top: 2px;
 }
 
+/* ─── Fuente del editor (RF-130) ──────────────────────────────────────────── */
+.font-dialog { display: grid; gap: 8px; padding: 12px; }
+.font-dialog__hint, .font-dialog__status { margin: 0; color: var(--text-secondary); font-size: 12px; }
+.font-dialog__search { padding: 6px 8px; background: var(--bg-primary); color: var(--text-primary); border: 1px solid var(--border); border-radius: var(--radius); font-size: 13px; }
+.font-dialog__list { display: grid; gap: 4px; max-height: 50vh; overflow-y: auto; }
+.font-option { display: flex; gap: 8px; align-items: center; padding: 6px 8px; background: none; color: var(--text-primary); border: 1px solid transparent; border-radius: var(--radius); font-size: 13px; text-align: left; cursor: pointer; }
+.font-option:hover { background: var(--bg-tertiary); }
+.font-option[aria-pressed='true'] { border-color: var(--accent); }
+.font-option[aria-pressed='true'] .font-option__name::before { content: '✓ '; }
+.font-option__kind { color: var(--text-secondary); font-size: 11px; }
+.font-option__sample { margin-left: auto; font-size: 14px; white-space: nowrap; }

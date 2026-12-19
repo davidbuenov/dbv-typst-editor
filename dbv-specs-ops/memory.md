@@ -9,6 +9,8 @@
 
 ## 🎯 Contexto Activo
 
+- **Estado (2026-12-19): `/spec` de v0.16.0 APROBADO (`SPECIFICATIONS.md` v1.22, §5s, RF-130 a RF-140; `ADR-V0160-001`).** Ligaduras y fuente del editor (Issue #6), Salir, autonomía e interfaz de la IA del starter, accesibilidad WCAG 2.2 AA y Arch/Omarchy.
+
 - **Estado (2026-11-11): `v0.15.0` CERRADA (`/ship` completo sobre `S161`–`S171`, `RF-118` a `RF-124`).** Incluye corrección de contraste oscuro y 10 temas WCAG + tema personalizado + 3 slots rápidos; Modo Vim opcional (`@replit/codemirror-vim`) con micro-barra `Ln/Col` y números relativos; cero latencia de tecleo en refresco manual; atajos y menú contextual de snippets (VS Code); apilamiento dinámico de paneles flotantes y navegación por teclado en menús; nueva UI tripartita de IA con Google Antigravity (`agy`) y selector de modelo/esfuerzo (`sync-ai.mjs` + `acp.rs`); ayuda ampliada, 34 capturas reales ES/EN, web actualizada y manual de usuario bilingüe compuesto en Typst (`docs/manual/manual-es.pdf` y `manual-en.pdf`). Pendiente futuro (baja prioridad): propuesta `temp/tinymist-estilos-compartidos.md` (`sys.inputs` / `pinMain`).
 
 - **Estado anterior (2026-11-11): `/spec` de v0.15.0 CERRADO (`SPECIFICATIONS.md` v1.20, §5q, RF-118 a RF-123; `DESIGN.md` §12; `ADR-V0150-001`).** Recoge las peticiones comunitarias reales (Issues #3 y #4 de `@rgranc` en GitHub + feedback de Fediscience sobre Vim opcional, latencia en refresco manual y contraste oscuro/temas) y alinea la UI/backend de selección de IA con `dbv-tauri-starter` + mejoras `acp.rs` de `dbv-unreal-ai`.
@@ -543,6 +545,31 @@
 - **Decisión.** Herramienta MCP `install_package`: el servidor MCP (otro proceso) **pide** a la aplicación, por el canal local de RF-117, que instale un paquete; la aplicación **siempre muestra un diálogo** («Un agente pide instalar un paquete…») y solo con «Permitir y descargar» ejecuta `ai_universe_install`. Devuelve al agente la documentación del paquete ya instalado. Solo acepta identificadores que el catálogo conoce (`check_id`) y que parsean como `@preview/nombre:versión`; sin la aplicación abierta no instala nada y dice cómo seguir (poner el `#import`). Cumple RNF-IA.9.4 (instalar exige confirmación).
 - **Contradice el plan en un punto.** El canal local nacía solo con «compartir el estado del editor» activado (RF-117.4). Para poder pedir instalaciones nace **con un proyecto abierto**, pero el estado sigue sin compartirse mientras el ajuste esté apagado, y la instalación nunca es silenciosa: la protección es el diálogo, no el ajuste. Coste: con un proyecto abierto existe el canal (tubería con nombre / socket 0600 + testigo de 256 bits), como el resto de la interfaz local.
 - **Además.** Las instrucciones de los agentes y de las conexiones directas dicen que, si un paquete no está instalado, no se paren: `install_package` o, si no se puede, el `#import` en la propuesta.
+
+### ADR-V0160-001 — v0.16.0: ligaduras, autonomía de los agentes, accesibilidad y Arch Linux (2026-12-19)
+
+*Alcance y decisiones acordados con el usuario en `/spec` (`SPECIFICATIONS.md` §5s).*
+
+- **Decisión 1 — ligaduras desactivadas de fábrica (RF-130).** Un editor enseña lo que se escribe, y quien abrió el Issue #6 pensó que era un fallo. Se acepta que cambie el aspecto para quien ya las veía. Alternativa descartada: dejarlas activadas y que cada cual busque el ajuste.
+- **Decisión 2 — los cinco niveles de autonomía del starter (RF-132), que modifican RF-91.7.** El usuario los eligió frente a la recomendación de ofrecer tres, como DBV Markdown Reader, con el riesgo de Total explicado. De fábrica, «Preguntar al modificar». Los modelos directos siguen pasando por la revisión de RF-93 en todos los niveles.
+- **Decisión 3 — Arch: receta en GitHub siempre y AUR si se puede (RF-138).** El AUR depende de un registro que se cerró en junio de 2026, así que no puede bloquear la versión. Se parte del `.deb` para no compilar en el equipo del usuario.
+- **Decisión 4 — accesibilidad: medir primero y decidir después (RF-137).** Palabras del usuario: «antes de negarnos al cero fallos automáticos veamos si hay fallos que son muy complejos y en ese momento decidimos». El objetivo es cero; la IA no descarta fallos por su cuenta.
+- **Decisión 5 — se conserva el selector de temas propio** en lugar del común del starter: ofrece los mismos temas y cambiarlo no aporta nada a quien lo usa.
+- **Decisión 6 — de suelto a carpeta con un clic, y automático en los proyectos reconocidos (RF-140).** El usuario pidió la apertura automática para proyectos recientes y carpetas con `settings/dbv-project.toml`; es una preferencia activada de fábrica. En las demás carpetas no se hace solo, porque abrirla amplía lo que ve la IA.
+- **Hechos comprobados al especificar:**
+  1. Archivo ▸ Salir no necesita recorrer ventanas ni el permiso `core:window:allow-close`, como decía la nota heredada de md-reader: aquí solo existe la ventana `main`.
+  2. El test de contraste de RF-122 no mide `--text-muted`, que en Claro (3,04), Sepia (3,39) y Catppuccin Latte (4,37) no llega a 4,5:1 sobre el fondo principal. Los textos públicos dicen «10 temas WCAG»: hay que hacerlo cierto o corregirlo (RF-137.6).
+- **Disparador de reevaluación:** si el inventario de accesibilidad trae fallos muy caros, si el AUR reabre el registro, o si Alberto Corbi manda el error exacto de Homebrew.
+
+### ADR-V0160-002 — `/plan` de v0.16.0: decisiones técnicas y riesgos aceptados (2026-12-19)
+
+*Detalle en `implementation_plan.md` (D1 a D13, S180 a S198).*
+
+- **Comprobación de los cambios automáticos, una vez al acabar el turno** y no por permiso: los pasos intermedios de un cambio en varios ficheros pueden no compilar.
+- **Arch: `/opt/dbv-typst-editor` con un enlace en `/usr/bin`.** Tauri busca los sidecars junto al ejecutable y los recursos en `../lib/<nombre>`, así que no hace falta tocar código ni chocar con los paquetes `typst` y `tinymist`. La receta se adjunta a la Release: sin commits automáticos en `master` ni secretos nuevos.
+- **Zoom propio con `setZoom`** en vez de `zoomHotkeysEnabled`, que competiría con los atajos de RF-42.
+- **Carpetas personales comunes** (Descargas, Documentos, Escritorio…) no se abren solas por estar en recientes: ampliarían lo que ve la IA sin que la persona lo pensara.
+- **Riesgos aceptados:** una orden en el nivel Total no se puede acotar (decisión del usuario en `/spec`); la prueba de ligaduras se omite en máquinas sin una fuente que las tenga; el AUR puede seguir cerrado al publicar.
 
 ### ADR-V0151-001 — v0.15.1: menús en la barra de macOS descritos por el DOM, plantillas genéricas en inglés y «Mostrar en el explorador» en Windows (2026-11-22)
 

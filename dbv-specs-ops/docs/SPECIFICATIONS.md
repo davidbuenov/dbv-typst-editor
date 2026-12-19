@@ -1,7 +1,8 @@
 # 📋 Especificaciones: DBV Typst Editor
 
-> **Fase:** `/spec` (Especificación) → **v0.15.1 especificada**
-> **Estado:** 🔒 **CONGELADO v1.21 — 2026-11-22** — v1.21 abre **v0.15.1** (parche, §5r: **RF-125 a RF-128**): Archivo, Herramientas y Preferencias en la barra de menús de macOS, descritos por el DOM y pintados por Rust, con «Cerrar pestaña» en el menú Archivo y «Ajustes… ⌘,» (**RF-125**); plantillas genéricas en inglés cuando la app está en inglés (**RF-126**, Issue [#5](https://github.com/davidbuenov/dbv-typst-editor/issues/5)a); «Mostrar en el explorador» que selecciona el fichero en Windows (**RF-127**, Issue #5b); la tanda de tests en verde en macOS (**RF-128**); y exportar sin anclas de sincronización (**RF-129**, añadido tras `/code-simplify` por el correo de un usuario). Decisiones en `ADR-V0151-001` (`memory.md`).
+> **Fase:** `/spec` (Especificación) → **v0.16.0 especificada**
+> **Estado:** 🔒 **CONGELADO v1.22 — 2026-12-19** — v1.22 abre **v0.16.0** (§5s: **RF-130 a RF-140**): ligaduras desactivables y fuente del editor (**RF-130**, Issue [#6](https://github.com/davidbuenov/dbv-typst-editor/issues/6)); Archivo ▸ Salir (**RF-131**); niveles de autonomía de los agentes (**RF-132**, modifica RF-91.7); escribir a la IA mientras trabaja, estado y fallos a la vista, modelo real y adjuntos (**RF-133 a RF-136**); accesibilidad WCAG 2.2 AA (**RF-137**); paquete para Arch Linux y Omarchy (**RF-138**); documentación (**RF-139**); y pasar de documento suelto a su carpeta sin cerrar nada (**RF-140**). Decisiones en `ADR-V0160-001` (`memory.md`).
+> **v1.21 (2026-11-22):** v1.21 abrió **v0.15.1** (parche, §5r: **RF-125 a RF-128**): Archivo, Herramientas y Preferencias en la barra de menús de macOS, descritos por el DOM y pintados por Rust, con «Cerrar pestaña» en el menú Archivo y «Ajustes… ⌘,» (**RF-125**); plantillas genéricas en inglés cuando la app está en inglés (**RF-126**, Issue [#5](https://github.com/davidbuenov/dbv-typst-editor/issues/5)a); «Mostrar en el explorador» que selecciona el fichero en Windows (**RF-127**, Issue #5b); la tanda de tests en verde en macOS (**RF-128**); y exportar sin anclas de sincronización (**RF-129**, añadido tras `/code-simplify` por el correo de un usuario). Decisiones en `ADR-V0151-001` (`memory.md`).
 > **v1.20 (2026-11-11):** v1.20 abrió **v0.15.0** (§5q: **RF-118 a RF-123**, `RNF-PERF.4`): recoge el feedback comunitario de GitHub (Issues [#3](https://github.com/davidbuenov/dbv-typst-editor/issues/3) y [#4](https://github.com/davidbuenov/dbv-typst-editor/issues/4) de `@rgranc`) y de Fediscience, junto con la sincronización de la interfaz de selección de IA desde [`dbv-unreal-ai`](https://github.com/davidbuenov) / [`dbv-tauri-starter`](https://github.com/davidbuenov): orden de apilamiento dinámico en popups y menús de cabecera exclusivos con navegación por teclado (**RF-118**); atajos de teclado (`.code-snippets` `"key"` + `keybindings.json`) y submenú contextual «Insertar snippet ›» con `$TM_SELECTED_TEXT` y detección de conflictos (**RF-119**); modo Vim opcional en Preferencias con micro-barra de estado (`Ln/Col` + modo) y números relativos opcionales (**RF-120**); eliminación de la latencia al teclear en refresco manual y desacoplamiento de pestañas (**RF-121**); corrección del contraste oscuro (`TypstHighlightSytle` → tokens `--code-*`), 10 temas curados, 3 botones rápidos configurables en cabecera y tema personalizado (**RF-122**); y nueva UI/backend canónico de IA (**RF-123**). Decisiones en `ADR-V0150-001` (`memory.md`) y sistema visual en `DESIGN.md` §12.
 > **v1.19 (2026-10-04):** v1.19 cerró v0.14.0 «AI Native» (§5p: **RF-107 a RF-117**): que las IAs locales no se queden mudas ni desbocadas (tope de salida, progreso y reintento, RF-107); que la IA conozca Typst Universe sin inventar paquetes ni versiones (RF-108); que la comprobación de propuestas entienda los paquetes aún no instalados (RF-109); aplicar una plantilla a un documento existente, p. ej. «adapta esto al IEEE» (RF-110 y RF-116); fuentes que la IA añade **al proyecto** con permiso (RF-111); importar snippets de Sublime (RF-112); servidor MCP de solo lectura con estado opcional de la interfaz (RF-113 y RF-117); renderizado de páginas (RF-114); y referencias y bibliografía (RF-115). Modificó RNF-IA.3 y RNF-IA.7 con un régimen declarado para el acceso a Universe y a fuentes (RNF-IA.9). Decisiones en `ADR-V0140-001` a `-004`.
 > **v1.18 (2026-10-03):** v1.18 abre v0.13.1 (§5o: **RF-99 a RF-106**) tras la prueba real de la IA con modelos locales (Gemma 4, `qwen2.5:3b`, `qwen3:8b`) y con Claude: una propuesta que no existe no se anuncia como hecha (RF-99, ya construido), el razonamiento del modelo se ve en un bloque plegable con indicador de actividad (RF-100), interruptor «Razonamiento» por conexión desactivado por defecto (RF-101), velocidad y tiempo en el panel (RF-102), aviso de modelo pequeño y de contexto insuficiente con el mínimo recomendable (RF-103) evaluación con recomendación de modelos con datos (RF-104) y que la IA separe presentación de contenido, con el estilo en ficheros de estilo (RF-105), y crear un documento `.typ` suelto sin crear un proyecto (RF-106). La 0.13.0 no se publica en la Store; recibirá la 0.13.1 (`ADR-V0130-005`).
@@ -1286,7 +1287,7 @@ un olvido, es una decisión de alcance tomada en esta misma sesión de `/spec`, 
    - Antes de cada turno de un agente, DBV toma un **punto de restauración** de los ficheros de texto del proyecto en el historial local (RF-73).
    - Al terminar el turno, los ficheros cambiados en disco aparecen en la misma revisión de RF-93, como **«Cambios ya hechos por el agente»**, con sus diferencias respecto al punto de restauración y **Deshacer** por fichero o todo.
    - Las pestañas abiertas siguen las reglas de conflicto por contenido de RF-68.
-7. **Permisos:** cada petición de permiso del agente (ejecutar una orden, editar, leer algo) se muestra con lo que pide, y se responde con **Permitir una vez**, **Permitir siempre en esta conversación** o **Denegar**. **Nada se aprueba solo por defecto.** Lo que salga de la carpeta del proyecto se deniega con explicación.
+7. **Permisos:** cada petición de permiso del agente (ejecutar una orden, editar, leer algo) se muestra con lo que pide, y se responde con **Permitir una vez**, **Permitir siempre en esta conversación** o **Denegar**. **Nada se aprueba solo por defecto** *(modificado en v0.16.0 por RF-132: la persona elige el nivel de autonomía)*. Lo que salga de la carpeta del proyecto se deniega con explicación.
 8. **Sin terminal del cliente:** DBV **no ofrece** al agente su propia capacidad de terminal en esta versión. Las órdenes que el agente ejecute por su cuenta pasan por el punto 7 cuando el agente pide permiso.
 9. **Herramientas de DBV para el agente:** si el agente admite servidores MCP en la sesión, DBV le ofrece las suyas: buscar en la documentación de Typst (RF-96), consultar los diagnósticos y **comprobar si una propuesta compila**. Así un agente que no sepa Typst 0.15.1 tiene la misma ayuda que un modelo directo. *(Resuelto en `/plan`, `ADR-V0130-002`: sin servidor MCP, que sería superficie nueva; el primer mensaje de cada sesión le da la ruta de la documentación volcada en Markdown y los diagnósticos, y la comprobación por compilación la hace DBV en la petición de permiso.)*
 10. **Misma interfaz:** la conversación con un agente se muestra en el panel de RF-92, con sus mensajes, su plan, sus llamadas a herramientas resumidas y sus cambios.
@@ -1998,6 +1999,147 @@ Que un modelo local que se desboca o responde vacío **nunca deje al usuario sin
 
 ---
 
+## ✨ 5s. Funcionalidades — v0.16.0 («Se ve lo que escribes, la IA al ritmo que quieras, accesibilidad y Arch Linux»)
+
+> **Origen (2026-12-19):**
+> - **[Issue #6](https://github.com/davidbuenov/dbv-typst-editor/issues/6) (`@DrPeterSchulz`):** al escribir código VHDL, secuencias como `<=` se ven en el editor como «≤». El PDF sale bien. Pide poder desactivar las ligaduras de programación y elegir la fuente del editor.
+> - **Petición de Alberto Corbi:** instalar la aplicación en Omarchy (Arch Linux + Hyprland), donde dice que Homebrew no le funciona.
+> - **`dbv-tauri-starter` `template-v0.9.0`:** las piezas de interfaz de la IA que no llegaron con la sincronización de los ficheros canónicos (commit `74203b4`).
+> - **`dbv-specs-ops` 3.4.0:** la accesibilidad WCAG 2.2 AA pasa a ser puerta de entrega (`docs/ACCESSIBILITY.md`).
+> - **Uso diario del autor:** el doble clic en un `.typ` de un proyecto propio lo abre como documento suelto, y hay que cerrarlo y abrir la carpeta.
+> - **Pendiente desde el 2026-11-16:** Archivo ▸ Salir, que ya tiene DBV Markdown Reader.
+>
+> **Decisiones de alcance (`ADR-V0160-001`, acordadas con el usuario):** ligaduras desactivadas de fábrica; los cinco niveles de autonomía del starter, lo que **modifica RF-91.7**; receta de Arch en GitHub y, si se puede, en el AUR; y en accesibilidad, objetivo de cero fallos automáticos, que se confirma o se recorta con el usuario **después** de ver el inventario. Se trabaja en la rama `release/0.16.0`. **Recordatorio para `/ship`:** agradecer a `@DrPeterSchulz` en los dos README, y responder y cerrar el Issue #6.
+
+### RF-130 — Ligaduras y fuente del editor *(Issue #6; amplía RF-42 y RF-63)*
+1. **Ligaduras:** preferencia nueva «Ligaduras de programación» en el menú Preferencias, **desactivada por defecto**. Desactivada, el editor pinta cada carácter tal como se escribe: `<=`, `>=`, `!=`, `=>`, `->`, `:=`, `==` y `//` no se funden en un solo signo. Activada, se ve como hasta la 0.15.1.
+2. **Cambio de comportamiento declarado:** quien tenga instalada JetBrains Mono o Cascadia Code dejará de ver ligaduras al actualizar. Se dice en el changelog y en las notas de la versión.
+3. **Fuente:** entrada «Fuente del editor…» en Preferencias. Ofrece **«Predeterminada»** (la pila actual de `--font-mono`) y las familias instaladas en el sistema, con buscador, primero las de ancho fijo y con una muestra que incluya `<= => != 0O 1lI`. Se puede elegir una fuente proporcional.
+4. **Alcance:** las dos preferencias afectan al texto del editor, incluida su columna de números. La fuente elegida **no** cambia el PDF, la vista previa, el resto de la interfaz ni ningún fichero del proyecto, y el diálogo lo dice. Las ligaduras se desactivan también donde la aplicación enseña código Typst del usuario (diferencias y propuestas de la IA, historial local), para que el mismo texto no se vea de dos maneras.
+5. **Persistencia:** valen para toda la aplicación y se conservan entre sesiones, con el tamaño de letra de RF-42. Si la fuente guardada ya no está instalada, se usa la predeterminada sin error, y el diálogo lo indica.
+6. **Al momento:** el cambio se ve sin reiniciar ni perder el cursor, la selección, el desplazamiento o el historial de Deshacer, y el cursor sigue cayendo donde se pulsa (CodeMirror vuelve a medir).
+7. **Seguridad:** el nombre de la familia se trata como dato. Uno con comillas, `;`, `}` o caracteres de control no puede inyectar CSS.
+8. **Criterios de aceptación:**
+   - Tests de Vitest: valores por defecto, guardado, valor corrupto, familia con caracteres peligrosos y familia que falta.
+   - Test en navegador real: con una fuente **que tenga ligaduras**, `<=` ocupa y se pinta distinto con la preferencia activada y desactivada. Con una fuente sin ligaduras la prueba pasaría siempre y no valdría.
+   - Prueba manual en Windows con JetBrains Mono o Cascadia Code y el ejemplo VHDL del issue.
+9. **Fuera de alcance:** elegir la fuente de la interfaz, descargar o incluir fuentes nuevas, activar ligaduras sueltas y preferencias por proyecto.
+
+### RF-131 — Archivo ▸ Salir *(amplía RF-30 y RF-125)*
+1. **Windows y Linux:** última entrada del menú Archivo, tras un separador, con `Ctrl+Q`. Siempre habilitada, también en el lanzador.
+2. **macOS no cambia:** ya tiene «Salir ⌘Q» en el menú de la aplicación, así que la entrada no aparece ni en la ventana ni en el menú Archivo nativo (el DOM que lo describe la omite, RF-125.4).
+3. **Cambios sin guardar:** pasa por la misma decisión que cerrar la ventana (RF-64.6, RF-79). Con guardado automático, guarda y sale; sin él, pregunta una sola vez. Si se cancela, no se cierra nada.
+4. **Precisión sobre la nota heredada de DBV Markdown Reader:** aquella aplicación abre varias ventanas y tiene que cerrarlas todas. Esta solo tiene la ventana `main` (single-instance), así que no hacen falta ni el recorrido de ventanas ni el permiso `core:window:allow-close`.
+5. **Al salir** terminan también los procesos propios (Tinymist, agentes de IA), igual que al cerrar con la ✕.
+6. **`Ctrl+Q`** no puede chocar con un atajo del editor, tampoco con el modo Vim activado (RF-120), ni con un snippet de usuario (RF-119): se reserva y se detecta como conflicto.
+7. **Criterios de aceptación:** tests de salir sin cambios, con cambios y aceptar, con cambios y cancelar, y entrada ausente en macOS; el test de choques de atajos incluye `Ctrl+Q`; prueba manual en Windows de que no quedan procesos vivos.
+
+### RF-132 — Nivel de autonomía de los agentes *(modifica RF-91.7)*
+1. **Qué cambia:** RF-91.7 decía «nada se aprueba solo por defecto». Desde esta versión la persona elige en el panel de IA cuánto quiere que le pregunten los **agentes** (ACP):
+   | Nivel | Leer en el proyecto | Modificar ficheros | Ejecutar órdenes y lo no reconocido |
+   | --- | --- | --- | --- |
+   | Preguntar todo | pregunta | pregunta | pregunta |
+   | Solo lectura | sin preguntar | lo rechaza | lo rechaza |
+   | **Preguntar al modificar** (por defecto) | sin preguntar | pregunta | pregunta |
+   | Automático | sin preguntar | sin preguntar | pregunta |
+   | Total | sin preguntar | sin preguntar | sin preguntar |
+2. **Cambio por defecto declarado:** leer ficheros **de dentro del proyecto** deja de preguntar.
+3. **Límites que valen en todos los niveles, también en Total:**
+   - Lo que declara tocar algo fuera de la carpeta del proyecto no se concede nunca solo.
+   - Un fichero con cambios sin guardar en el editor no se sobrescribe sin preguntar.
+   - Lo que no se reconoce, o no dice qué ficheros toca, cuenta como «ejecutar».
+   - Se concede siempre «una vez», nunca «siempre», para que cambiar de nivel tenga efecto en la acción siguiente.
+   - Instalar un paquete o una fuente sigue pidiendo su confirmación (RF-108, RF-111, `install_package`).
+4. **Límite que se dice, no se esconde:** el nivel decide sobre lo que el agente **pregunta**, y solo se puede comprobar lo que declara. Una orden de terminal aprobada en Total puede hacer cualquier cosa que pueda hacer el usuario, también fuera del proyecto. La ayuda lo explica, y Automático y Total se muestran con estilo de aviso y texto, no solo con color.
+5. **Modelos directos:** sus propuestas se siguen revisando y comprobando antes de aplicarse (RF-93) en todos los niveles. En Solo lectura no se les ofrece la herramienta de proponer cambios.
+6. **Modo del agente:** la sesión se abre en un modo que pregunte o, en Solo lectura, en uno que no edite. Si el agente no tiene modo de solo lectura, **no se envía el mensaje** y se explica. Si no anuncia un modo que pregunte, se avisa (ya construido).
+7. **Cambios sin revisión previa (Automático y Total):** al acabar el turno se muestran los ficheros cambiados con «Deshacer», y DBV compila el resultado y dice si ha introducido errores. Así la comprobación de RF-93.3 no desaparece: pasa de antes a después.
+8. **Qué se hizo sin preguntar** queda a la vista en la actividad (RF-134). El nivel se recuerda entre sesiones; uno guardado que no sea válido vuelve al de por defecto.
+9. **Criterios de aceptación:** test de la tabla completa (5 niveles × 3 tipos) y de cada límite del punto 3, vistos fallar con una mutación; tests con el agente simulado de un turno en Automático con error de compilación y Deshacer, y de Solo lectura con un agente sin ese modo; prueba manual con un agente real en Preguntar al modificar y en Automático.
+
+### RF-133 — Escribir a la IA mientras trabaja *(amplía RF-92.5)*
+1. «Enviar» funciona con un turno en marcha, y el mensaje pendiente se ve en la conversación.
+2. **Modelo directo:** lo lee antes de su siguiente paso, aunque fuera a terminar. **Agente que admite recibir mensajes a mitad de turno:** le llega ya. **Los demás:** al acabar el turno o con «Enviar ahora», que lo interrumpe sin perder la conversación.
+3. Si el agente tiene una pregunta abierta, lo escrito es la respuesta. Vuelve entonces el texto «También puedes escribir tu respuesta abajo», retirado mientras no era verdad.
+4. «Detener» no envía lo pendiente: el texto vuelve al cuadro y no se pierde.
+5. **Criterios de aceptación:** tests de los tres casos del punto 2, de la pregunta abierta y de «Detener»; `tests/ai/agentTurn.test.js` del starter, adaptado.
+
+### RF-134 — Qué está haciendo la IA y qué ha fallado *(amplía RF-92 y RF-107)*
+1. **Indicador fijo** sobre el cuadro de texto: si trabaja (con qué y desde cuándo no da señales), si espera una respuesta de la persona, y cómo y a qué hora acabó.
+2. **Actividad agrupada:** una línea por acción que se actualiza («✓ Consultar documentos · 3»), con los fallos a la vista y lo que no preguntó por el nivel de autonomía dicho en el detalle.
+3. **Fallos silenciosos del agente:** si responde con el error de su servicio, se explica y se ofrece «Continuar». Si sigue trabajando con el turno cerrado, la aplicación vuelve a estar ocupada y se puede detener. Si no hace caso a «Detener», se cierra su proceso.
+4. Los cambios de estado se anuncian a los lectores de pantalla sin leer cada fragmento de la respuesta.
+5. **Criterios de aceptación:** tests de cada estado, del agrupado con fallos y de los tres casos del punto 3 con el agente simulado.
+
+### RF-135 — El modelo que usa de verdad un agente *(amplía RF-91 y RF-123)*
+1. Si el agente no acepta el modelo guardado, la conversación lo dice y muestra el que está usando.
+2. La configuración marca como «ya no está disponible» un modelo retirado, en vez de enseñar otro en su lugar, y no deja elegir los que el agente rechaza.
+3. **Criterios de aceptación:** tests de modelo aceptado, rechazado y retirado.
+
+### RF-136 — Adjuntar imágenes y documentos a la conversación *(amplía RF-92.3)*
+1. Con 📎 (diálogo del sistema) o `Ctrl+V` en el cuadro de la IA, desde cualquier carpeta. Se conservan `@`, «Añadir a la conversación» y «Adjuntar la página visible».
+2. **Tipos y topes:** PNG, JPG y WebP de hasta 10 MB; texto de hasta 256 KB (lo que pasa se recorta y se avisa). Lo demás se rechaza con explicación.
+3. **Privacidad:** solo se envía lo que la persona adjunta, se ve antes de enviar y se puede quitar. La imagen va solo a un modelo con visión o a un agente que la admita; los demás reciben nombre y ruta, y se avisa. Un adjunto de fuera del proyecto vale para un turno, y **ninguna herramienta de la IA** puede leer fuera del proyecto por esta vía.
+4. **Arrastrar ficheros a la ventana sigue como está:** abre documentos e inserta imágenes (RF-18). No se pone `dragDropEnabled: false`, porque rompería esa función, así que adjuntar arrastrando desde el sistema queda fuera.
+5. **Criterios de aceptación:** tests de tipos, topes, recorte, modelo sin visión y adjunto de un solo turno; `Ctrl+V` en el editor sigue insertando la imagen en el documento (RF-39).
+
+### RF-137 — Accesibilidad: WCAG 2.2 AA *(puerta de entrega del framework)*
+1. **Primer paso del `/build`, antes de corregir nada: medir.** Comprobación con axe-core en un navegador real (reglas `wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa`, `wcag22aa` y `target-size`) de cada pantalla, panel y diálogo con contenido, en los 10 temas; foco con pulsaciones reales; y 320 px de ancho. Se queda en el repositorio y se ejecuta con los demás tests.
+2. **Punto de decisión con el usuario:** el inventario va a `task.md` agrupado por causa, con su criterio WCAG y el esfuerzo estimado. **El objetivo es cero fallos automáticos.** Si alguno resulta muy complejo, se presenta al usuario y decide si entra o queda como fallo conocido. La IA no lo descarta por su cuenta.
+3. **Entra en todo caso:**
+   - **Contraste:** 4,5:1 en todo el texto, también el atenuado, los avisos y los distintivos sobre su fondo, y 3:1 en bordes de campos, iconos con significado y foco.
+   - **Foco:** en todos los diálogos entra al abrir, no se escapa con Tab, Escape cierra y vuelve al control que abrió.
+   - **Nombre** en cada control, y zonas desplazables al alcance del teclado.
+   - **Zoom** de la interfaz con el teclado hasta el 200 %, sin romper el tamaño de letra del editor ni el zoom de la vista previa. Modifica el criterio 5 de RF-42: `Ctrl +/-/0` fuera de esos dos sitios, que no hacía nada, amplía la interfaz *(precisado en `/plan`)*.
+4. **Fallo ya comprobado al escribir esta especificación:** el test de contraste de RF-122 solo mide 10 colores sobre `--bg-primary` y deja fuera `--text-muted`, los colores de estado y las otras dos superficies. Medidos los valores de `tokens.css`, `--text-muted` sobre el fondo principal da **3,04 en Claro, 3,39 en Sepia y 4,37 en Catppuccin Latte** (mínimo 4,5). Además, `theme.js` guarda para Claro y Sepia valores de `--text-muted` distintos de los de `tokens.css`. El test se amplía a todos los pares que se usan de verdad y exige que ambos ficheros coincidan.
+5. **Lo que se toca en esta versión** (RF-130 a RF-136) sale sin fallos, sea cual sea la decisión del punto 2.
+6. **Lo que se dice en público:** los README y la web hablan hoy de «10 temas WCAG». O es cierto al publicar la 0.16.0, con el método y la fecha, o se corrige el texto. No se afirma que la aplicación cumple WCAG 2.2 AA mientras quede inventario o falte la parte manual.
+7. **Parte manual:** teclado, lector de pantalla (NVDA o Narrador), texto al 200 % y movimiento reducido. Lo que no pruebe una persona se anota «sin comprobar».
+8. **Temas:** se conserva el selector propio (RF-122), que ya ofrece los mismos temas. No se sustituye por el del starter.
+9. **Criterios de aceptación:** la comprobación automática en verde en todas las pantallas y temas, salvo las excepciones aceptadas por el usuario en el punto 2, que quedan escritas una a una con su criterio; y se comprueba que cada pantalla se ha abierto de verdad antes de medirla.
+
+### RF-138 — Instalación en Arch Linux y Omarchy *(amplía RF-55)*
+1. **Paquete `dbv-typst-editor-bin`:** una receta `PKGBUILD` (con su `.SRCINFO`) que empaqueta el `.deb` oficial de la Release, con su suma SHA-256 y sin compilar nada en el equipo del usuario. Solo x86_64, como el `.deb`.
+2. **En GitHub, siempre:** la receta se publica para cada versión y se instala con `makepkg -si`. Versión y suma se actualizan solas al publicar la Release, con el patrón del tap de Homebrew (RF-55).
+3. **En el AUR, si se puede:** subirla necesita una cuenta del usuario, y el registro de cuentas nuevas se cerró en junio de 2026, reabrió en julio y en noviembre volvía a estar cerrado según terceros (precisado en `/plan`; sin confirmación oficial). Es un paso aparte que **no bloquea** la versión. La documentación no menciona `yay -S` hasta que el paquete esté publicado allí.
+4. **Convivencia:** el `.deb` instala `/usr/bin/typst` y `/usr/bin/tinymist`, rutas que previsiblemente usan también los paquetes `typst` y `tinymist` de Arch. El paquete tiene que poder instalarse con ellos presentes, sin sobrescribirlos y sin que DBV pase a usar otra versión de Typst que la suya.
+5. **Resultado exigido:** la aplicación aparece en el lanzador del escritorio con su icono, abre `.typ`, compila, exporta a PDF y se desinstala sin dejar restos en `/usr`.
+6. **Homebrew en Omarchy:** la causa del fallo es desconocida. Se pide a Alberto Corbi el mensaje exacto; si es un error del Cask, se corrige ahí. No se documenta una causa sin comprobarla.
+7. **Criterios de aceptación:** en un contenedor limpio de Arch, `makepkg` construye e instala, `namcap` no da errores, el paquete convive con `typst` y `tinymist`, los sidecars arrancan y la desinstalación es limpia. Un contenedor no prueba la ventana: la **prueba en un Omarchy real** queda «sin verificar» hasta que la haga una persona.
+8. **Fuera de alcance:** compilar desde el código, ARM, Flathub, Snap y entrar en los repositorios oficiales de Arch u Omarchy.
+
+### RF-139 — Ayuda y documentación de la 0.16.0
+1. La ayuda integrada, los dos README y el manual (ES y EN) explican las ligaduras y la fuente, Salir, los niveles de autonomía con sus límites, escribir mientras la IA trabaja, los adjuntos, pasar de documento suelto a carpeta y la instalación en Arch. El changelog va en los dos ficheros.
+2. **Criterio de aceptación:** los tests de paridad entre idiomas en verde, y ninguna función descrita que no exista en la versión publicada.
+
+### RF-140 — De documento suelto a su carpeta, sin cerrar nada *(amplía RF-02b y RF-12)*
+1. **Problema (comprobado en el código):** el doble clic en un `.typ` lo abre siempre como documento suelto, aunque esté dentro de un proyecto. Y si ese proyecto **ya está abierto**, la aplicación lo cierra y deja solo el fichero (`open-document` → `openProjectAt`).
+2. **Un clic para cambiar:** con un documento suelto abierto, la etiqueta «Documento suelto» de la cabecera pasa a ser un botón, **«Abrir su carpeta»**, con el nombre de la carpeta. La misma acción está en el menú Archivo, deshabilitada si no hay un documento suelto.
+3. **Qué carpeta abre:** la más cercana, subiendo desde el fichero, que tenga `settings/dbv-project.toml` o `typst.toml`, o que esté en los proyectos recientes. Así `capitulos/01.typ` abre el proyecto y no `capitulos/`. Si no hay ninguna, la carpeta que contiene el fichero. El botón dice cuál es antes de pulsarlo.
+4. **No se pierde nada ni se pregunta nada:** el documento sigue activo, con su cursor, su desplazamiento, sus cambios sin guardar y su historial de Deshacer. El proyecto recupera además sus pestañas y su documento principal de la última vez.
+5. **Proyecto ya abierto:** abrir desde el sistema (doble clic) un `.typ` que está dentro de la carpeta abierta lo abre como **pestaña** de ese proyecto, sin cerrarlo.
+6. **Apertura automática de los proyectos reconocidos:** al abrir un `.typ` desde el sistema, si está dentro de una carpeta con `settings/dbv-project.toml` o de una **carpeta** de los proyectos recientes, se abre directamente esa carpeta, con el fichero pulsado como pestaña activa. Lo gobierna la preferencia «Abrir los proyectos conocidos como carpeta», **activada por defecto** (cambio de comportamiento declarado).
+   - Un `typst.toml` por sí solo no basta: el fichero se abre suelto y queda el botón del punto 2. Lo mismo en cualquier carpeta no reconocida, porque abrirla hace que la IA vea todos sus ficheros (RF-106.7) y puede ser enorme.
+   - Un documento suelto reciente no convierte su carpeta en proyecto conocido. Tampoco cuentan por ser recientes la raíz de un disco, la carpeta personal, Descargas, Documentos ni Escritorio: solo si tienen manifiesto *(añadido en `/plan`)*.
+   - «Abrir documento .typ» del menú Archivo y los recientes sueltos siguen abriendo lo que la persona ha elegido: el fichero suelto, con el botón a mano.
+   - Sigue sin escribirse nada en la carpeta (R-MVP-3).
+7. **Criterios de aceptación:** tests de la búsqueda de carpeta (manifiesto, `typst.toml`, reciente, ninguno, y el más cercano si hay varios); de que los cambios sin guardar, el cursor y Deshacer sobreviven al cambio; de la apertura automática (manifiesto, carpeta reciente, documento suelto reciente, solo `typst.toml`, preferencia apagada); y de que abrir un fichero del proyecto abierto añade una pestaña, también con mayúsculas o separadores distintos en Windows. Prueba manual en Windows con doble clic desde el Explorador, con la aplicación cerrada y abierta.
+8. **Fuera de alcance:** varias ventanas o varios proyectos a la vez.
+
+### Fuera de alcance de la 0.16.0
+- Estilos compartidos con Tinymist mediante `sys.inputs` y publicación en Flathub: quedan para después, por decisión del usuario.
+- Lo listado en RF-130.9, RF-136.4 y RF-138.8.
+- Firma y notarización de Apple.
+
+### Preguntas abiertas para `/plan`
+- Sobre RF-130: de dónde sale la lista de familias. `list_families` (`ai/fonts.rs`) incluye las incrustadas en Typst y las del proyecto, que el WebView no puede usar. También cómo se sabe que una es de ancho fijo.
+- Sobre RF-132: cómo se conserva la comprobación al conceder sin preguntar un cambio en varios ficheros, cuyos pasos intermedios pueden no compilar.
+- Sobre RF-133 a RF-136: orden de porte en `aiApp.js` y `chatPanel.js`, que se han separado de los del starter, y qué ganchos (`promptDomain`, `contextNotes`, `checkProposalPath`, `beforeAgentTurn`, `describeActivity`) hacen falta aquí.
+- Sobre RF-137: con qué navegador corre el banco (hoy no hay axe-core ni ejecutor propio en `package.json`), si `dialogFocus.js` del starter sirve con los diálogos actuales y cómo conviven los tres zooms.
+- Sobre RF-138: ruta de los sidecars dentro del paquete y cómo los localiza la aplicación; dónde vive la receta (este repositorio u otro, como el tap).
+
+---
+
 ## 🚀 6. Funcionalidades — Beta y v1.0 (detalle del Spec Addendum)
 
 Estas funcionalidades están **descritas y arquitectónicamente resueltas** (ver `ARCHITECTURE.md` §7.6–§7.14 y `TYPST_ECOSYSTEM_RESEARCH.md`) pero **fuera del MVP v0.1** por decisión explícita de alcance del usuario. Nota de encuadre: el **Universe Browser** (Package Explorer + Template Explorer, ver árbol de navegación en `ARCHITECTURE.md` §7.6.0.1) se posiciona como punto de entrada de primer nivel de la aplicación (§2), no como un add-on menor — esto afecta a su importancia de diseño y visibilidad en Beta, no reabre el acuerdo de fases ya cerrado con el usuario (el Lanzador de plantillas curadas, MVP, ya adelanta esta experiencia — ver `ARCHITECTURE.md` §7.6):
@@ -2047,7 +2189,9 @@ Estas funcionalidades están **descritas y arquitectónicamente resueltas** (ver
   - **Mitigación:** Cero llamadas de red obligatorias en el flujo de compilación/edición; la única red opcional es la descarga bajo demanda de paquetes/plantillas comunitarias en Beta, con caché local tras la primera descarga.
   - **Matiz desde v0.13.0 (§5n, `ADR-V0130-001`):** con la IA, los datos **pueden** salir del equipo, pero **solo** si el usuario configura un proveedor en la nube o un agente que lo use. Por defecto no hay ninguna IA; con una IA local no sale nada. La primera vez que un proyecto se va a enviar a la nube se avisa con el nombre del proveedor, las claves viven en el almacén de credenciales del sistema y DBV no tiene servidor propio ni telemetría (RNF-IA).
 - **Riesgo (v0.13.0):** inyección de órdenes. Un fichero del proyecto o el README de un paquete pueden contener texto que intente dirigir a la IA (por ejemplo, borrar ficheros o sacar datos).
-  - **Mitigación:** el contenido se trata como dato (RNF-IA.7); las herramientas de los modelos directos no tienen red ni ejecutan programas; nada se escribe sin revisión (RF-93); los permisos de los agentes nunca se conceden solos (RF-91.7); todo queda confinado al proyecto (RNF-IA.3).
+  - **Mitigación:** el contenido se trata como dato (RNF-IA.7); las herramientas de los modelos directos no tienen red ni ejecutan programas; nada que proponga un modelo directo se escribe sin revisión (RF-93); los permisos de los agentes siguen el nivel que elige la persona, que de fábrica pregunta antes de modificar o ejecutar (RF-132, modifica RF-91.7); todo queda confinado al proyecto (RNF-IA.3).
+- **Riesgo (v0.16.0):** con los niveles Automático y Total (RF-132), un documento de terceros con instrucciones ocultas puede llevar a un agente a cambiar ficheros o, en Total, a ejecutar órdenes sin que nadie lo vea antes.
+  - **Mitigación:** no son el nivel de fábrica y se marcan como aviso; nada declarado fuera del proyecto ni sobre cambios sin guardar se concede solo; los cambios se muestran al acabar, se compilan y se pueden deshacer. **Riesgo residual aceptado por el usuario (2026-12-19):** una orden ejecutada en Total no se puede acotar ni deshacer.
 - **Riesgo (v0.13.0):** dependencia de terceros que cambian deprisa (ACP, adaptadores de agentes, API de los proveedores).
   - **Mitigación:** la detección degrada limpiamente («no encontrado», «versión no compatible») y nunca rompe el resto de la app; cada proveedor y agente se aísla tras una interfaz propia (ver preguntas para `/plan` de §5n).
 

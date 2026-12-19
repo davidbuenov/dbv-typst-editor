@@ -24,6 +24,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   - At every level, Full included: anything that declares touching something outside the project, a file with unsaved changes or an unrecognised action is never granted without asking; grants are always "once"; and installing a package still asks for its own confirmation.
   - "Read only" opens the agent in a mode that does not edit and rejects every write. If the agent has no such mode, the message is not sent. Direct models are not offered the tool that proposes changes.
   - In "Automatic" and "Full", when the turn ends DBV compiles the result, compares it with the errors that were already there and reports the new ones, with "Undo" in the changes card.
+- **Write to the AI while it works (RF-133).** "Send" works with an answer in progress. A direct model reads it before its next step; Claude Code and Codex get it right away; the other agents, when they finish or with "Send now", which interrupts without losing the conversation. If the agent has asked a question, what you write is the answer. "Stop" does not send what is pending: it goes back to the text box.
+- **What the AI is doing (RF-134).** A fixed indicator above the text box says whether it is working, on what and how long it has been silent, whether it is waiting for an answer, and how and when it finished. Actions are grouped in one line each ("✓ Read documents · 3"), with failures visible and what was done without asking.
+  - If an agent replies with an error from its service, it is explained and "Continue" is offered. If it keeps working after closing its turn, the application shows it and lets you stop it; if it ignores "Stop", its process is closed.
+- **The model an agent is really using (RF-135).** If it does not accept the chosen one, the conversation says so and the panel shows the one in use.
+- **Attach images and documents to the AI (RF-136).** With 📎 or `Ctrl+V` in its text box, from any folder: PNG, JPG and WebP up to 10 MB and text up to 256 KB. You see them before sending, can remove them, and they last for one message. A model without vision only gets the name and path, and you are told.
 
 ### Changed
 

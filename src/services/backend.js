@@ -388,6 +388,12 @@ export const docsExportDir = () => call('docs_export_dir');
 
 /** Selector nativo de un `.csv`/`.tsv`. */
 export const pickDataFile = () => call('pick_data_file_dialog');
+/** Imágenes y documentos para adjuntar a la conversación con la IA (RF-136); `[]` si se cancela. */
+export const pickAttachments = () => call('pick_attachments_dialog');
+/** Lee un fichero que el usuario eligió en ese diálogo: imagen en base64 o texto. */
+export const aiReadAttachment = (path) => call('ai_read_attachment', { path });
+/** Guarda una imagen pegada en el cuadro de la IA, que no tiene ruta, y la devuelve como adjunto. */
+export const aiSaveClipboardImage = (mime, data, name = null) => call('ai_save_clipboard_image', { mime, data, name });
 
 // ─── IA integrada (RF-90 a RF-95) ────────────────────────────────────────────
 // Ningún comando devuelve una clave de API: la clave solo viaja de ida, al

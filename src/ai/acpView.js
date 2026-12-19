@@ -88,6 +88,7 @@ export function createPermissionCard(params, { toRelative, check, isDirty }) {
     file.append(diffBlock(diff.oldText, diff.newText));
     card.append(file);
   }
+  if (question) card.append(el('p', 'ai-permission__hint', t('ai.questionHint')));
   const status = el('p', 'ai-review__status');
   card.append(status);
   const actions = el('div', 'ai-review__actions');

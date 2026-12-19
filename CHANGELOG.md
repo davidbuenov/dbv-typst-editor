@@ -24,6 +24,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   - En todos los niveles, también en Total: lo que declara tocar algo fuera del proyecto, un fichero con cambios sin guardar o una acción que no se reconoce no se concede sin preguntar; se concede siempre «una vez»; e instalar un paquete sigue pidiendo su confirmación.
   - «Solo lectura» abre el agente en un modo que no edita y le rechaza toda escritura. Si el agente no tiene ese modo, no se le envía el mensaje. A los modelos directos no se les ofrece la herramienta de proponer cambios.
   - En «Automático» y «Total», al acabar el turno DBV compila el resultado, lo compara con los errores que ya había y dice los nuevos, con «Deshacer» en la tarjeta de cambios.
+- **Escribir a la IA mientras trabaja (RF-133).** «Enviar» funciona con una respuesta en marcha. Un modelo directo lo lee antes de su siguiente paso; Claude Code y Codex lo reciben al momento; los demás agentes, al acabar o con «Enviar ahora», que interrumpe sin perder la conversación. Si el agente ha hecho una pregunta, lo escrito es la respuesta. «Detener» no envía lo pendiente: vuelve al cuadro.
+- **Qué está haciendo la IA (RF-134).** Un indicador fijo sobre el cuadro de texto dice si trabaja, con qué y desde cuándo no da señales, si espera una respuesta, y cómo y a qué hora acabó. Las acciones se agrupan en una línea cada una («✓ Consultar documentos · 3»), con los fallos a la vista y lo que se hizo sin preguntar.
+  - Si un agente responde con el error de su servicio, se explica y se ofrece «Continuar». Si sigue trabajando tras cerrar el turno, la aplicación lo muestra y deja detenerlo; si no hace caso a «Detener», se cierra su proceso.
+- **El modelo que usa de verdad un agente (RF-135).** Si no acepta el elegido, la conversación lo dice y el panel muestra el que está usando.
+- **Adjuntar imágenes y documentos a la IA (RF-136).** Con 📎 o `Ctrl+V` en su cuadro, desde cualquier carpeta: PNG, JPG y WebP de hasta 10 MB y texto de hasta 256 KB. Se ven antes de enviar, se pueden quitar y valen para un solo mensaje. Un modelo sin visión recibe solo el nombre y la ruta, y se avisa.
 
 ### Changed
 

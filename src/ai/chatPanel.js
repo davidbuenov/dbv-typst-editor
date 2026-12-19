@@ -14,6 +14,9 @@
 
 import { t } from '../i18n/i18n.js';
 import { renderMarkdown } from '../ui/markdown.js';
+import { createActivityLog } from './activityLog.js';
+import { isAttachableImage } from './attachments.js';
+import { createWorkStatus } from './workStatus.js';
 import { looksLikeEdit } from './proposal.js';
 
 /** Cada cuántos ms se pinta el razonamiento acumulado (agrupa los trozos que llegan muy seguidos). */
@@ -31,7 +34,11 @@ function el(tag, className, text) {
 function button(label, onClick, className = 'icon-button icon-button--small', title = '') {
   const node = el('button', className, label);
   node.type = 'button';
-  if (title) node.title = title;
+  if (title) {
+    node.title = title;
+    // Un icono no dice nada en un lector de pantalla. Con texto, el nombre es el texto: si no, no responde al control por voz.
+    if (!/\p{L}/u.test(label)) node.setAttribute('aria-label', title);
+  }
   node.addEventListener('click', onClick);
   return node;
 }
@@ -85,6 +92,9 @@ export function createChatPanel({ host, callbacks }) {
   const messages = el('div', 'ai-panel__messages');
   messages.setAttribute('aria-live', 'polite');
   messages.setAttribute('role', 'log');
+  messages.setAttribute('aria-label', t('ai.panelTitle'));
+  // Se desplaza: sin esto, quien usa solo el teclado no puede releer la conversación.
+  messages.tabIndex = 0;
 
   const composer = el('div', 'ai-panel__composer');
   const input = el('textarea', 'ai-panel__input');
@@ -95,6 +105,9 @@ export function createChatPanel({ host, callbacks }) {
   mentionList.setAttribute('role', 'listbox');
   const composerActions = el('div', 'ai-panel__composer-actions');
   const attachPage = button(t('ai.attachPage'), () => callbacks.onAttachPage(), 'button button--compact button--ghost');
+  // Imágenes y documentos de referencia de cualquier carpeta (RF-136).
+  const attachFiles = button('📎', () => callbacks.onAttachFiles?.(), 'button button--compact button--ghost ai-panel__attach-files', t('ai.attachFiles'));
+  if (!callbacks.onAttachFiles) attachFiles.classList.add('hidden');
   const attachments = el('span', 'ai-panel__attachments');
   // Nivel de autonomía: `{levels: [{id, label}], risky: [id], value(), onChange(id), hint}`.
   const autonomy = el('select', 'ai-panel__autonomy');
@@ -120,16 +133,21 @@ export function createChatPanel({ host, callbacks }) {
   const speed = el('span', 'ai-panel__usage ai-panel__speed');
   const stopButton = button(t('ai.stop'), () => callbacks.onStop(), 'button button--compact hidden');
   const sendButton = button(t('ai.send'), () => send(), 'button button--primary button--compact');
-  composerActions.append(attachPage, autonomy, attachments, speed, usage, stopButton, sendButton);
-  composer.append(mentionList, input, composerActions);
+  composerActions.append(attachFiles, attachPage, autonomy, attachments, speed, usage, stopButton, sendButton);
+  // Mensajes escritos con la IA trabajando, a la espera de que los lea.
+  const queue = el('div', 'ai-panel__queue hidden');
+  queue.setAttribute('role', 'status');
+  const status = createWorkStatus();
+  composer.append(status.node, mentionList, queue, input, composerActions);
   host.append(header, destination, warning, contextBar, messages, composer);
 
   let files = [];
   let mentionIndex = 0;
 
+  // Con la IA trabajando también se envía: `aiApp.js` lo pone en cola o se lo pasa ya al agente.
   function send() {
     const text = input.value.trim();
-    if (!text || sendButton.disabled) return;
+    if (!text) return;
     input.value = '';
     hideMentions();
     callbacks.onSend(text);
@@ -186,6 +204,15 @@ export function createChatPanel({ host, callbacks }) {
     }
   });
 
+  // Pegar una imagen (Ctrl+V). El texto pegado sigue su curso normal. Soltar ficheros no: lo atiende la ventana entera (RF-18).
+  input.addEventListener('paste', (event) => {
+    const images = [...(event.clipboardData?.files ?? [])].filter(isAttachableImage);
+    // Excel o Word copian a la vez el texto y una imagen de él: manda el texto.
+    if (!callbacks.onPasteFiles || !images.length || event.clipboardData.getData('text/plain')) return;
+    event.preventDefault();
+    callbacks.onPasteFiles(images);
+  });
+
   function scrollToEnd() {
     messages.scrollTop = messages.scrollHeight;
   }
@@ -213,7 +240,8 @@ export function createChatPanel({ host, callbacks }) {
       files = list;
     },
     setConnections(list, activeId) {
-      connection.replaceChildren(...list.map((c) => new Option(`${c.name} · ${c.model}`, c.id, false, c.id === activeId)));
+      // `modelLabel`: el modelo que se usa de verdad (un agente puede no aceptar el guardado); vacío, solo el nombre.
+      connection.replaceChildren(...list.map((c) => new Option([c.name, c.modelLabel ?? c.model].filter(Boolean).join(' · '), c.id, false, c.id === activeId)));
     },
     setConversations(list, activeId) {
       conversations.replaceChildren(...list.map((c) => new Option(c.title || t('ai.untitled'), c.id, false, c.id === activeId)));
@@ -239,17 +267,49 @@ export function createChatPanel({ host, callbacks }) {
     },
     setAttachments(list, onRemove) {
       attachments.replaceChildren(...list.map((item) => {
-        const chip = el('span', 'ai-chip', item.label);
-        chip.append(button('×', () => onRemove(item), 'ai-chip__remove', t('ai.chipRemove')));
+        const chip = el('span', 'ai-chip');
+        if (item.kind === 'image') {
+          const thumb = el('img', 'ai-chip__thumb');
+          thumb.src = `data:${item.mime};base64,${item.base64}`;
+          // Decorativa: el nombre va al lado.
+          thumb.alt = '';
+          chip.append(thumb);
+        }
+        chip.append(el('span', '', item.label), button('×', () => onRemove(item), 'ai-chip__remove', t('ai.chipRemove')));
         return chip;
       }));
     },
     setCanAttachPage(can) {
       attachPage.classList.toggle('hidden', !can);
     },
-    setBusy(busy) {
-      sendButton.disabled = busy;
+    /** `outcome`: cómo acabó (`done`, `stopped` o `failed`), para decirlo al parar. */
+    setBusy(busy, outcome = 'done') {
+      if (busy) status.start();
+      else status.end(outcome);
+      // Con la IA trabajando se puede seguir escribiendo: el mensaje le llega en cuanto puede leerlo.
+      input.placeholder = t(busy ? 'ai.inputBusyPlaceholder' : 'ai.inputPlaceholder');
       stopButton.classList.toggle('hidden', !busy);
+    },
+    /** Hay un permiso o una pregunta esperando a la persona. */
+    setAsking: (value) => status.asking(value),
+    /** La IA sigue viva, aunque no haya nada que pintar (p. ej. razona). */
+    signal: () => status.signal(),
+    /** Mensajes en cola: `{label, hint, sending}`. «Enviar ahora» solo si hay `onSendNow` (interrumpe lo que hace la IA). */
+    setQueue(items, { onSendNow = null, onRemove }) {
+      queue.classList.toggle('hidden', !items.length);
+      queue.replaceChildren(...items.map((item) => {
+        const row = el('div', 'ai-queue__item');
+        row.append(el('span', 'ai-queue__text', item.label), el('span', 'ai-queue__hint', item.hint));
+        if (!item.sending) {
+          if (onSendNow) row.append(button(t('ai.sendNow'), () => onSendNow(item), 'button button--compact ai-queue__now', t('ai.sendNowHint')));
+          row.append(button('×', () => onRemove(item), 'ai-chip__remove', t('ai.queueRemove')));
+        }
+        return row;
+      }));
+    },
+    /** Devuelve al cuadro un texto que no llegó a enviarse, delante de lo que se esté escribiendo. */
+    returnToInput(text) {
+      input.value = [text, input.value].filter((part) => part.trim()).join('\n\n');
     },
     setUsage(text) {
       usage.textContent = text;
@@ -259,6 +319,7 @@ export function createChatPanel({ host, callbacks }) {
       speed.textContent = text;
     },
     clearMessages() {
+      status.clear();
       messages.replaceChildren();
     },
     /** Sugerencias de inicio (RF-92.9). */
@@ -278,7 +339,7 @@ export function createChatPanel({ host, callbacks }) {
      * plegable de razonamiento (RF-100.2), que solo se muestra y nunca se guarda.
      */
     addAssistant(initial = '', { toolsOffered = false } = {}) {
-      const bubble = el('div', 'ai-msg ai-msg--assistant md');
+      let bubble = el('div', 'ai-msg ai-msg--assistant md');
       const activityRow = el('div', 'ai-activity-row');
       const activityLine = el('div', 'ai-activity hidden');
       activityLine.setAttribute('role', 'status');
@@ -292,12 +353,24 @@ export function createChatPanel({ host, callbacks }) {
       // La lista de mensajes es `aria-live`: el razonamiento no se anuncia, solo el indicador de estado (RF-100.6).
       thinkBox.setAttribute('aria-live', 'off');
       thinkBox.append(thinkSummary, thinkText);
-      const body = el('div', 'ai-msg__body');
+      let body = el('div', 'ai-msg__body');
       bubble.append(activityRow, thinkBox, body);
       let text = initial;
+      // Con un agente un turno entero usa una sola burbuja: si tras ella se añadió un paso o una tarjeta de permiso,
+      // el texto que sigue empieza una burbuja nueva al final (orden cronológico) y `segmentStart` marca dónde.
+      let segmentStart = 0;
       if (text) renderInto(body, text);
       messages.append(bubble);
       scrollToEnd();
+      const continueAtEnd = () => {
+        if (!bubble.nextSibling) return;
+        if (!text.slice(segmentStart).trim() && thoughtStart === null) bubble.classList.add('hidden');
+        bubble = el('div', 'ai-msg ai-msg--assistant md');
+        body = el('div', 'ai-msg__body');
+        bubble.append(activityRow, body);
+        messages.append(bubble);
+        segmentStart = text.length;
+      };
 
       let activityKind = null;
       let thoughtStart = null;
@@ -332,9 +405,13 @@ export function createChatPanel({ host, callbacks }) {
 
       const api = {
         text: () => text,
+        /** El último tramo: lo que el agente escribió tras su último paso. */
+        lastText: () => text.slice(segmentStart),
         append(chunk) {
+          status.signal(true);
+          continueAtEnd();
           text += chunk;
-          body.textContent = text;
+          body.textContent = text.slice(segmentStart);
           scrollToEnd();
         },
         /**
@@ -369,6 +446,7 @@ export function createChatPanel({ host, callbacks }) {
             paintSummary();
             timer = setInterval(paintSummary, 1000);
           }
+          status.signal();
           pendingThought += chunk;
           // Un modelo que razona emite cientos de trozos por segundo: se pintan agrupados.
           if (frame === null) frame = setTimeout(flushThought, THOUGHT_PAINT_MS);
@@ -383,15 +461,29 @@ export function createChatPanel({ host, callbacks }) {
           paintSummary();
         },
         finish(final = text) {
-          text = final;
+          // Con varios tramos, `final` (lo acumulado) no se vuelve a pintar entero: cada burbuja lleva el suyo.
+          if (segmentStart === 0) text = final;
           api.endThinking();
           api.activity(null);
-          if (text.trim()) renderInto(body, text);
+          const shown = text.slice(segmentStart);
+          if (shown.trim()) renderInto(body, shown);
           else if (thoughtStart === null) bubble.remove();
           scrollToEnd();
         },
       };
       return api;
+    },
+    /** La actividad del turno que empieza, agrupada por acción. Queda en `activity` para quien añada algo. */
+    startActivity() {
+      const log = createActivityLog({
+        onRunning: (label) => status.doing(label),
+        append(node) {
+          messages.append(node);
+          scrollToEnd();
+        },
+      });
+      this.activity = log;
+      return log;
     },
     addStep(label) {
       messages.append(el('div', 'ai-step', `⋯ ${label}`));

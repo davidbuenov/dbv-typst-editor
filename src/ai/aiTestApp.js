@@ -129,7 +129,7 @@ export async function appWithAgent({ agent = 'antigravity', steering = false, st
     }),
     ...extraBackend,
   };
-  const connection = { id: 'a', name: 'Agente', provider: 'agent', baseUrl: `acp:${agent}`, model: model ?? agent, reasoningEffort: 'high' };
+  const connection = { id: 'a', name: 'Antigravity', provider: 'agent', baseUrl: `acp:${agent}`, model: model ?? agent, reasoningEffort: 'high' };
   const app = createTestApp({ backend, connections: [connection], workspace, deps });
   await app.onProjectOpened({ root: ROOT });
   const update = (body) => emit({ kind: 'notification', method: 'session/update', params: { sessionId: 's', update: body } });
@@ -153,4 +153,45 @@ export async function working(options) {
   ctx.done = ctx.app.ask('Resume el documento');
   await vi.waitFor(() => { if (ctx.prompts.length !== 1) throw new Error('aún no ha empezado'); });
   return ctx;
+}
+
+const IMAGE_FILE = { kind: 'image', path: 'C:/refs/foto.png', name: 'foto.png', mime: 'image/png', base64: 'iVBORw==' };
+const TEXT_FILE = { kind: 'text', path: 'C:/refs/brief.md', name: 'brief.md', content: 'Una idea de fuera', truncated: false };
+export const SAMPLE_FILES = { image: IMAGE_FILE, text: TEXT_FILE };
+
+/** El diálogo del sistema y la lectura de lo elegido, simulados. */
+export function attachmentBackend(files = [IMAGE_FILE]) {
+  return {
+    pickAttachments: vi.fn(async () => files.map((f) => f.path)),
+    aiReadAttachment: vi.fn(async (path) => ok(files.find((f) => f.path === path))),
+    aiSaveClipboardImage: vi.fn(async (mime, base64, name) => ok({ ...IMAGE_FILE, path: `C:/tmp/${name}`, name, mime, base64 })),
+  };
+}
+
+/** Una app con un modelo directo; cada respuesta del modelo la da el test con `reply`. */
+export async function appWithModel({ connection = {}, disk = { [`${ROOT}/a.typ`]: '= A', [`${ROOT}/b.typ`]: '= B' }, backend: extraBackend = {}, deps } = {}) {
+  let stream = null;
+  const requests = [];
+  const backend = {
+    ...baseBackend(disk),
+    on: vi.fn(async (event, fn) => {
+      if (event === 'ai-stream') stream = fn;
+      return () => {};
+    }),
+    aiChat: vi.fn(async (requestId, _id, request) => {
+      requests.push({ requestId, messages: request.messages, tools: request.tools });
+      return ok(null);
+    }),
+    ...extraBackend,
+  };
+  const app = createTestApp({ backend, deps, connections: [{ id: 'o', name: 'Ollama', provider: 'ollama', model: 'qwen3:8b', supportsTools: true, ...connection }] });
+  await app.onProjectOpened({ root: ROOT });
+  let answered = 0;
+  const reply = async (events) => {
+    await vi.waitFor(() => { if (requests.length <= answered) throw new Error('sin petición nueva'); });
+    answered = requests.length;
+    const { requestId } = requests.at(-1);
+    for (const event of [...events, { type: 'done', stopReason: 'stop' }]) stream({ requestId, ...event });
+  };
+  return { app, backend, requests, reply };
 }

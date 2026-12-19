@@ -478,6 +478,19 @@ pub async fn pick_data_file_dialog(app: tauri::AppHandle) -> Option<String> {
         .map(|file| file.to_string())
 }
 
+/// Selector nativo de imágenes y documentos para adjuntar a la conversación con la IA, de cualquier carpeta (RF-136).
+/// Qué se admite lo decide `ai_read_attachment` al leerlos.
+#[tauri::command]
+pub async fn pick_attachments_dialog(app: tauri::AppHandle) -> Vec<String> {
+    app.dialog()
+        .file()
+        .blocking_pick_files()
+        .unwrap_or_default()
+        .into_iter()
+        .map(|file| file.to_string())
+        .collect()
+}
+
 /// Selector nativo de carpeta de proyecto (RF-02c, "Abrir carpeta de proyecto").
 #[tauri::command]
 pub async fn open_folder_dialog(app: tauri::AppHandle) -> Option<String> {

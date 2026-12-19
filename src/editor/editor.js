@@ -112,7 +112,7 @@ export const typstTokenHighlightStyle = HighlightStyle.define([
   { tag: [tags.tagName, tags.escape, tags.labelName], color: 'var(--code-tag)' },
   { tag: [tags.className, tags.typeName, tags.propertyName, typstTags.interpolated, typstTags.listMarker], color: 'var(--code-class)' },
   { tag: [tags.operator, tags.punctuation], color: 'var(--code-operator)' },
-  { tag: tags.heading, color: 'var(--accent)', fontWeight: '600' },
+  { tag: tags.heading, color: 'var(--accent-text)', fontWeight: '600' },
   { tag: tags.strong, fontWeight: '700' },
   { tag: tags.emphasis, fontStyle: 'italic' },
   { tag: tags.monospace, color: 'var(--text-secondary)' },
@@ -169,7 +169,7 @@ function buildTheme(isDark) {
       '.cm-panels input, .cm-panels button': {
         backgroundColor: 'var(--bg-primary)',
         color: 'var(--text-primary)',
-        border: '1px solid var(--border)',
+        border: '1px solid var(--control-border)',
         borderRadius: '4px',
         fontFamily: 'inherit',
         padding: '2px 6px',
@@ -183,7 +183,7 @@ function buildTheme(isDark) {
       },
       '.cm-tooltip-autocomplete ul li[aria-selected]': {
         backgroundColor: 'var(--accent)',
-        color: '#fff',
+        color: 'var(--on-accent)',
       },
     },
     { dark: isDark }

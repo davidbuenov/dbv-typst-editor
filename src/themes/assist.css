@@ -65,7 +65,7 @@
 .md .md-table { border-collapse: collapse; font-size: 12px; }
 .md .md-table th,
 .md .md-table td { border: 1px solid var(--border); padding: 3px 8px; text-align: left; }
-.md .md-link { color: var(--accent); text-decoration: underline; cursor: pointer; }
+.md .md-link { color: var(--accent-text); text-decoration: underline; cursor: pointer; }
 .md .md-rule { border: 0; border-top: 1px solid var(--border); margin: 1em 0; }
 
 /* ─── Panel de Problemas (RF-97) ──────────────────────────────────────────── */
@@ -319,7 +319,7 @@
   font: inherit;
   font-size: 13px;
   padding: 6px 8px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--control-border);
   border-radius: var(--radius);
   background: var(--bg-primary);
   color: var(--text-primary);
@@ -367,7 +367,7 @@
 .ai-panel__autonomy {
   max-width: 100%;
   padding: 2px 6px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--control-border);
   border-radius: 6px;
   background: var(--bg-primary);
   color: inherit;
@@ -542,7 +542,7 @@
 .ai-cat-card--cloud .ai-cat-card__title { color: var(--status-warn); }
 .ai-cat-card--local .ai-cat-card__title { color: var(--status-ok); }
 .ai-cat-card__hint { margin: 0; font-size: 11px; color: var(--text-muted); }
-.ai-help-link { font-size: 12px; color: var(--accent); cursor: pointer; text-decoration: underline; background: none; border: none; padding: 0; text-align: left; }
+.ai-help-link { font-size: 12px; color: var(--accent-text); cursor: pointer; text-decoration: underline; background: none; border: none; padding: 0; text-align: left; }
 .ai-help-link:hover { color: var(--accent-hover); }
 
 .ai-badge {
@@ -579,7 +579,7 @@
 }
 .ai-badge--active {
   background: var(--accent);
-  color: var(--bg-primary);
+  color: var(--on-accent);
   border: 1px solid var(--accent);
   text-transform: none;
   font-weight: 600;
@@ -639,7 +639,7 @@
   font-size: 12px;
   background: var(--code-bg);
   color: var(--text-primary);
-  border: 1px solid var(--border);
+  border: 1px solid var(--control-border);
   border-radius: 4px;
 }
 .ai-agent-refresh {

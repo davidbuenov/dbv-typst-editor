@@ -172,7 +172,7 @@ body {
 .icon-button.active {
   background: var(--accent);
   border-color: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
 }
 
 /* ─── Selector segmentado (tema, idioma) ─────────────────────────────────────
@@ -309,7 +309,7 @@ body {
 
 .about__link:hover,
 .about__link:focus-visible {
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 .about__link-icon {
@@ -343,7 +343,7 @@ body {
 /* Una versión nueva disponible es la única información de este panel que pide
    una acción del usuario: se destaca, el resto no. */
 .about-update-status.is-available {
-  color: var(--accent);
+  color: var(--accent-text);
   font-weight: 600;
 }
 
@@ -562,7 +562,7 @@ body {
 .table-dialog__row input[type='number'] {
   width: 60px;
   padding: 4px 6px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--control-border);
   border-radius: var(--radius);
   background: var(--bg-primary);
   color: var(--text-primary);
@@ -617,14 +617,14 @@ body {
 
 .diagram-editor__shape:hover {
   border-color: var(--accent);
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 /* Marca el valor vigente de la conexión elegida (dirección, trazo). Los
    botones de forma no la usan: insertan, no fijan un estado. */
 .diagram-editor__shape--active {
   border-color: var(--accent);
-  color: var(--accent);
+  color: var(--accent-text);
   background: var(--bg-tertiary);
 }
 
@@ -634,7 +634,7 @@ body {
   font-size: 12px;
   color: var(--text-primary);
   background: var(--bg-primary);
-  border: 1px solid var(--border);
+  border: 1px solid var(--control-border);
   border-radius: var(--radius);
 }
 
@@ -793,7 +793,7 @@ body {
 .equation-editor__snippet:hover,
 .equation-editor__snippet:focus-visible {
   border-color: var(--accent);
-  color: var(--accent);
+  color: var(--accent-text);
   outline: none;
 }
 
@@ -871,7 +871,7 @@ body {
 .sequence-editor__remove:hover,
 .sequence-editor__remove:focus-visible {
   background: var(--bg-tertiary);
-  color: var(--code-tag);
+  color: var(--status-error);
   outline: none;
 }
 
@@ -1140,7 +1140,7 @@ body {
 
 .universe-card__link:hover,
 .universe-card__link:focus-visible {
-  color: var(--accent);
+  color: var(--accent-text);
   background: var(--bg-secondary);
   outline: none;
 }
@@ -1266,7 +1266,7 @@ body {
 .help__heading {
   margin: 22px 0 8px;
   font-size: 14px;
-  color: var(--accent);
+  color: var(--accent-text);
   scroll-margin-top: 4px;
 }
 
@@ -1307,7 +1307,7 @@ body {
   display: inline-block;
   margin: 0 0 12px;
   font-size: 13px;
-  color: var(--accent);
+  color: var(--accent-text);
   text-decoration: none;
   cursor: pointer;
 }
@@ -1405,18 +1405,18 @@ body {
 }
 
 .terminal__line--command {
-  color: var(--accent);
+  color: var(--accent-text);
   font-weight: 600;
 }
 
 .terminal__line--error {
-  color: var(--code-tag);
+  color: var(--status-error);
 }
 
 .terminal__input {
   width: 100%;
   padding: 8px 10px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--control-border);
   border-radius: var(--radius);
   background: var(--bg-primary);
   color: var(--text-primary);
@@ -1575,7 +1575,7 @@ textarea {
 }
 
 .python-panel__status--running {
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 .python-panel__status--success {
@@ -1634,7 +1634,7 @@ textarea {
 .python-panel__image-path {
   font-family: var(--font-mono);
   font-size: 11px;
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 /* Popover de Git (RF-19) */
@@ -1736,7 +1736,7 @@ textarea {
   padding: 4px 8px;
   font-size: 11px;
   background: var(--bg-primary);
-  border: 1px solid var(--border);
+  border: 1px solid var(--control-border);
   border-radius: var(--radius);
   color: var(--text-primary);
 }
@@ -1905,7 +1905,7 @@ textarea {
 
 .cm-lsp-signature-active {
   font-weight: 700;
-  color: var(--accent);
+  color: var(--accent-text);
   text-decoration: underline;
 }
 
@@ -1954,7 +1954,7 @@ textarea {
   padding: 2px 6px;
   border-radius: 999px;
   background: var(--bg-tertiary);
-  color: var(--accent);
+  color: var(--accent-text);
   font-family: var(--font-mono);
   font-weight: 600;
 }
@@ -1983,7 +1983,7 @@ textarea {
 .cm-universe-hover__icon-fallback {
   width: 48px;
   height: 48px;
-  color: var(--accent);
+  color: var(--accent-text);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -2024,7 +2024,7 @@ textarea {
   border: none;
   padding: 2px 6px;
   border-radius: 3px;
-  color: var(--accent);
+  color: var(--accent-text);
   font-size: 10px;
   font-weight: 600;
   cursor: pointer;
@@ -2064,7 +2064,7 @@ textarea {
 .universe-card__icon-fallback {
   width: 32px;
   height: 32px;
-  color: var(--accent);
+  color: var(--accent-text);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -2230,7 +2230,7 @@ textarea {
   width: 34px;
   height: 22px;
   padding: 0;
-  border: 1px solid var(--border);
+  border: 1px solid var(--control-border);
   border-radius: 4px;
   background: transparent;
   cursor: pointer;

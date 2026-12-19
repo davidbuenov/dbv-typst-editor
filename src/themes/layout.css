@@ -83,7 +83,7 @@
 }
 
 .git-icon {
-  color: var(--accent);
+  color: var(--accent-text);
   font-weight: bold;
 }
 
@@ -194,7 +194,7 @@ body.native-menus .header-menu {
 .menu-item__check {
   width: 16px;
   flex: none;
-  color: var(--accent);
+  color: var(--accent-text);
   font-weight: 700;
   text-align: center;
 }
@@ -259,7 +259,7 @@ body.native-menus .header-menu {
 
 .mode-switcher__button[aria-pressed='true'] {
   background: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
 }
 
 .button--ghost {
@@ -269,7 +269,7 @@ body.native-menus .header-menu {
 .button--primary {
   background: var(--accent);
   border-color: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
 }
 
 .button--primary:hover {
@@ -377,10 +377,9 @@ body.native-menus .header-menu {
   border: 1px solid var(--accent);
   border-radius: var(--radius);
   /* Sobre el acento, el texto va en el fondo del lienzo: el acento es un azul
-     saturado en claro y oscuro, y un marrón oscuro en sepia. Usar
-     `--bg-primary` da el contraste correcto en los tres sin escribir ni un
-     color literal. */
-  color: var(--bg-primary);
+     saturado en claro y oscuro, y un marrón oscuro en sepia. `--on-accent`
+     lo calcula para cada tema, también para el personalizado (RF-137). */
+  color: var(--on-accent);
   font-family: inherit;
   cursor: pointer;
   transition: background var(--transition), box-shadow var(--transition);
@@ -474,7 +473,6 @@ body.native-menus .header-menu {
 
 .launcher__primary-hint {
   font-size: 12px;
-  opacity: 0.8;
 }
 
 .launcher__actions {
@@ -555,7 +553,7 @@ body.native-menus .header-menu {
 .launcher__view-all {
   border: none;
   background: transparent;
-  color: var(--accent);
+  color: var(--accent-text);
   font-family: inherit;
   font-size: 12px;
   font-weight: 600;
@@ -757,7 +755,7 @@ body.native-menus .header-menu {
   opacity: 1;
   border-color: var(--border);
   background: var(--bg-secondary);
-  color: var(--code-tag);
+  color: var(--status-error);
   outline: none;
 }
 
@@ -876,7 +874,7 @@ body.native-menus .header-menu {
 
 .sidebar-tab.active {
   background: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
 }
 
 .sidebar-panel {
@@ -916,7 +914,7 @@ body.native-menus .header-menu {
   font-size: 12px;
   color: var(--text-primary);
   background: var(--bg-primary);
-  border: 1px solid var(--border);
+  border: 1px solid var(--control-border);
   border-radius: var(--radius);
 }
 
@@ -1177,7 +1175,7 @@ body.native-menus .header-menu {
 
 .tree-row.is-active {
   background: var(--quote-bg);
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 .tree-row.is-selected {
@@ -1348,7 +1346,8 @@ body.native-menus .header-menu {
   padding: 0 6px;
   border-radius: 9999px;
   background: var(--accent-subtle);
-  color: var(--accent);
+  /* La fila seleccionada ya va sobre un fondo claro: el acento no llega a 4,5:1 en casi ningún tema (RF-137). */
+  color: var(--text-primary);
   font-size: 10px;
   font-weight: 600;
   line-height: 16px;
@@ -1718,7 +1717,7 @@ button.document__lsp-badge {
   padding: 0 6px;
   border-radius: 3px;
   background: var(--accent-subtle);
-  color: var(--accent);
+  color: var(--accent-text);
   font-weight: 600;
   letter-spacing: 0.03em;
 }
@@ -1986,7 +1985,7 @@ button.document__lsp-badge {
   height: var(--preview-band-height, 160px);
   overflow: auto;
   padding: 8px 12px;
-  border-top: 1px solid var(--code-tag);
+  border-top: 1px solid var(--status-error);
   background: var(--bg-tertiary);
   font-family: var(--font-mono);
   font-size: 11px;
@@ -2007,7 +2006,7 @@ button.document__lsp-badge {
 }
 
 .preview__band-message {
-  color: var(--code-tag);
+  color: var(--status-error);
 }
 
 /* ─── Modal de elección ───────────────────────────────────────────────────── */
@@ -2054,8 +2053,8 @@ button.document__lsp-badge {
 }
 
 .button--danger {
-  border-color: var(--code-tag);
-  color: var(--code-tag);
+  border-color: var(--status-error);
+  color: var(--status-error);
 }
 
 /* ─── Formulario del asistente ────────────────────────────────────────────── */
@@ -2104,7 +2103,7 @@ button.document__lsp-badge {
   padding: 7px 10px;
   background: var(--bg-primary);
   color: var(--text-primary);
-  border: 1px solid var(--border);
+  border: 1px solid var(--control-border);
   border-radius: var(--radius);
   font-family: inherit;
   font-size: 13px;
@@ -2116,12 +2115,12 @@ button.document__lsp-badge {
 }
 
 .form-row__input.is-invalid {
-  border-color: var(--code-tag);
+  border-color: var(--status-error);
 }
 
 .form__error {
   margin: 0 0 12px;
-  color: var(--code-tag);
+  color: var(--status-error);
   font-size: 12px;
 }
 
@@ -2193,7 +2192,7 @@ button.document__lsp-badge {
   padding: 2px 8px;
   font: inherit;
   font-weight: 600;
-  color: var(--accent);
+  color: var(--accent-text);
   background: transparent;
   border: 1px solid var(--border);
   border-radius: var(--radius);
@@ -2206,8 +2205,8 @@ button.document__lsp-badge {
 }
 
 .toast.is-error {
-  border-color: var(--code-tag);
-  color: var(--code-tag);
+  border-color: var(--status-error);
+  color: var(--status-error);
 }
 
 /* ─── Modal de Galería de Plantillas (RF-20) ──────────────────────────────── */
@@ -2317,7 +2316,7 @@ button.document__lsp-badge {
 .template-gallery__search-input {
   width: 100%;
   padding: 8px 12px 8px 36px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--control-border);
   border-radius: var(--radius);
   background: var(--bg-primary);
   color: var(--text-primary);
@@ -2421,7 +2420,7 @@ button.document__lsp-badge {
 .template-gallery__spec-input {
   width: 100%;
   padding: 9px 12px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--control-border);
   border-radius: var(--radius);
   background: var(--bg-secondary);
   color: var(--text-primary);
@@ -2597,7 +2596,7 @@ button.document__lsp-badge {
   padding: 1px 6px;
   border-radius: 3px;
   background: var(--bg-secondary);
-  color: var(--accent);
+  color: var(--accent-text);
   border: 1px solid var(--border);
   text-transform: uppercase;
   letter-spacing: 0.5px;
@@ -2705,7 +2704,7 @@ button.document__lsp-badge {
   padding: 2px 6px;
   border-radius: 4px;
   background: var(--accent);
-  color: #ffffff;
+  color: var(--on-accent);
 }
 
 .template-gallery__meta-version {

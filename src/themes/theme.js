@@ -58,8 +58,8 @@ export const CURATED_THEMES = Object.freeze([
       '--bg-secondary': '#161b22',
       '--bg-tertiary': '#21262d',
       '--text-primary': '#f0f6fc',
-      '--text-secondary': '#9da7b3',
-      '--text-muted': '#848d97',
+      '--text-secondary': '#9fa9b4',
+      '--text-muted': '#959ea7',
       '--accent': '#58a6ff',
       '--accent-hover': '#79c0ff',
       '--border': '#30363d',
@@ -83,15 +83,15 @@ export const CURATED_THEMES = Object.freeze([
       '--bg-secondary': '#f6f8fa',
       '--bg-tertiary': '#eaeef2',
       '--text-primary': '#1f2328',
-      '--text-secondary': '#57606a',
-      '--text-muted': '#636c76',
+      '--text-secondary': '#555e67',
+      '--text-muted': '#5c636b',
       '--accent': '#0969da',
       '--accent-hover': '#0550ae',
       '--border': '#d0d7de',
       '--code-bg': '#f6f8fa',
       '--code-keyword': '#cf222e',
       '--code-string': '#0a3069',
-      '--code-comment': '#6e7781',
+      '--code-comment': '#636b75',
       '--code-function': '#8250df',
       '--code-number': '#0550ae',
       '--code-tag': '#116329',
@@ -108,15 +108,15 @@ export const CURATED_THEMES = Object.freeze([
       '--bg-secondary': '#f2e8cc',
       '--bg-tertiary': '#e8d9b5',
       '--text-primary': '#3b2c1a',
-      '--text-secondary': '#6b5240',
-      '--text-muted': '#765c47',
+      '--text-secondary': '#664e3c',
+      '--text-muted': '#6d5741',
       '--accent': '#8b4513',
       '--accent-hover': '#6b340f',
       '--border': '#d4bc8a',
       '--code-bg': '#f2e8cc',
       '--code-keyword': '#9a3324',
       '--code-string': '#46613e',
-      '--code-comment': '#765c47',
+      '--code-comment': '#745a45',
       '--code-function': '#8b4513',
       '--code-number': '#6b4f8f',
       '--code-tag': '#7a4419',
@@ -159,17 +159,17 @@ export const CURATED_THEMES = Object.freeze([
       '--bg-tertiary': '#434c5e',
       '--text-primary': '#eceff4',
       '--text-secondary': '#d8dee9',
-      '--text-muted': '#aeb9cc',
+      '--text-muted': '#c7cfdc',
       '--accent': '#88c0d0',
       '--accent-hover': '#8fbcbb',
       '--border': '#4c566a',
       '--code-bg': '#3b4252',
       '--code-keyword': '#9ec0e6',
       '--code-string': '#a3be8c',
-      '--code-comment': '#aeb9cc',
+      '--code-comment': '#b3bdcf',
       '--code-function': '#88c0d0',
       '--code-number': '#d4a6cb',
-      '--code-tag': '#eb8b93',
+      '--code-tag': '#eb99a1',
       '--code-class': '#ebcb8b',
       '--code-operator': '#8fbcbb',
     },
@@ -184,7 +184,7 @@ export const CURATED_THEMES = Object.freeze([
       '--bg-tertiary': '#343746',
       '--text-primary': '#f8f8f2',
       '--text-secondary': '#cbd2e6',
-      '--text-muted': '#98a2c7',
+      '--text-muted': '#a4accc',
       '--accent': '#bd93f9',
       '--accent-hover': '#d1b3ff',
       '--border': '#44475a',
@@ -194,7 +194,7 @@ export const CURATED_THEMES = Object.freeze([
       '--code-comment': '#9ca7cc',
       '--code-function': '#50fa7b',
       '--code-number': '#bd93f9',
-      '--code-tag': '#ff6e6e',
+      '--code-tag': '#ff7676',
       '--code-class': '#ffb86c',
       '--code-operator': '#8be9fd',
     },
@@ -209,14 +209,14 @@ export const CURATED_THEMES = Object.freeze([
       '--bg-tertiary': '#313244',
       '--text-primary': '#cdd6f4',
       '--text-secondary': '#bac2de',
-      '--text-muted': '#9399b2',
+      '--text-muted': '#9ca3bd',
       '--accent': '#89b4fa',
       '--accent-hover': '#b4befe',
       '--border': '#45475a',
       '--code-bg': '#181825',
       '--code-keyword': '#cba6f7',
       '--code-string': '#a6e3a1',
-      '--code-comment': '#9399b2',
+      '--code-comment': '#959bb5',
       '--code-function': '#89b4fa',
       '--code-number': '#fab387',
       '--code-tag': '#f38ba8',
@@ -234,7 +234,7 @@ export const CURATED_THEMES = Object.freeze([
       '--bg-tertiary': '#dce0e8',
       '--text-primary': '#2e3248',
       '--text-secondary': '#4c4f69',
-      '--text-muted': '#6c6f85',
+      '--text-muted': '#585b71',
       '--accent': '#1e66f5',
       '--accent-hover': '#1750c4',
       '--border': '#bcc0cc',
@@ -245,7 +245,7 @@ export const CURATED_THEMES = Object.freeze([
       '--code-function': '#1754cc',
       '--code-number': '#9c4200',
       '--code-tag': '#b00d2e',
-      '--code-class': '#995c00',
+      '--code-class': '#935904',
       '--code-operator': '#0e6b73',
     },
   },
@@ -258,18 +258,18 @@ export const CURATED_THEMES = Object.freeze([
       '--bg-secondary': '#073642',
       '--bg-tertiary': '#0c4654',
       '--text-primary': '#eee8d5',
-      '--text-secondary': '#b9c4c2',
-      '--text-muted': '#8ea0a0',
+      '--text-secondary': '#bbc5c3',
+      '--text-muted': '#a9b4af',
       '--accent': '#3ea1e6',
       '--accent-hover': '#62b6f0',
       '--border': '#175160',
       '--code-bg': '#073642',
       '--code-keyword': '#a2be1a',
       '--code-string': '#39bfb2',
-      '--code-comment': '#93a1a1',
+      '--code-comment': '#a3aeaa',
       '--code-function': '#4fa9eb',
       '--code-number': '#ee7db3',
-      '--code-tag': '#f0655d',
+      '--code-tag': '#f0776e',
       '--code-class': '#d7a61d',
       '--code-operator': '#95a4f0',
     },
@@ -284,16 +284,16 @@ export const CURATED_THEMES = Object.freeze([
       '--bg-tertiary': '#3c3836',
       '--text-primary': '#ebdbb2',
       '--text-secondary': '#d5c4a1',
-      '--text-muted': '#a89984',
+      '--text-muted': '#b7a88e',
       '--accent': '#83a598',
       '--accent-hover': '#8ec07c',
       '--border': '#504945',
       '--code-bg': '#1d2021',
-      '--code-keyword': '#fb6f5f',
+      '--code-keyword': '#fa7362',
       '--code-string': '#b8bb26',
-      '--code-comment': '#a89984',
+      '--code-comment': '#b0a18a',
       '--code-function': '#8ec07c',
-      '--code-number': '#d3869b',
+      '--code-number': '#d3889b',
       '--code-tag': '#fe8019',
       '--code-class': '#fabd2f',
       '--code-operator': '#83a598',
@@ -337,6 +337,41 @@ export function contrastRatio(fgHex, bgHex) {
   const lighter = Math.max(l1, l2);
   const darker = Math.min(l1, l2);
   return (lighter + 0.05) / (darker + 0.05);
+}
+
+/** `color` al `alpha` (0..1) sobre `background`, como lo pinta el navegador. */
+export function blend(color, background, alpha) {
+  const [top, bottom] = [normalizeHex(color), normalizeHex(background)];
+  const channel = (hex, offset) => Number.parseInt(hex.slice(1 + offset, 3 + offset), 16);
+  return `#${[0, 2, 4].map((o) => Math.round(channel(top, o) * alpha + channel(bottom, o) * (1 - alpha)).toString(16).padStart(2, '0')).join('')}`;
+}
+
+/** El color más parecido a `color`, acercándolo a `toward`, que llega a `min` de contraste sobre todos los `backgrounds`. */
+export function readableOn(color, toward, backgrounds, min = 4.5) {
+  let result = normalizeHex(color);
+  for (let step = 1; step <= 50 && backgrounds.some((bg) => contrastRatio(result, bg) < min); step += 1) result = blend(toward, color, step / 50);
+  return result;
+}
+
+/** Opacidad de `--accent-subtle` con la que se calcula `--accent-text`. */
+const SUBTLE_ALPHA = 0.18;
+
+/**
+ * Tokens que salen de los demás (RF-137): el acento como TEXTO, el texto sobre un fondo de acento y el borde de los
+ * campos, que tienen que leerse aunque `--accent` y `--border` se elijan por su aspecto. En los temas curados están
+ * escritos en `tokens.css` (un test comprueba que coinciden); en el personalizado se calculan aquí.
+ */
+export function deriveTokens(tokens) {
+  const surfaces = ['--bg-primary', '--bg-secondary', '--bg-tertiary'].map((key) => tokens[key]);
+  const accents = [tokens['--accent'], tokens['--accent-hover']];
+  const candidates = ['#ffffff', tokens['--bg-primary'], '#000000'];
+  const worst = (color) => Math.min(...accents.map((accent) => contrastRatio(color, accent)));
+  const tinted = surfaces.slice(0, 2).map((surface) => blend(tokens['--accent'], surface, SUBTLE_ALPHA));
+  return {
+    '--accent-text': readableOn(tokens['--accent'], tokens['--text-primary'], [...surfaces, ...tinted]),
+    '--on-accent': normalizeHex(candidates.find((color) => worst(color) >= 4.5) ?? candidates.reduce((a, b) => (worst(b) > worst(a) ? b : a))),
+    '--control-border': readableOn(tokens['--border'], tokens['--text-primary'], surfaces, 3),
+  };
 }
 
 function isDarkHex(hex) {
@@ -398,6 +433,7 @@ function clearCustomCssVars() {
   if (!style) return;
   for (const key of CUSTOM_THEME_KEYS) style.removeProperty(key);
   style.removeProperty('--band-hint');
+  for (const key of Object.keys(deriveTokens(customTokens))) style.removeProperty(key);
 }
 
 function applyCustomCssVars(tokens) {
@@ -406,7 +442,9 @@ function applyCustomCssVars(tokens) {
   for (const key of CUSTOM_THEME_KEYS) {
     if (tokens[key]) style.setProperty(key, tokens[key]);
   }
-  style.setProperty('--band-hint', tokens['--accent']);
+  const derived = deriveTokens(tokens);
+  for (const [key, value] of Object.entries(derived)) style.setProperty(key, value);
+  style.setProperty('--band-hint', derived['--accent-text']);
 }
 
 export function setCustomTheme(nextTokens, { baseThemeId } = {}) {

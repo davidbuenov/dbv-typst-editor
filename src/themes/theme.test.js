@@ -12,8 +12,10 @@ import {
   ALL_THEME_IDS,
   CURATED_THEMES,
   DEFAULT_THEME_SLOTS,
+  blend,
   contrastRatio,
   cycleTheme,
+  deriveTokens,
   getCustomTheme,
   getTheme,
   getThemeDescriptor,
@@ -60,33 +62,51 @@ describe('catálogo de 10 temas curados y contraste WCAG (RF-122)', () => {
     expect(ALL_THEME_IDS).toContain('custom');
   });
 
-  it('cada uno de los 10 temas curados declara todos los tokens requeridos y alcanza contraste WCAG AA', () => {
-    const requiredTokens = Object.keys(extractThemeBlockVars('dark'));
-    const contrastTokens = [
-      '--text-primary',
-      '--text-secondary',
-      '--code-keyword',
-      '--code-string',
-      '--code-comment',
-      '--code-function',
-      '--code-number',
-      '--code-tag',
-      '--code-class',
-      '--code-operator',
-    ];
+  const requiredTokens = Object.keys(extractThemeBlockVars('dark'));
+  const over = (css, token, surface) => {
+    const [r, g, b, alpha] = css[token].match(/[\d.]+/g).map(Number);
+    return blend(`#${[r, g, b].map((c) => c.toString(16).padStart(2, '0')).join('')}`, css[surface], alpha);
+  };
 
+  it.each(CURATED_THEMES)('$id declara todos los tokens y `theme.js` tiene los mismos valores que `tokens.css`', (theme) => {
+    const css = extractThemeBlockVars(theme.id);
+    for (const token of requiredTokens) expect(css[token], `${theme.id} omite ${token}`).toBeTruthy();
+    for (const [token, value] of Object.entries(theme.tokens)) expect(css[token].toLowerCase(), `${theme.id} ${token}`).toBe(value.toLowerCase());
+    expect(isDarkTheme(theme.id)).toBe(theme.isDark);
+  });
+
+  // Cada texto, sobre todos los fondos donde la aplicación lo pone (RF-137.3). Lo pintado lo mide `scripts/e2e/a11y.e2e.mjs`.
+  it.each(CURATED_THEMES)('$id llega a WCAG AA en todos los pares en uso', (theme) => {
+    const css = extractThemeBlockVars(theme.id);
+    const surfaces = ['--bg-primary', '--bg-secondary', '--bg-tertiary', '--code-bg'].map((key) => [key, css[key]]);
+    const selected = ['--bg-primary', '--bg-secondary'].map((key) => [`selección sobre ${key}`, over(css, '--accent-subtle', key)]);
+    const status = (name) => ['--bg-primary', '--bg-secondary'].map((key) => [`aviso sobre ${key}`, over(css, `--status-${name}-bg`, key)]);
+    const syntax = Object.keys(css).filter((key) => key.startsWith('--code-') && !['--code-bg', '--code-comment'].includes(key));
+    const line = [['línea activa', over(css, '--quote-bg', '--bg-primary')]];
+    const pairs = [
+      ...['--text-primary', '--text-secondary', '--text-muted', '--accent-text'].map((token) => [token, [...surfaces, ...selected]]),
+      ...['ok', 'warn', 'error'].map((name) => [`--status-${name}`, [...surfaces, ...status(name)]]),
+      ['--status-info', surfaces],
+      ['--code-comment', surfaces],
+      ...syntax.map((token) => [token, [surfaces[0], surfaces[1], surfaces[3], ...line]]),
+      ['--on-accent', [['--accent', css['--accent']], ['--accent-hover', css['--accent-hover']]]],
+      ['--control-border', surfaces.slice(0, 3), 3],
+      ['--accent', surfaces, 3],
+    ];
+    const low = [];
+    for (const [token, backgrounds, min = 4.5] of pairs) {
+      for (const [name, background] of backgrounds) {
+        const ratio = contrastRatio(css[token], background);
+        if (ratio < min) low.push(`${token} (${css[token]}) sobre ${name} (${background}) = ${ratio.toFixed(2)}`);
+      }
+    }
+    expect(low).toEqual([]);
+  });
+
+  it('el acento como texto, el texto sobre el acento y el borde de los campos salen de los demás colores', () => {
     for (const theme of CURATED_THEMES) {
-      const cssVars = extractThemeBlockVars(theme.id);
-      for (const token of requiredTokens) {
-        expect(cssVars[token], `${theme.id} omite ${token} en tokens.css`).toBeTruthy();
-      }
-      const bg = cssVars['--bg-primary'];
-      for (const fgToken of contrastTokens) {
-        const ratio = contrastRatio(cssVars[fgToken], bg);
-        expect(ratio, `${theme.id}: ${fgToken} (${cssVars[fgToken]}) sobre ${bg} = ${ratio.toFixed(2)}`).toBeGreaterThanOrEqual(4.5);
-        expect(cssVars[fgToken].toLowerCase()).toBe(theme.tokens[fgToken].toLowerCase());
-      }
-      expect(isDarkTheme(theme.id)).toBe(theme.isDark);
+      const css = extractThemeBlockVars(theme.id);
+      for (const [token, value] of Object.entries(deriveTokens(theme.tokens))) expect(css[token], `${theme.id} ${token}`).toBe(value);
     }
   });
 });
@@ -105,6 +125,7 @@ describe('gestión de tema activo, slots de botones y tema personalizado (RF-122
     expect(getTheme()).toBe('nord');
     expect(document.documentElement.dataset.theme).toBe('nord');
     expect(document.documentElement.style.getPropertyValue('--bg-primary')).toBe('');
+    expect(document.documentElement.style.getPropertyValue('--accent-text')).toBe('');
   });
 
   it('el tema personalizado permite editar colores, heredar dark/light y restaurar desde un curado', () => {
@@ -114,6 +135,13 @@ describe('gestión de tema activo, slots de botones y tema personalizado (RF-122
     expect(isDarkTheme('custom')).toBe(false);
     expect(document.documentElement.dataset.theme).toBe('light');
     expect(document.documentElement.style.getPropertyValue('--bg-primary')).toBe('#ffffff');
+
+    // Un acento claro sobre blanco: como texto se oscurece, y sobre él va texto oscuro (RF-137).
+    setCustomTheme({ '--accent': '#ffd54a', '--accent-hover': '#ffe082' });
+    const value = (token) => document.documentElement.style.getPropertyValue(token);
+    expect(contrastRatio(value('--accent-text'), '#ffffff')).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio(value('--on-accent'), '#ffd54a')).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio(value('--control-border'), '#ffffff')).toBeGreaterThanOrEqual(3);
 
     resetCustomTheme('dracula');
     expect(isDarkTheme('custom')).toBe(true);

@@ -38,6 +38,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - **Sincronización con `dbv-tauri-starter` `template-v0.9.0`.** Los ficheros canónicos de la IA vuelven a ser idénticos a los del starter. La comprobación con el compilador de Typst pasa a `project_check.rs` (comando `ai_check_project`) y los filtros de ficheros a `files.rs`. Se retira `acp_running`, que no usaba nadie.
 - **Framework `dbv-specs-ops` 2.8.0 → 3.4.0.** Los changelogs pasan a la raíz del repositorio, y las comprobaciones `dbv-lint`, `doc-audit`, `agent-audit` y `dep-audit` corren en cada commit y en la CI.
 - **El doble clic en un `.typ` de un proyecto conocido abre su carpeta (RF-140).** Vale para las carpetas con `settings/dbv-project.toml` y para las que ya hayas abierto; el fichero pulsado queda delante. Se apaga en Preferencias ▸ «Abrir los proyectos conocidos como carpeta». Para reconocerlas se recuerdan 50 proyectos en vez de 10; el lanzador sigue enseñando 10.
+- **Contraste WCAG AA en los 10 temas (RF-137).** Todo el texto llega a 4,5:1 sobre cada fondo donde se usa —también el atenuado, los avisos, la selección y el texto sobre el color de acento— y el borde de los campos y el foco, a 3:1. Cambian ligeramente algunos tonos, sobre todo el texto atenuado de Claro, Sepia y Catppuccin Latte. En el tema personalizado, el acento como texto, el texto sobre el acento y los bordes de los campos se calculan a partir de los colores elegidos.
 
 ### Fixed
 

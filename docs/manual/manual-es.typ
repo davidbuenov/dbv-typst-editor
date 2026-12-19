@@ -30,6 +30,15 @@ A diferencia de un editor de código genérico, la aplicación integra el compil
 
 #shot("01-editor-live-preview.png", caption: "Vista principal dividida de DBV Typst Editor v0.15.1: árbol de proyecto, editor con sintaxis Typst y vista previa SVG compuesta en tiempo real.")
 
+== Novedades de la versión v0.16.0
+
+- *Tú decides cuánto pregunta un agente:* cinco niveles de autonomía, de «Preguntar todo» a «Total», con límites que valen para todos (@sec-autonomia).
+- *Escribir a la IA mientras trabaja, y adjuntarle imágenes y documentos:* además, una línea fija dice qué está haciendo y cómo acabó.
+- *El editor muestra lo que escribes:* las ligaduras que convertían `<=` en un solo signo vienen desactivadas, y puedes elegir la fuente del editor.
+- *De documento suelto a su carpeta:* sin cerrar nada ni perder cambios. El doble clic en un `.typ` de un proyecto conocido abre la carpeta entera.
+- *Accesibilidad:* contraste mínimo de WCAG 2.2 AA en los 10 temas, interfaz ampliable hasta el 200 % y diálogos que se manejan con el teclado (@sec-accesibilidad).
+- *Archivo › Salir*, en Windows y Linux, y *receta para Arch Linux y Omarchy* (@sec-linux).
+
 == Novedades de la versión v0.15.1
 
 - *Exportar a PDF sin errores de anclas:* exportar PDF, exportar PNG y el esquema compilan ahora exactamente tu documento, sin las anclas `<dbv-sync>` que usa la vista previa para sincronizarse. Antes, una plantilla con funciones podía hacer que la exportación fallara con «the character \# is not valid in code» aunque la vista previa funcionara.
@@ -39,11 +48,27 @@ A diferencia de un editor de código genérico, la aplicación integra el compil
 
 == Novedades principales de la versión v0.15.0
 
-- *10 temas curados y tema personalizado WCAG AA:* Oscuro (contraste de sintaxis mejorado), Claro, Sepia, Alto contraste, Nord, Dracula, Catppuccin Mocha, Catppuccin Latte, Solarized Dark y Gruvbox Dark, además de paleta editable con tres botones rápidos configurables en cabecera.
+- *10 temas curados y tema personalizado con medidor de contraste:* Oscuro (contraste de sintaxis mejorado), Claro, Sepia, Alto contraste, Nord, Dracula, Catppuccin Mocha, Catppuccin Latte, Solarized Dark y Gruvbox Dark, además de paleta editable con tres botones rápidos configurables en cabecera.
 - *Refresco Manual sin latencia al teclear:* sincronización LSP agrupada y actualización incremental de pestañas para editar documentos de cientos de páginas con fluidez total.
 - *Modo Vim opcional y números de línea relativos:* carga diferida de edición modal (`NORMAL`, `INSERT`, `VISUAL`, `V-LINE`, `V-BLOCK`, `REPLACE`) con `:w` para guardar y `Escape` seguro junto a diálogos flotantes.
 - *Flujo colaborativo completo con Git:* popover de estado en cabecera, detección de cambios locales antes de hacer Pull, resolvedor visual de conflictos bloque a bloque y clonación directa de repositorios.
 - *Asistentes científicos y de datos:* diagramas `cetz`, ecuaciones con conversor `LaTeX` vía MiTeX, secuencia `chronos`, Gantt `gantty`, Kanban `kantan`, grafos `diagraph`, visor interactivo CSV/TSV, ejecutor de scripts Python y lógica JavaScript con `jogs`.
+
+= Instalación en Linux <sec-linux>
+
+- *Debian, Ubuntu, Linux Mint y derivadas:* descarga el `.deb` de la página de Releases e instálalo con `sudo dpkg -i`.
+- *Cualquier distribución:* descarga el `.AppImage`, dale permiso de ejecución y ábrelo. No necesita instalación.
+- *Arch Linux, Omarchy y derivadas (x86_64, desde la v0.16.0):* descarga la receta y constrúyela con `makepkg`. Necesita el grupo `base-devel`.
+
+```bash
+curl -LO https://github.com/davidbuenov/dbv-typst-editor/releases/latest/download/dbv-typst-editor-bin.tar.gz
+tar xzf dbv-typst-editor-bin.tar.gz && cd dbv-typst-editor-bin
+makepkg -si
+```
+
+La receta empaqueta el `.deb` oficial sin compilar nada, convive con los paquetes `typst` y `tinymist` de Arch y asocia la aplicación a los ficheros `.typ`. Para actualizar, repite los mismos pasos; para quitarla, `sudo pacman -R dbv-typst-editor-bin`. Se comprueba en un Arch limpio antes de publicarse; en un Omarchy real está sin comprobar.
+
+En Windows, la aplicación se instala desde Microsoft Store; en macOS, con el `.dmg` o con Homebrew.
 
 = Primeros pasos y lanzador inicial
 
@@ -105,11 +130,13 @@ Toda la funcionalidad de DBV Typst Editor está accesible de forma ordenada desd
     ([*Añadir capítulo…*], [Crea un nuevo fichero modular dentro de `chapters/` e inserta su directiva `#include` en el documento principal.]),
     ([*Abrir carpeta de proyecto…* (`Ctrl/Cmd+O`)], [Cambia a otro directorio de proyecto Typst en disco.]),
     ([*Abrir documento .typ…*], [Abre un fichero `.typ` individual sin necesidad de carpeta de proyecto.]),
+    ([*Abrir la carpeta de este documento*], [Con un `.typ` suelto, abre el proyecto al que pertenece (la carpeta más cercana con `settings/dbv-project.toml` o `typst.toml`, o que ya hayas abierto) y conserva el cursor, los cambios sin guardar y Deshacer. También está en la cabecera: «Abrir su carpeta: …». Si la IA estaba contestando, su respuesta se detiene.]),
     ([*Importar proyecto (.dbvt)…*], [Extrae un paquete `.dbvt` completo en la carpeta que elijas y lo abre inmediatamente.]),
     ([*Exportar proyecto (.dbvt)…*], [Empaqueta capítulos, imágenes, bibliografía, configuración `settings/dbv-project.toml` y la carpeta `fonts/` en un único archivo `.dbvt`.]),
     ([*Mostrar en el Explorador / Finder*], [Abre la carpeta del proyecto actual en el gestor de archivos del sistema operativo; si hay un fichero activo, lo deja seleccionado.]),
     ([*Cerrar pestaña* (`Ctrl/Cmd+W`)], [Cierra el documento activo igual que la ✕ de su pestaña; pregunta si tiene cambios sin guardar y se apaga si no hay ninguno abierto.]),
     ([*Cerrar proyecto*], [Cierra el proyecto activo tras comprobar cambios pendientes y vuelve al lanzador inicial.]),
+    ([*Salir* (`Ctrl+Q`)], [Cierra la aplicación. Trata los cambios sin guardar igual que la ✕ de la ventana: con el guardado automático los guarda, y sin él pregunta una vez. En macOS está en el menú de la aplicación (`⌘Q`).]),
   ),
 )
 
@@ -142,7 +169,7 @@ Toda la funcionalidad de DBV Typst Editor está accesible de forma ordenada desd
 == Menú Preferencias
 
 #info-table(
-  columns: (auto, 1fr),
+  columns: (32%, 1fr),
   headers: ("Opción (Preferencias)", "Efecto y almacenamiento"),
   rows: (
     ([*Mostrar ficheros ocultos*], [Muestra u oculta en el árbol lateral carpetas y archivos cuyo nombre comienza por punto (`.git`, `.vscode`, etc.) y permite incluirlos en las búsquedas globales.]),
@@ -152,8 +179,12 @@ Toda la funcionalidad de DBV Typst Editor está accesible de forma ordenada desd
     ([*Guardado automático*], [Guarda automáticamente las pestañas modificadas tras breves pausas de edición.]),
     ([*Mostrar ruta completa*], [Visualiza la ruta completa en el título/estado del archivo activo para distinguir fácilmente capítulos homónimos.]),
     ([*Preguntar antes de actualizar referencias*], [Cuando mueves o renombras un `.typ`, `.bib` o imagen en el panel Archivos, pregunta si debe actualizar automáticamente todos los `#include`, `#import`, `image()` y `bibliography()` afectados en el proyecto.]),
+    ([*Abrir los proyectos conocidos como carpeta*], [Activado de fábrica. Al abrir un `.typ` desde el sistema (por ejemplo, con doble clic), si su carpeta tiene `settings/dbv-project.toml` o ya la habías abierto, se abre la carpeta entera con ese fichero delante.]),
     ([*Historial local de versiones*], [Conserva instantáneas automáticas antes de reemplazos masivos o cambios asistidos para poder restaurar versiones anteriores sin depender de Git.]),
     ([*Compartir estado con agentes MCP*], [Permite o bloquea que clientes externos conectados por MCP lean la posición del cursor, selección o diagnósticos activos.]),
+    ([*Ligaduras de programación*], [Desactivado de fábrica. Con una fuente que las tenga, como Cascadia Code, dibuja `<=` o `=>` como un solo signo. El texto del fichero no cambia nunca.]),
+    ([*Fuente del editor…*], [Lista las fuentes del sistema, primero las de ancho fijo, con buscador y una muestra de los caracteres que se confunden. Solo cambia el editor: ni la interfaz ni el PDF.]),
+    ([*Ampliar*, *Reducir* y *Tamaño normal de la interfaz* (`Ctrl/Cmd` con `+`, `-` o `0`)], [Cambian el tamaño de toda la ventana, del 80 al 200 %, y se recuerda. Con el cursor en el editor, esas teclas cambian solo su letra; en la vista previa, su zoom.]),
     ([*Temas y colores…*], [Abre el panel visual con los 10 temas curados, configuración de los 3 botones rápidos de cabecera y editor completo de tema personalizado con medidor de contraste WCAG AA.]),
     ([*Vaciar historial local…*], [Limpia bajo confirmación las copias automáticas guardadas en la caché local del proyecto para liberar espacio.]),
   ),
@@ -190,6 +221,15 @@ Desde `Preferencias › Temas y colores…` accedes al centro completo de person
 - *10 paletas curadas:* *Claro*, *Oscuro* (con contraste mejorado para comentarios, cadenas y funciones en modo oscuro), *Sepia*, *Alto contraste*, *Nord*, *Dracula*, *Catppuccin Mocha*, *Catppuccin Latte*, *Solarized Dark* y *Gruvbox Dark*.
 - *3 botones rápidos en cabecera:* asigna tus tres temas favoritos a *Botón 1*, *Botón 2* y *Botón 3* para alternar con un clic entre tema de día, noche o lectura cálida.
 - *Tema personalizado y contraste WCAG AA:* pulsa *Copiar paleta desde…* para partir de cualquiera de los 10 temas oficiales y ajusta individualmente fondo principal, fondo de paneles, texto principal/secundario, color de acento, bordes y cada token sintáctico Typst mientras un indicador comprueba en vivo la relación de contraste mínima recomendada (`WCAG AA`).
+
+== Accesibilidad <sec-accesibilidad>
+
+- *Contraste:* en los 10 temas, el texto llega a 4,5:1 sobre cada fondo donde se usa, y el borde de los campos y el foco, a 3:1. Son los mínimos de WCAG 2.2 AA. En un tema personalizado depende de los colores que elijas.
+- *Tamaño:* toda la interfaz se amplía del 80 al 200 %. Con la ventana estrecha o muy ampliada, los paneles se apilan.
+- *Teclado:* al abrir un diálogo, el foco entra en él; `Tab` lo recorre y `Escape` lo cierra y devuelve el foco a donde estaba. En el editor, `Tab` escribe una sangría: para salir, pulsa `Escape` y luego `Tab`. Una pestaña se cierra con `Supr` o `Ctrl/Cmd+W`.
+- *Lector de pantalla y control por voz:* los controles, paneles y diálogos tienen nombre, y ese nombre incluye el texto que se ve.
+
+*Qué se ha comprobado:* el 19 de diciembre de 2026, axe-core no encontró fallos de los niveles A y AA de WCAG 2.2 en las pantallas, paneles y diálogos de la aplicación, en los 10 temas. Una herramienta automática solo detecta parte de los problemas: falta la revisión hecha por personas, con lector de pantalla incluido, así que no afirmamos que la aplicación cumpla la norma completa.
 
 = Trabajo colaborativo con Git
 
@@ -470,13 +510,43 @@ La clave se guarda exclusivamente en el *almacén cifrado de credenciales del si
   ),
 )
 
-Una vez conectado un agente, el selector *⚙️* permite elegir *modelo* y *nivel de razonamiento*, y *🔄* recarga la lista real de modelos disponibles. Cada conversación mantiene su propia sesión ACP en la carpeta del proyecto. Antes de cada turno, DBV crea un *punto de restauración*: cualquier permiso (leer, editar o ejecutar) pide aprobación (*Permitir una vez*, *Siempre en esta conversación* o *Denegar*) y las ediciones directas en disco se muestran con botón *Deshacer*.
+Una vez conectado un agente, el selector *⚙️* permite elegir *modelo* y *nivel de razonamiento*, y *🔄* recarga la lista real de modelos disponibles. Cada conversación mantiene su propia sesión ACP en la carpeta del proyecto. Antes de cada turno, DBV crea un *punto de restauración*, y las ediciones directas en disco se muestran al acabar con botón *Deshacer*. Cuando el agente pide un permiso que tu nivel de autonomía no resuelve, eliges *Permitir una vez*, *Siempre en esta conversación* o *Denegar*. Si el agente no acepta el modelo elegido, la conversación lo dice y el panel muestra el que usa de verdad.
+
+== Nivel de autonomía: cuánto te pregunta un agente <sec-autonomia>
+
+Se elige en el selector del panel de IA. «Leer» y «Modificar» se refieren a ficheros de la carpeta del proyecto; «Ejecutar», a órdenes de terminal.
+
+#info-table(
+  columns: (40%, 20%, 20%, 20%),
+  headers: ("Nivel", "Leer", "Modificar", "Ejecutar"),
+  rows: (
+    ([*Preguntar todo*], [Pregunta], [Pregunta], [Pregunta]),
+    ([*Solo lectura*], [No pregunta], [Rechazado], [Rechazado]),
+    ([*Preguntar al modificar* (de fábrica)], [No pregunta], [Pregunta], [Pregunta]),
+    ([*Automático*], [No pregunta], [No pregunta], [Pregunta]),
+    ([*Total*], [No pregunta], [No pregunta], [No pregunta]),
+  ),
+)
+
+- *Límites en todos los niveles, también en Total:* lo que el agente declara que toca algo fuera de la carpeta, o un fichero con cambios sin guardar, no se concede sin preguntar. Instalar un paquete siempre pide tu confirmación.
+- *Solo lectura* abre el agente en un modo que no edita; si no tiene ninguno, no se le envía el mensaje. Un modelo local o en la nube tampoco puede proponer cambios en este nivel.
+- *Automático* y *Total:* al acabar, DBV compila el proyecto y te dice los errores nuevos, junto a *Deshacer*.
+
+#callout(kind: "warn", title: "Lo que el nivel no puede garantizar")[
+  El nivel actúa sobre lo que el agente pregunta, y algunos leen los ficheros de la carpeta sin pedir permiso. En *Total*, una orden en marcha puede hacer lo mismo que tu usuario, también fuera de la carpeta. Úsalo solo con proyectos que tengas copiados o en Git.
+]
+
+== Escribir mientras trabaja y adjuntar ficheros
+
+- *Enviar* funciona con una respuesta en marcha. Un modelo lee tu mensaje antes de su siguiente paso; Claude Code y Codex, al momento; los demás agentes, al acabar, o antes con *Enviar ahora*, que los interrumpe sin perder la conversación. *Detener* devuelve al cuadro lo que no se haya enviado.
+- *Qué está haciendo:* una línea fija sobre el cuadro dice si trabaja, con qué, si espera tu respuesta y cómo acabó.
+- *Adjuntos:* con el clip o pegando con `Ctrl/Cmd+V` en el cuadro, desde cualquier carpeta. PNG, JPG y WebP de hasta 10 MB y texto de hasta 256 KB. Los ves antes de enviar y valen para un solo mensaje. Un modelo sin visión recibe solo el nombre y la ruta de la imagen.
 
 == Qué puede hacer la IA sobre tu proyecto y propuestas verificadas
 
 - *Herramientas sobre Typst:* lee y busca solo dentro de la carpeta del proyecto; consulta la documentación oficial offline de Typst 0.15.1; comprueba cada propuesta compilando en memoria; busca versiones reales y compatibles en Typst Universe sin inventar nombres; cita claves reales de tu `.bib`; inspecciona hasta 3 páginas renderizadas (si el modelo admite visión); y sugiere fuentes faltantes mostrando licencia antes de copiarlas a `fonts/`.
 - *Cambio de formato («Aplicar plantilla…»):* disponible tanto sin IA (vía mecánica desde `Herramientas › Aplicar plantilla…` que traslada título, autoría, resumen y palabras clave preservando el resto y avisando de choques `#set`/`#show`) como asistido por IA (*Que la IA lo adapte*).
-- *Revisión visual antes de escribir:* la tarjeta de cambios propuestos muestra si compila sin errores nuevos (`✓ Compila sin errores nuevos`) junto a *Aplicar lo marcado*, *Rechazar* y *Ver en vista previa*.
+- *Revisión visual antes de escribir:* cuando propone un modelo, la tarjeta de cambios propuestos muestra si compila sin errores nuevos (`✓ Compila sin errores nuevos`) junto a *Aplicar lo marcado*, *Rechazar* y *Ver en vista previa*.
 
 #shot("12-ai-assistant-panel.png", caption: "Panel del Asistente de IA con el árbol de propuesta de cambios, verificación previa de compilación sin errores nuevos y controles Aplicar / Rechazar / Ver en vista previa.")
 
@@ -512,8 +582,10 @@ Expone las herramientas `compile_project`, `render_page` (hasta 3 PNGs), `search
 - *Juan Falgueras Cano:* colaborador del proyecto.
 - *Alberto Corbi:* colaborador del proyecto y coautor del artículo de referencia sobre el ecosistema científico de Typst (Voynov, Corbi, López-Oliver & Gil, 2026, *IJIMAI*).
 
-== Agradecimientos de la comunidad (`v0.15.0` y `v0.15.1`)
+== Agradecimientos de la comunidad (`v0.15.0` a `v0.16.0`)
 
+- *Prof. Schulz* (GitHub Issue \#6, `v0.16.0`), que avisó de que el editor mostraba `<=` como un solo signo, también en bloques de código de otros lenguajes.
+- *Alberto Corbi* (`v0.16.0`), que pidió poder instalar la aplicación en Omarchy.
 - *Eduardo Martos Naya* (`v0.15.1`), que descubrió que exportar a PDF fallaba con errores `<dbv-sync>` en un proyecto de transparencias que `typst compile` sí exportaba, y lo contó con la captura que permitió arreglarlo.
 - *`@minhtanz1`* (GitHub Issue \#5, `v0.15.1`), que avisó de que la plantilla «Artículo académico» salía en español y de que «Mostrar en el explorador» no seleccionaba el fichero en Windows.
 

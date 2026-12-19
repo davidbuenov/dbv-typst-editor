@@ -75,10 +75,11 @@ Sigue la misma filosofía que su proyecto hermano [DBV Markdown Reader](https://
 - 📦 **Instaladores disponibles en Releases:** [GitHub Releases](https://github.com/davidbuenov/dbv-typst-editor/releases):
   - 🪟 **Windows**: solo a través de la [Microsoft Store](https://apps.microsoft.com/store/detail/9PCPSVTNJMP0?cid=DevShareMCLPCB) (no hay instalador `.exe` en Releases desde `v0.8.0`).
   - 🍎 **macOS**: Archivo `.dmg` universal (compatible con Apple Silicon e Intel).
-  - 🐧 **Linux**: Paquetes `.AppImage` (portable) y `.deb` (Debian/Ubuntu/Mint).
+  - 🐧 **Linux**: Paquetes `.AppImage` (portable) y `.deb` (Debian/Ubuntu/Mint), y desde la `v0.16.0` receta para Arch Linux y Omarchy.
 - 🏬 **Microsoft Store:** disponible en la tienda oficial. [🛒 Consíguelo en Microsoft Store (ID 9PCPSVTNJMP0)](https://apps.microsoft.com/store/detail/9PCPSVTNJMP0?cid=DevShareMCLPCB). Si instalaste una versión previa desde la Store, asegúrate de contar con `v0.3.1` o superior (ver [`CHANGELOG.md`](./CHANGELOG.md)).
 - 🧪 **Calidad y estabilidad:** 2.265 pruebas automatizadas pasando al 100% (1.617 tests de frontend + 648 tests de backend en Rust), evaluación de la IA con modelos locales reales y validación de layout en motor Chromium/WebKit real.
 - 🚀 **Novedades de las últimas versiones** (lo que hace la aplicación, agrupado por temas, está en [«Qué puede hacer»](#-qué-puede-hacer)):
+  - **Tú decides cuánto pregunta la IA, sin ligaduras sorpresa, de documento suelto a carpeta y Arch Linux (v0.16.0):** cinco **niveles de autonomía** para los agentes, desde «Preguntar todo» hasta «Total» (de fábrica, leer el proyecto no pregunta; modificar y ejecutar, sí); puedes **escribirle mientras trabaja**, ver qué está haciendo y **adjuntar imágenes y documentos**; el editor muestra `<=` como se escribe y deja elegir su **fuente**; un `.typ` suelto **pasa a su carpeta** sin cerrar nada; Archivo tiene **Salir**; la interfaz se amplía hasta el 200 % y llega a los mínimos de contraste de WCAG 2.2 AA en los 10 temas; y hay **receta para Arch Linux y Omarchy**.
   - **Exportar a PDF sin errores de anclas, plantillas en inglés y «Mostrar en el explorador» que selecciona (v0.15.1):** exportar PDF/PNG y el esquema compilan ya el documento exacto, sin las anclas de sincronización que rompían plantillas con funciones (`the character # is not valid in code`); con la aplicación en inglés, las cinco plantillas genéricas se crean en inglés; en Windows, «Mostrar en el explorador» selecciona el fichero aunque la ruta tenga espacios; y en macOS **Archivo, Herramientas y Preferencias pasan a la barra de menús del sistema** (⌘,, ⌘W…), con «Cerrar pestaña» nuevo en Archivo.
   - **Edición profesional, 10 temas WCAG, Modo Vim, snippets con atajos y nueva UI de IA (v0.15.0):** corrección completa del contraste sintáctico en modo oscuro y catálogo ampliado a **10 temas curados + tema personalizado** (con 3 botones rápidos configurables); **Modo Vim** opcional (con carga diferida, insignia de modo en la micro-barra `Ln/Col` y números de línea relativos); **cero latencia de tecleo** en refresco manual; atajos de teclado en **snippets** (`.vscode/*.code-snippets` + `keybindings.json`) y submenú **«Insertar snippet ›»**; apilamiento dinámico de paneles flotantes y navegación por teclado en menús de cabecera; **nueva interfaz tripartita de IA** con selector `⚙️` de modelo y esfuerzo de razonamiento y soporte para **Google Antigravity** (`agy`); y **manual de usuario bilingüe compuesto en Typst** junto con ayuda integrada completa.
   - **AI Native: la IA conoce Typst Universe, ve tus páginas y se conecta con otros agentes (v0.14.0):** «Aplicar plantilla…» pasa un documento al formato IEEE o Springer desde la misma galería de «Nuevo documento»; la IA busca plantillas y paquetes **reales** (nunca inventa un nombre ni una versión), mira las **páginas renderizadas**, cita solo referencias de tu `.bib` y, con la nube, ofrece una tipografía que falte (tú confirmas); un **servidor MCP** presta a Claude Code, Cursor o Codex el compilador exacto de DBV (solo lectura, sin red; instalar un paquete te lo pregunta); los modelos locales ganan tope de salida, progreso visible y reintento; y se pueden importar snippets de Sublime Text. Las fuentes que añades a `fonts/` se recogen sin reiniciar.
@@ -153,6 +154,13 @@ Con la aplicación ya abierta, `typs` reutiliza la misma ventana. `brew uninstal
 
 - **`.deb` (Debian, Ubuntu, Linux Mint y derivadas):** `sudo dpkg -i "DBV Typst Editor_x.y.z_amd64.deb"` (o doble clic desde el gestor de archivos).
 - **`.AppImage` (cualquier distribución):** `chmod +x "DBV Typst Editor_x.y.z_amd64.AppImage"` y ejecútalo directamente. Portátil, sin instalación.
+- **Arch Linux, Omarchy y derivadas (x86_64, desde la `v0.16.0`):** descarga la receta de la Release e instálala con `makepkg` (necesita `base-devel`):
+  ```bash
+  curl -LO https://github.com/davidbuenov/dbv-typst-editor/releases/latest/download/dbv-typst-editor-bin.tar.gz
+  tar xzf dbv-typst-editor-bin.tar.gz && cd dbv-typst-editor-bin
+  makepkg -si
+  ```
+  Empaqueta el `.deb` oficial, sin compilar nada. Convive con los paquetes `typst` y `tinymist` de Arch, aparece en el lanzador y abre los ficheros `.typ`. Para actualizar, repite los mismos pasos; para quitarla, `sudo pacman -R dbv-typst-editor-bin`. Se comprueba en un Arch limpio antes de publicarse; en un Omarchy real está sin comprobar.
 
 > El canal de Linux no tiene comprobación de actualizaciones integrada — descarga la versión nueva desde Releases cuando quieras actualizar. Desde `v0.12.0`, el `.AppImage` lleva información de actualización: [AppImageUpdate](https://github.com/AppImageCommunity/AppImageUpdate) y las herramientas compatibles descargan solo lo que cambia entre versiones (`.zsync`).
 
@@ -206,7 +214,9 @@ Agrupado por lo que quieres hacer. El detalle de cada versión está en el [`CHA
 
 ### 🤖 IA opcional: local, en la nube o con tu suscripción
 - **Tú eliges dónde vive**: un modelo local (Ollama, LM Studio, llama.cpp…) sin que nada salga de tu equipo, un proveedor con tu clave de API (Anthropic, OpenAI, Gemini, OpenRouter) o tu agente instalado con tu suscripción (**Claude Code, Gemini CLI, Codex, GitHub Copilot CLI, Google Antigravity**) mediante un diálogo unificado por categorías con selector `⚙️` de modelo y esfuerzo de razonamiento. Sin ninguna IA conectada, el editor funciona igual.
-- **Nunca escribe sin que lo veas**: propone cambios en uno o varios ficheros, DBV los **compila en memoria**, y tú aceptas o rechazas cada trozo, con Deshacer.
+- **Un modelo propone y tú decides**: propone cambios en uno o varios ficheros, DBV los **compila en memoria**, y tú aceptas o rechazas cada trozo, con Deshacer.
+- **Un agente te pregunta lo que tú quieras**: cinco niveles de autonomía, de «Preguntar todo» a «Total». De fábrica lee el proyecto sin preguntar, y pide permiso para modificar o ejecutar. En ningún nivel se concede sin preguntar lo que declara tocar fuera de la carpeta o un fichero con cambios sin guardar, e instalar un paquete siempre pide tu confirmación; en «Total», DBV no puede limitar lo que hace una orden una vez en marcha.
+- **Puedes seguir escribiendo mientras trabaja**, ves qué está haciendo, y le **adjuntas imágenes y documentos** con 📎 o `Ctrl+V`.
 - **Trabaja sobre tu proyecto**: lee los ficheros, consulta la documentación de Typst, busca plantillas y paquetes **reales** de Universe (nunca inventa un nombre ni una versión), cita solo referencias que existen en tu `.bib`, **ve las páginas renderizadas** para juzgar el formato y, con la nube, te ofrece una tipografía que falte (tú confirmas).
 - Acciones en línea sobre la selección (Ctrl+Mayús+I), «Explicar y arreglar» un error y evaluación con modelos locales reales publicada con sus números: ver la [guía de IA](./docs/IA.md).
 
@@ -217,7 +227,7 @@ Agrupado por lo que quieres hacer. El detalle de cada versión está en el [`CHA
 ### 📦 Proyecto y publicación
 - Un proyecto de DBV es un **proyecto Typst estándar**: compila con `typst` a secas, sin ataduras ni escribir nada raro en tu carpeta. **Git** integrado (commit, push, pull, clonar y resolver conflictos).
 - Exportar **PDF** y **PNG**, y empaquetar todo en un `.dbvt`.
-- **Sin telemetría ni cuentas**; **10 temas curados** + tema personalizado WCAG (con 3 botones rápidos configurables en cabecera); interfaz en español e inglés y manual completo en PDF compuesto en Typst.
+- **Sin telemetría ni cuentas**; **10 temas curados** + tema personalizado con medidor de contraste (y 3 botones rápidos configurables en cabecera); en los 10 temas, texto a 4,5:1 y bordes de campo y foco a 3:1, los mínimos de **WCAG 2.2 AA** (comprobado con axe-core en cada pantalla el 19-12-2026; falta la prueba con lector de pantalla); interfaz ampliable del 80 al 200 %; interfaz en español e inglés y manual completo en PDF compuesto en Typst.
 - **Windows** (Microsoft Store), **macOS** (`.dmg` y Homebrew) y **Linux** (AppImage, `.deb` y Homebrew).
 
 El detalle completo de requisitos y criterios de aceptación vive en [`dbv-specs-ops/docs/SPECIFICATIONS.md`](./dbv-specs-ops/docs/SPECIFICATIONS.md).
@@ -404,6 +414,11 @@ Copyright (c) 2026 David Bueno Vallejo
 ## 🙏 Agradecimientos
 
 Esta aplicación no existiría sin el trabajo de un buen número de proyectos de código abierto. Gracias a sus autores y mantenedores:
+
+### Comunidad y feedback (v0.16.0)
+
+- **Prof. Schulz** (Issue [#6](https://github.com/davidbuenov/dbv-typst-editor/issues/6)) — avisó de que el editor mostraba `<=` como «≤», también dentro de bloques de código de otros lenguajes: ligaduras desactivadas de fábrica y fuente del editor a elegir (RF-130).
+- **Alberto Corbi** — pidió poder instalar la aplicación en Omarchy: receta para Arch Linux (RF-138).
 
 ### Comunidad y feedback (v0.15.1)
 

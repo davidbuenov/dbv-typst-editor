@@ -23,13 +23,15 @@ Características principales:
 • Exportación a PDF y PNG, y empaquetado del proyecto completo en un solo fichero (.dbvt) para compartirlo
 • Asistente de IA opcional: local (Ollama, LM Studio u otro servidor compatible con OpenAI), en la nube con tu clave de API (Anthropic, OpenAI, Gemini, OpenRouter) o con tu suscripción mediante tu agente instalado (Claude Code, Codex, Gemini CLI, Copilot CLI, Google Antigravity) y selector de modelo/esfuerzo
 • La IA propone cambios, también en varios ficheros; la aplicación comprueba que compilan antes de enseñártelos y los revisas trozo a trozo, con Deshacer
+• Tú decides cuánto pregunta un agente, en cinco niveles: de fábrica lee el proyecto sin preguntar y pide permiso para modificar o ejecutar. Puedes escribirle mientras trabaja y adjuntarle imágenes y documentos
 • IA sobre la selección (Ctrl+Mayús+I) y «Explicar y arreglar» en cada error de compilación
 • Documentación oficial de Typst sin conexión, con buscador también en español
 • Aplicar plantilla…: pasa un documento que ya tienes al formato IEEE, Springer o el que elijas, desde la galería de plantillas
 • La IA busca plantillas y paquetes reales de Typst Universe, ve las páginas renderizadas y presta sus herramientas a otros agentes (servidor MCP, solo lectura)
 • Panel de Problemas con todos los errores del proyecto y visor de datos CSV/TSV con «Insertar como tabla»
 • Terminal avanzado opcional para quien prefiera el CLI de Typst directamente
-• 10 temas visuales curados y tema personalizado WCAG con 3 botones rápidos asignables en la cabecera
+• 10 temas visuales curados, con el texto al contraste mínimo de WCAG 2.2 AA (4,5:1), y tema personalizado con medidor de contraste; 3 botones rápidos asignables en la cabecera
+• Fuente del editor a elegir, ligaduras de programación opcionales e interfaz ampliable del 80 al 200 %
 • Modo Vim opcional, micro-barra inferior (Ln/Col), números de línea relativos y snippets con atajos de teclado y menú contextual
 • Interfaz disponible en español e inglés, con ayuda integrada completa
 • Instancia única: abrir un segundo documento enfoca la ventana existente
@@ -68,7 +70,7 @@ Versión 0.15.1: arreglos de exportación y de plantillas, y mejoras para quien 
 13. Paneles de esquema y de Problemas con navegación directa a la vista previa y al error
 14. Sincronización bidireccional editor↔vista previa y chincheta para mantener la ventana encima
 15. Exportación a PDF y PNG, y empaquetado del proyecto en un solo fichero (.dbvt)
-16. 10 temas curados y tema personalizado WCAG, con 3 botones rápidos configurables
+16. 10 temas curados y tema personalizado con medidor de contraste, fuente del editor a elegir e interfaz del 80 al 200 %
 17. Modo Vim opcional, micro-barra inferior (Ln/Col), números relativos y snippets con atajos de teclado y menú contextual
 18. IA opcional (local, nube o tu suscripción: Claude Code, Codex, Gemini CLI, Copilot CLI, Antigravity) con selector de modelo y esfuerzo
 19. La IA propone, la aplicación comprueba que compila y tú decides trozo a trozo (Ctrl+Mayús+I y «Explicar y arreglar»)
@@ -86,7 +88,7 @@ DBV Typst Editor
 ### Descripción corta
 *(máx. recomendado 270 caracteres)*
 
-Editor de escritorio nativo para Typst: rápido, ligero y local por defecto. Plantillas académicas, vista previa PDF en tiempo real, 10 temas WCAG, Modo Vim opcional e IA configurable (local, nube o tu suscripción). Sin telemetría.
+Editor de escritorio nativo para Typst: rápido, ligero y local por defecto. Plantillas académicas, vista previa PDF en tiempo real, 10 temas, Modo Vim opcional e IA configurable (local, nube o tu suscripción). Sin telemetría.
 
 ---
 

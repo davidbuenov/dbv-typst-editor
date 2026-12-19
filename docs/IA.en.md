@@ -246,7 +246,24 @@ The Antigravity CLI (`agy`) **does not speak ACP on its own**: a separate progra
 **How it works:**
 
 - The application launches the agent **with the document's folder as its working directory**; it is closed when you close the document or the application.
-- **Permissions:** whenever the agent asks permission for something (run a command, edit, read), the application shows it to you with what it is asking for. You can **Allow once**, **Always allow in this conversation** or **Deny**. Nothing is approved on its own, and anything outside the folder is denied.
+- **Permissions:** when the agent asks permission for something and your autonomy level does not settle it, the application shows it to you with what it is asking for. You can **Allow once**, **Always allow in this conversation** or **Deny**.
+- **Autonomy level** (selector in the panel, since `v0.16.0`):
+
+  | Level | Read in the project | Change files | Run commands |
+  | --- | --- | --- | --- |
+  | 🛡 Ask for everything | Asks | Asks | Asks |
+  | 👁 Read only | Does not ask | Rejected | Rejected |
+  | ✋ **Ask before changes** (default) | Does not ask | Asks | Asks |
+  | ⚡ Automatic | Does not ask | Does not ask | Asks |
+  | ⚠ Full | Does not ask | Does not ask | Does not ask |
+
+  - **Limits at every level, Full included:** anything the agent declares as touching something outside the folder, or a file with unsaved changes, is not granted without asking. Installing a package always needs your confirmation.
+  - **What DBV cannot guarantee:** the level acts on what the agent *asks*. Some read the files in the folder without asking, at any level. And in Full, a running command can do whatever your user account can do, also outside the folder: use it only with projects you have backed up or in Git.
+  - **Agent modes:** in Read only it is opened in a mode that does not edit; if it has none, the message is not sent. At the other levels it is opened in one that asks; if it has none, the conversation says so.
+  - In **Automatic** and **Full**, DBV compiles the project at the end and tells you the new errors, next to Undo.
+- **Writing to it while it works:** Claude Code and Codex receive your message right away; the other agents, when they finish or with **Send now**, which interrupts them without losing the conversation. A direct model reads it before its next step. **Stop** returns to the box whatever has not been sent.
+- **What it is doing:** a fixed line above the box says whether it is working, with what, whether it is waiting for your answer and how it ended. If the agent does not accept the model you chose, the conversation says so and the panel shows the one it really uses.
+- **Attachments:** with 📎 or `Ctrl+V`, from any folder: PNG, JPG and WebP up to 10 MB and text up to 256 KB. They apply to one message only. A model without vision only receives the image's name and path.
 - **Safety for your files:** before each turn, the application saves a **restore point** of the folder's text files. Whatever the agent changes directly on disk shows up afterwards under the heading **"The agent changed N documents on disk"**, with its differences and **Undo** per file or all at once.
 
 ---

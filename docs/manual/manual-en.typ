@@ -33,6 +33,15 @@ Unlike a generic code IDE, the application embeds the official Typst compiler in
 
 #shot("01-editor-live-preview_en.png", caption: "Main split workspace in DBV Typst Editor v0.15.1: project tree, syntax-highlighted Typst editor, and real-time SVG preview.")
 
+== What is new in v0.16.0
+
+- *You decide how much an agent asks:* five autonomy levels, from "Ask for everything" to "Full", with limits that apply to all of them (@sec-autonomy).
+- *Write to the AI while it works, and attach images and documents:* a fixed line also says what it is doing and how it ended.
+- *The editor shows what you type:* the ligatures that turned `<=` into a single sign are off by default, and you can choose the editor font.
+- *From a single document to its folder:* without closing anything or losing changes. Double-clicking a `.typ` from a known project opens the whole folder.
+- *Accessibility:* WCAG 2.2 AA minimum contrast in all 10 themes, an interface that scales up to 200%, and dialogs you can use with the keyboard (@sec-accessibility).
+- *File › Quit*, on Windows and Linux, and a *recipe for Arch Linux and Omarchy* (@sec-linux).
+
 == What is new in v0.15.1
 
 - *PDF export without anchor errors:* PDF export, PNG export and the outline now compile exactly your document, without the `<dbv-sync>` anchors the live preview uses to stay in sync. Before, a template containing functions could make export fail with "the character \# is not valid in code" even though the preview worked.
@@ -42,11 +51,27 @@ Unlike a generic code IDE, the application embeds the official Typst compiler in
 
 == What is new in v0.15.0
 
-- *10 curated themes + WCAG AA Custom Theme editor:* Dark (with tuned syntax contrast), Light, Sepia, High contrast, Nord, Dracula, Catppuccin Mocha, Catppuccin Latte, Solarized Dark, and Gruvbox Dark, plus configurable header quick-switch slots.
+- *10 curated themes + custom theme editor with a contrast meter:* Dark (with tuned syntax contrast), Light, Sepia, High contrast, Nord, Dracula, Catppuccin Mocha, Catppuccin Latte, Solarized Dark, and Gruvbox Dark, plus configurable header quick-switch slots.
 - *Zero-latency Manual Refresh mode:* debounced LSP notifications and incremental open-tab refreshes keep typing fluid even in multi-hundred-page theses.
 - *Optional Vim mode & relative line numbers:* lazy-loaded modal editing (`NORMAL`, `INSERT`, `VISUAL`, `V-LINE`, `V-BLOCK`, `REPLACE`) showing a live footer pill, `:w` save mapping, and popup-safe `Escape` handling.
 - *Full collaborative Git workflow:* header status pill and popover, pre-pull local conflict guard, visual block-by-block merge conflict resolver, and built-in repository cloning.
 - *Scientific & data authoring assistants:* interactive `cetz` Diagram editor, visual Equations with `MiTeX` LaTeX import, `chronos` Sequence diagrams, `gantty` Gantt charts, `kantan` Kanban boards, `diagraph` DOT graphs, CSV/TSV Data viewer, Python script runner, and embedded JS via `jogs`.
+
+= Installing on Linux <sec-linux>
+
+- *Debian, Ubuntu, Linux Mint and derivatives:* download the `.deb` from the Releases page and install it with `sudo dpkg -i`.
+- *Any distribution:* download the `.AppImage`, make it executable and open it. No installation needed.
+- *Arch Linux, Omarchy and derivatives (x86_64, since v0.16.0):* download the recipe and build it with `makepkg`. It needs the `base-devel` group.
+
+```bash
+curl -LO https://github.com/davidbuenov/dbv-typst-editor/releases/latest/download/dbv-typst-editor-bin.tar.gz
+tar xzf dbv-typst-editor-bin.tar.gz && cd dbv-typst-editor-bin
+makepkg -si
+```
+
+The recipe packages the official `.deb` without compiling anything, lives alongside Arch's own `typst` and `tinymist` packages, and associates the app with `.typ` files. To update, repeat the same steps; to remove it, `sudo pacman -R dbv-typst-editor-bin`. It is checked on a clean Arch before being published; it has not been checked on a real Omarchy.
+
+On Windows, the app is installed from the Microsoft Store; on macOS, with the `.dmg` or Homebrew.
 
 = Getting Started & Project Launcher
 
@@ -108,11 +133,13 @@ Every capability of DBV Typst Editor is organized across three header menus that
     ([*Add chapter…*], [Creates a new modular `.typ` chapter inside `chapters/` and inserts its `#include` statement into the main document.]),
     ([*Open project folder…* (`Ctrl/Cmd+O`)], [Switches to another Typst project directory on disk.]),
     ([*Open .typ document…*], [Opens a standalone `.typ` document outside a project workspace.]),
+    ([*Open this document's folder*], [With a single `.typ` open, opens the project it belongs to (the nearest folder with `settings/dbv-project.toml` or `typst.toml`, or one you have opened before) and keeps the cursor, the unsaved changes and Undo. It is also in the header: "Open its folder: …". If the AI was replying, its reply is stopped.]),
     ([*Import project (.dbvt)…*], [Unpacks a portable `.dbvt` archive into a chosen destination directory and opens it.]),
     ([*Export project (.dbvt)…*], [Bundles chapters, images, bibliography, `settings/dbv-project.toml`, and `fonts/` into a single `.dbvt` ZIP archive.]),
     ([*Reveal in Explorer / Finder*], [Opens the active project folder in the OS file manager; if a file is active, it is left selected.]),
     ([*Close tab* (`Ctrl/Cmd+W`)], [Closes the active document the same way as the tab's ✕; it asks first if there are unsaved changes and is disabled when nothing is open.]),
     ([*Close project*], [Prompts for any unsaved changes, closes the workspace, and returns to the launcher.]),
+    ([*Quit* (`Ctrl+Q`)], [Closes the app. It treats unsaved changes like the window's ✕: with auto-save it saves them, and without it, it asks once. On macOS it is in the app menu (`⌘Q`).]),
   ),
 )
 
@@ -145,7 +172,7 @@ Every capability of DBV Typst Editor is organized across three header menus that
 == Preferences Menu
 
 #info-table(
-  columns: (auto, 1fr),
+  columns: (32%, 1fr),
   headers: ("Preference", "Effect and persistence"),
   rows: (
     ([*Show hidden files*], [Shows or hides dotfiles/folders (`.git`, `.vscode`) in the Files tree and allows project search to scan them.]),
@@ -155,8 +182,12 @@ Every capability of DBV Typst Editor is organized across three header menus that
     ([*Auto-save*], [Automatically persists modified buffers after brief typing pauses.]),
     ([*Show full path*], [Displays the full file path in the document bar to disambiguate identically named files across chapters.]),
     ([*Ask before updating references*], [When moving or renaming a `.typ`, `.bib`, or image asset in the Files panel, offers to rewrite all affected `#include`, `#import`, `image()`, and `bibliography()` calls across the project.]),
+    ([*Open known projects as a folder*], [On by default. When you open a `.typ` from the system (for example, by double-clicking it), if its folder has `settings/dbv-project.toml` or you have opened it before, the whole folder opens with that file in front.]),
     ([*Local version history*], [Saves automatic snapshots before bulk search-and-replace or assisted edits so changes can be undone independently of Git.]),
     ([*Share editor state with MCP agents*], [Controls whether connected external MCP clients may inspect cursor position, selection, or diagnostics.]),
+    ([*Programming ligatures*], [Off by default. With a font that has them, such as Cascadia Code, draws `<=` or `=>` as a single sign. The text in the file never changes.]),
+    ([*Editor font…*], [Lists the system fonts, fixed-width ones first, with a search box and a sample of easily confused characters. It only changes the editor: not the interface, not the PDF.]),
+    ([*Make the interface larger*, *smaller* and *Normal interface size* (`Ctrl/Cmd` with `+`, `-` or `0`)], [Change the size of the whole window, from 80 to 200%, and it is remembered. With the cursor in the editor, those keys change only its text size; in the preview, its zoom.]),
     ([*Themes & colors…*], [Opens the theme gallery (10 curated themes), configures the 3 header quick-switch buttons, and edits a live Custom palette with WCAG AA contrast verification.]),
     ([*Clear local history…*], [Clears cached local project snapshots after confirmation to reclaim disk space.]),
   ),
@@ -193,6 +224,15 @@ Open `Preferences › Themes & colors…` to customize every aspect of workspace
 - *10 curated themes:* *Light*, *Dark* (with upgraded dark syntax contrast), *Sepia*, *High contrast*, *Nord*, *Dracula*, *Catppuccin Mocha*, *Catppuccin Latte*, *Solarized Dark*, and *Gruvbox Dark*.
 - *3 header quick-switch buttons:* bind *Button 1*, *Button 2*, and *Button 3* to any curated theme or your *Custom* theme to flip effortlessly between daylight, dark, and warm reading modes.
 - *Custom palette & WCAG AA meter:* click *Copy palette from…* to clone any curated theme and fine-tune backgrounds, foregrounds, accent, borders, and Typst syntax colors while a live badge reports whether foreground contrast passes *WCAG AA*.
+
+== Accessibility <sec-accessibility>
+
+- *Contrast:* in all 10 themes, text reaches 4.5:1 on every background where it is used, and field borders and focus reach 3:1. These are the WCAG 2.2 AA minimums. In a custom theme it depends on the colors you choose.
+- *Size:* the whole interface scales from 80 to 200%. In a narrow or very enlarged window, the panels stack.
+- *Keyboard:* when a dialog opens, focus moves into it; `Tab` walks through it and `Escape` closes it and returns focus to where it was. In the editor, `Tab` types an indent: to leave it, press `Escape` and then `Tab`. A tab is closed with `Delete` or `Ctrl/Cmd+W`.
+- *Screen reader and voice control:* controls, panels and dialogs have a name, and that name includes the visible text.
+
+*What has been checked:* on 19 December 2026, axe-core found no WCAG 2.2 level A or AA failures on the app's screens, panels and dialogs, in all 10 themes. An automatic tool only detects part of the problems: the review by people, including with a screen reader, is still pending, so we do not claim that the app meets the whole standard.
 
 = Collaborative Workflows with Git
 
@@ -473,13 +513,43 @@ API keys live strictly in the *OS credential store* (Windows Credential Manager,
   ),
 )
 
-Once connected, the *⚙️* button selects the agent *model* and *reasoning effort*, while *🔄* refreshes live model lists. Each conversation keeps its own ACP session scoped to the project folder. Before each turn, DBV saves a *restore point*: every tool request asks explicit permission (*Allow once*, *Always in this conversation*, or *Deny*) and direct disk writes surface with per-file and bulk *Undo*.
+Once connected, the *⚙️* button selects the agent *model* and *reasoning effort*, while *🔄* refreshes live model lists. Each conversation keeps its own ACP session scoped to the project folder. Before each turn, DBV saves a *restore point*, and direct disk writes surface at the end with per-file and bulk *Undo*. When the agent asks for a permission that your autonomy level does not settle, you choose *Allow once*, *Always in this conversation*, or *Deny*. If the agent does not accept the model you chose, the conversation says so and the panel shows the one it really uses.
+
+== Autonomy Level: How Much an Agent Asks You <sec-autonomy>
+
+Choose it in the selector of the AI panel. "Read" and "Change" refer to files in the project folder; "Run", to terminal commands.
+
+#info-table(
+  columns: (40%, 20%, 20%, 20%),
+  headers: ("Level", "Read", "Change", "Run"),
+  rows: (
+    ([*Ask for everything*], [Asks], [Asks], [Asks]),
+    ([*Read only*], [Does not ask], [Rejected], [Rejected]),
+    ([*Ask before changes* (default)], [Does not ask], [Asks], [Asks]),
+    ([*Automatic*], [Does not ask], [Does not ask], [Asks]),
+    ([*Full*], [Does not ask], [Does not ask], [Does not ask]),
+  ),
+)
+
+- *Limits at every level, Full included:* anything the agent declares as touching something outside the folder, or a file with unsaved changes, is not granted without asking. Installing a package always needs your confirmation.
+- *Read only* opens the agent in a mode that does not edit; if it has none, the message is not sent. A local or cloud model cannot propose changes at this level either.
+- *Automatic* and *Full:* at the end, DBV compiles the project and tells you the new errors, next to *Undo*.
+
+#callout(kind: "warn", title: "What the level cannot guarantee")[
+  The level acts on what the agent asks, and some read the files in the folder without asking. In *Full*, a running command can do the same as your user account, also outside the folder. Use it only with projects you have backed up or in Git.
+]
+
+== Writing While It Works and Attaching Files
+
+- *Send* works while a reply is in progress. A model reads your message before its next step; Claude Code and Codex, right away; the other agents, when they finish, or sooner with *Send now*, which interrupts them without losing the conversation. *Stop* returns to the box whatever has not been sent.
+- *What it is doing:* a fixed line above the box says whether it is working, with what, whether it is waiting for your answer and how it ended.
+- *Attachments:* with the paper clip or by pasting with `Ctrl/Cmd+V` into the box, from any folder. PNG, JPG and WebP up to 10 MB and text up to 256 KB. You see them before sending and they apply to one message only. A model without vision only receives the image's name and path.
 
 == Project Capabilities & Verified Change Proposals
 
 - *Typst-aware tools:* reads/searches within the project directory only; queries offline Typst 0.15.1 docs; compiles proposals in memory before applying; looks up real Typst Universe compatibility without guessing versions; cites valid `.bib` keys; inspects up to 3 rendered pages (vision models); and proposes missing fonts after displaying license info prior to copying into `fonts/`.
 - *Changing document format ("Apply template…"):* works both without AI (`Tools › Apply template…`, preserving content, moving title/authors/abstract/keywords, and flagging `#set`/`#show` conflicts) and AI-assisted (*Let the AI adapt it*).
-- *Review before writing:* every AI proposal displays compiler status (`✓ Compiles without new errors`) with *Apply selected*, *Reject*, and *Show in preview*.
+- *Review before writing:* when a model proposes changes, the card displays compiler status (`✓ Compiles without new errors`) with *Apply selected*, *Reject*, and *Show in preview*.
 
 #shot("12-ai-assistant-panel_en.png", caption: "AI Assistant panel presenting a compiler-verified proposed change tree with Apply selected, Reject, and Show in preview actions.")
 
@@ -515,8 +585,10 @@ Available tools include `compile_project`, `render_page` (up to 3 PNGs), `search
 - *Juan Falgueras Cano:* project collaborator.
 - *Alberto Corbi:* project collaborator and co-author of the reference survey on the scientific Typst ecosystem (Voynov, Corbi, López-Oliver & Gil, 2026, *IJIMAI*).
 
-== Community Contributors (`v0.15.0` and `v0.15.1`)
+== Community Contributors (`v0.15.0` to `v0.16.0`)
 
+- *Prof. Schulz* (GitHub Issue \#6, `v0.16.0`), who reported that the editor showed `<=` as a single sign, also in code blocks in other languages.
+- *Alberto Corbi* (`v0.16.0`), who asked to be able to install the app on Omarchy.
 - *Eduardo Martos Naya* (`v0.15.1`), who found that exporting to PDF failed with `<dbv-sync>` errors on a slides project that `typst compile` exported fine, and reported it with the screenshot that made the fix possible.
 - *`@minhtanz1`* (GitHub Issue \#5, `v0.15.1`), who reported that the "Academic paper" template came out in Spanish and that "Reveal in file manager" did not select the file on Windows.
 

@@ -246,7 +246,24 @@ La CLI de Antigravity (`agy`) **no habla ACP por sí sola**: lo hace un programa
 **Cómo funciona:**
 
 - La aplicación lanza el agente **con la carpeta del documento como directorio de trabajo**; se cierra al cerrar el documento o la aplicación.
-- **Permisos:** cada vez que el agente pide permiso para algo (ejecutar una orden, editar, leer), la aplicación te lo muestra con lo que pide. Puedes **Permitir una vez**, **Permitir siempre en esta conversación** o **Denegar**. Nada se aprueba solo, y lo que quede fuera de la carpeta se deniega.
+- **Permisos:** cuando el agente pide permiso para algo y tu nivel de autonomía no lo resuelve, la aplicación te lo muestra con lo que pide. Puedes **Permitir una vez**, **Permitir siempre en esta conversación** o **Denegar**.
+- **Nivel de autonomía** (selector del panel, desde la `v0.16.0`):
+
+  | Nivel | Leer en el proyecto | Modificar ficheros | Ejecutar órdenes |
+  | --- | --- | --- | --- |
+  | 🛡 Preguntar todo | Pregunta | Pregunta | Pregunta |
+  | 👁 Solo lectura | No pregunta | Rechazado | Rechazado |
+  | ✋ **Preguntar al modificar** (de fábrica) | No pregunta | Pregunta | Pregunta |
+  | ⚡ Automático | No pregunta | No pregunta | Pregunta |
+  | ⚠ Total | No pregunta | No pregunta | No pregunta |
+
+  - **Límites en todos los niveles, también en Total:** lo que el agente declara que toca algo fuera de la carpeta, o un fichero con cambios sin guardar, no se concede sin preguntar. Instalar un paquete siempre pide tu confirmación.
+  - **Lo que DBV no puede garantizar:** el nivel actúa sobre lo que el agente *pregunta*. Algunos leen los ficheros de la carpeta sin pedir permiso, en cualquier nivel. Y en Total, una orden en marcha puede hacer lo que tu usuario puede hacer, también fuera de la carpeta: úsalo solo con proyectos que tengas copiados o en Git.
+  - **Modos del agente:** en Solo lectura se abre en un modo que no edita; si no tiene ninguno, no se le envía el mensaje. En los demás se abre en uno que pregunte; si no lo tiene, la conversación lo avisa.
+  - En **Automático** y **Total**, al acabar DBV compila el proyecto y te dice los errores nuevos, junto a Deshacer.
+- **Escribirle mientras trabaja:** Claude Code y Codex reciben tu mensaje al momento; los demás agentes, al acabar o con **Enviar ahora**, que los interrumpe sin perder la conversación. Un modelo directo lo lee antes de su siguiente paso. **Detener** devuelve al cuadro lo que no se haya enviado.
+- **Qué está haciendo:** una línea fija sobre el cuadro dice si trabaja, con qué, si espera tu respuesta y cómo acabó. Si el agente no acepta el modelo que elegiste, la conversación lo dice y el panel muestra el que usa de verdad.
+- **Adjuntos:** con 📎 o `Ctrl+V`, desde cualquier carpeta: PNG, JPG y WebP de hasta 10 MB y texto de hasta 256 KB. Valen para un solo mensaje. Un modelo sin visión recibe solo el nombre y la ruta de la imagen.
 - **Seguridad de tus ficheros:** antes de cada turno, la aplicación guarda un **punto de restauración** de los ficheros de texto de la carpeta. Lo que el agente cambie directamente en disco aparece al terminar bajo el título **«El agente cambió N documentos en disco»**, con sus diferencias y **Deshacer** por fichero o en bloque.
 
 ---

@@ -23,13 +23,15 @@ Key features:
 • Export to PDF and PNG, and packing the whole project into a single file (.dbvt) to share it
 • Optional AI assistant: local (Ollama, LM Studio or any OpenAI-compatible server), cloud with your own API key (Anthropic, OpenAI, Gemini, OpenRouter), or your subscription through your installed agent (Claude Code, Codex, Gemini CLI, Copilot CLI, Google Antigravity) with a model and reasoning selector
 • The AI proposes changes, across several files too; the app checks they compile before showing them and you review them hunk by hunk, with Undo
+• You decide how much an agent asks, in five levels: by default it reads the project without asking, and asks before changing or running anything. You can write to it while it works and attach images and documents
 • AI on the selection (Ctrl+Shift+I) and "Explain and fix" on every compile error
 • Official Typst documentation offline, searchable (also in Spanish)
 • Apply template…: turn a document you already have into IEEE, Springer or any format you choose, from the template gallery
 • The AI searches real Typst Universe templates and packages, sees the rendered pages and lends its tools to other agents (MCP server, read-only)
 • Problems panel with every error in the project, and a CSV/TSV data viewer with "Insert as table"
 • Optional advanced terminal for anyone who prefers the Typst CLI directly
-• 10 curated visual themes and a WCAG custom theme editor with 3 customizable quick-switch slots
+• 10 curated visual themes, with text at the WCAG 2.2 AA minimum contrast (4.5:1), and a custom theme editor with a contrast meter; 3 customizable quick-switch slots
+• Choice of editor font, optional programming ligatures, and interface size from 80 to 200%
 • Optional Vim mode, bottom status bar (Ln/Col), relative line numbers, and snippet keybindings + context submenu
 • Interface available in English and Spanish, with complete in-app help
 • Single instance: opening a second document focuses the existing window
@@ -68,7 +70,7 @@ Version 0.15.1: export and template fixes, plus improvements for people who use 
 13. Outline and Problems panels with direct navigation to the preview and to the error
 14. Two-way editor↔preview sync, and a pin to keep the window always on top
 15. Export to PDF and PNG, and packing the project into a single file (.dbvt)
-16. 10 curated themes and WCAG custom theme editor, with 3 customizable quick-switch slots
+16. 10 curated themes and custom theme editor with a contrast meter, choice of editor font, and interface size from 80 to 200%
 17. Optional Vim mode, bottom status bar (Ln/Col), relative line numbers, and snippet keybindings + context menu
 18. Optional AI (local, cloud, or your subscription: Claude Code, Codex, Gemini CLI, Copilot CLI, Antigravity) with model & reasoning selector
 19. AI proposes compiled changes you review hunk by hunk (Ctrl+Shift+I inline actions and "Explain and fix" on errors)
@@ -86,7 +88,7 @@ DBV Typst Editor
 ### Short description
 *(recommended max. 270 characters)*
 
-Native desktop editor for Typst: fast, lightweight, and local by default. Academic templates, real-time PDF preview, 10 WCAG themes, optional Vim mode, offline compiling, and optional AI (local, cloud, or subscription). No telemetry.
+Native desktop editor for Typst: fast, lightweight, and local by default. Academic templates, real-time PDF preview, 10 themes, optional Vim mode, offline compiling, and optional AI (local, cloud, or subscription). No telemetry.
 
 ---
 

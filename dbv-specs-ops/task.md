@@ -4,7 +4,7 @@
 
 * **Objetivo**: Construir "el entorno de escritorio más accesible para el ecosistema Typst" (posicionamiento oficial) — no un editor de código con soporte Typst — orientado a documento/proyecto ("para Typst lo que Obsidian es para Markdown"), ligero, offline-first y multiplataforma, reutilizando al máximo la arquitectura de [DBV Markdown Reader](https://github.com/davidbuenov/dbv-md-reader).
 * **Ubicación**: `d:/Programacion/github-davidbuenov/dbv-typst-editor`.
-* **👉 v0.16.0 EN PREPARACIÓN (2026-12-19), rama `release/0.16.0`.** **`/spec` escrito (`SPECIFICATIONS.md` v1.22, §5s, RF-130 a RF-140; `ADR-V0160-001`). Aprobado por el usuario el 2026-12-19. `/plan` escrito (`implementation_plan.md`, `ADR-V0160-002`), pendiente de aprobación. Siguiente paso: `/build` desde S180.**
+* **👉 v0.16.0 EN PREPARACIÓN (2026-12-19), rama `release/0.16.0`.** **`/spec` escrito (`SPECIFICATIONS.md` v1.22, §5s, RF-130 a RF-140; `ADR-V0160-001`). Aprobado por el usuario el 2026-12-19. `/plan` aprobado (`implementation_plan.md`, `ADR-V0160-002`). `/build` completo (S180 a S198), sin push. Siguiente paso: `/test`, con las pruebas a mano: agente real, teclado, lector de pantalla, 200 %, macOS y Omarchy.**
   - [x] **S180** Banco e2e e inventario de accesibilidad (RF-137): `npm run test:e2e`, 36 pantallas × 10 temas, lista en `scripts/e2e/a11y-known.json`. **Ninguno es muy complejo, así que no hay nada que decidir: se mantiene el objetivo de cero (RF-137.2).** Inventario del 2026-12-19, 157 fallos (un fallo = un elemento en una pantalla):
     | Causa | Fallos | Criterio | Esfuerzo |
     | --- | --- | --- | --- |
@@ -23,7 +23,7 @@
   - [x] **S188–S191** Estado, cola, fallos y modelo, adjuntos (RF-133 a RF-136)
   - [x] **S192–S195** Accesibilidad (RF-137)
   - [x] **S196–S197** Arch y Omarchy (RF-138)
-  - [ ] **S198** Documentación (RF-139)
+  - [x] **S198** Documentación (RF-139)
   - Contexto: Alcance aprobado por el usuario: los cuatro primeros puntos de abajo y Archivo ▸ Salir; Tinymist (`sys.inputs`) y Flathub quedan para después. Changelogs en la raíz y nivel de comprobaciones Recomendado. Hecho antes del `/spec`: framework `dbv-specs-ops` 3.4.0 y ficheros canónicos de la IA de `dbv-tauri-starter` `template-v0.9.0` (1 629 Vitest · 657 Rust · clippy 0 · `verify:frontend` 12/12; sin probar en la ventana real). Origen de cada requisito (el detalle que manda es el de §5s):
   - **Issue #6 (`@DrPeterSchulz`, VHDL):** preferencia de ligaduras sí/no y de fuente del editor. `<=` se ve «≤» por las ligaduras de JetBrains Mono / Cascadia Code (`--font-mono`).
   - **IA del starter, piezas de interfaz (se portan a mano en `aiApp.js` y `chatPanel.js`):** nivel de autonomía, escribir mientras la IA trabaja, estado y actividad agrupada, fallos del agente con «Continuar», modelo real en uso, adjuntos (📎 y Ctrl+V). **No poner `dragDropEnabled: false`.**

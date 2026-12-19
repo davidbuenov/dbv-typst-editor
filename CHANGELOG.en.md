@@ -16,6 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 ### Added
 
 - **Cursor and OpenCode as agents.** “Connect an AI” detects them when installed (`agent acp` or `cursor-agent acp`, and `opencode acp`) and links to their installation page when not.
+- **Accessibility suite in a real browser (RF-137, S180).** `npm run test:e2e` opens the interface with a simulated backend and runs axe-core on 36 screens, panels and dialogs with content in all 10 themes, plus keyboard focus and a 320 px window. `scripts/e2e/a11y-known.json` holds the known failures: the suite fails when a new one appears and also when a known one is gone. `axe-core` 4.14.1 is added as a development dependency.
 
 ### Changed
 

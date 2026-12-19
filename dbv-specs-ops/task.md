@@ -5,7 +5,17 @@
 * **Objetivo**: Construir "el entorno de escritorio más accesible para el ecosistema Typst" (posicionamiento oficial) — no un editor de código con soporte Typst — orientado a documento/proyecto ("para Typst lo que Obsidian es para Markdown"), ligero, offline-first y multiplataforma, reutilizando al máximo la arquitectura de [DBV Markdown Reader](https://github.com/davidbuenov/dbv-md-reader).
 * **Ubicación**: `d:/Programacion/github-davidbuenov/dbv-typst-editor`.
 * **👉 v0.16.0 EN PREPARACIÓN (2026-12-19), rama `release/0.16.0`.** **`/spec` escrito (`SPECIFICATIONS.md` v1.22, §5s, RF-130 a RF-140; `ADR-V0160-001`). Aprobado por el usuario el 2026-12-19. `/plan` escrito (`implementation_plan.md`, `ADR-V0160-002`), pendiente de aprobación. Siguiente paso: `/build` desde S180.**
-  - [ ] **S180** Banco e2e e inventario de accesibilidad (RF-137) → **parada: decide el usuario**
+  - [x] **S180** Banco e2e e inventario de accesibilidad (RF-137): `npm run test:e2e`, 36 pantallas × 10 temas, lista en `scripts/e2e/a11y-known.json`. **Ninguno es muy complejo, así que no hay nada que decidir: se mantiene el objetivo de cero (RF-137.2).** Inventario del 2026-12-19, 157 fallos (un fallo = un elemento en una pantalla):
+    | Causa | Fallos | Criterio | Esfuerzo |
+    | --- | --- | --- | --- |
+    | Contraste | 106 | 1.4.3 | Medio: casi todo son tokens (`--text-muted` en Claro, Sepia y Latte; blanco fijo sobre `--accent` en los temas oscuros; distintivos de estado sobre su fondo teñido) |
+    | Nombre accesible sin el texto visible (H1, Link, x², 100 %…) | 21 | 2.5.3 | Bajo |
+    | Objetivos de menos de 24 px | 17 | 2.5.8 | Bajo, CSS |
+    | Campos sin nombre (Gantt, secuencia, tema base, editor) | 7 | 4.1.2, 1.3.1 | Bajo |
+    | Control dentro de otro control (✕ de la pestaña, casilla del fichero propuesto) | 2 | 4.1.2 | Medio: cambia la estructura de pestañas y tarjetas |
+    | Foco de la galería: Tab se escapa, Escape no cierra, no vuelve | 3 | 2.1.2, 2.4.3 | Medio, con `dialogFocus.js`; los demás diálogos se miden en S193 |
+    | Cabecera a 320 px | 1 | 1.4.10 | Medio |
+    - Fuera del alcance de axe y sin medir: alternativa al arrastre en los editores de diagramas, Gantt y Kanban (2.5.7), lector de pantalla y editor con proyecto abierto a 320 px.
   - [ ] **S181–S182** Ligaduras y fuente del editor (RF-130)
   - [ ] **S183** Archivo ▸ Salir (RF-131)
   - [ ] **S184–S185** De documento suelto a carpeta (RF-140)

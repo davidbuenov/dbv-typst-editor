@@ -22,6 +22,7 @@
     "verify:templates": "node scripts/verify-templates.mjs",
     "verify:frontend": "node scripts/verify-frontend.mjs",
     "verify:layout": "node scripts/verify-layout.mjs",
+    "test:e2e": "node scripts/e2e/a11y.e2e.mjs",
     "verify:engine": "cargo test --manifest-path src-tauri/Cargo.toml --release --target-dir src-tauri/target/verify-engine --test engine_corpus -- --ignored --nocapture",
     "test:frontend": "vitest run",
     "test": "npm run test:frontend && cargo test --manifest-path src-tauri/Cargo.toml --lib",
@@ -49,6 +50,7 @@
   "devDependencies": {
     "@choochmeque/tauri-windows-bundle": "^0.1.29",
     "@tauri-apps/cli": "^2.9.0",
+    "axe-core": "^4.14.1",
     "jsdom": "^29.1.1",
     "patch-package": "^8.0.1",
     "vite": "^7.1.0",

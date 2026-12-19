@@ -20,6 +20,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - **Fuente del editor (RF-130).** Preferencias ▸ «Fuente del editor…» lista las fuentes del sistema, primero las de ancho fijo, con buscador y una muestra de los caracteres que se confunden. Solo cambia el editor: la interfaz y el PDF siguen igual. Si la fuente elegida se desinstala, se usa la predeterminada y el diálogo lo dice.
 - **Archivo ▸ Salir (RF-131).** En Windows y Linux, con `Ctrl+Q`. Trata los cambios sin guardar igual que la ✕ de la ventana: con guardado automático guarda y sale, y sin él pregunta una vez. En macOS no cambia nada: «Salir ⌘Q» ya estaba en el menú de la aplicación.
 - **De documento suelto a su carpeta, sin cerrar nada (RF-140).** Con un `.typ` suelto, la cabecera enseña «Abrir su carpeta: …» (también en el menú Archivo). Abre el proyecto al que pertenece —la carpeta más cercana con `settings/dbv-project.toml` o `typst.toml`, o que ya hayas abierto— y conserva el cursor, los cambios sin guardar y Deshacer.
+- **Nivel de autonomía de los agentes (RF-132).** Un selector en el panel de IA decide cuánto preguntan: «Preguntar todo», «Solo lectura», «Preguntar al modificar» (el de fábrica), «Automático» y «Total». De fábrica, leer ficheros **de dentro del proyecto** deja de preguntar; modificar y ejecutar siguen preguntando.
+  - En todos los niveles, también en Total: lo que declara tocar algo fuera del proyecto, un fichero con cambios sin guardar o una acción que no se reconoce no se concede sin preguntar; se concede siempre «una vez»; e instalar un paquete sigue pidiendo su confirmación.
+  - «Solo lectura» abre el agente en un modo que no edita y le rechaza toda escritura. Si el agente no tiene ese modo, no se le envía el mensaje. A los modelos directos no se les ofrece la herramienta de proponer cambios.
+  - En «Automático» y «Total», al acabar el turno DBV compila el resultado, lo compara con los errores que ya había y dice los nuevos, con «Deshacer» en la tarjeta de cambios.
 
 ### Changed
 

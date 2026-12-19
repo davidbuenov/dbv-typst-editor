@@ -304,7 +304,7 @@
 .ai-think { margin-bottom: 6px; border-left: 2px solid var(--border, currentColor); padding-left: 8px; font-size: 12px; color: var(--text-muted); }
 .ai-think__summary { cursor: pointer; font-style: italic; }
 .ai-think__text { margin-top: 4px; white-space: pre-wrap; max-height: 220px; overflow: auto; }
-.ai-note { font-size: 12px; padding: 6px 8px; border-radius: var(--radius); background: var(--bg-tertiary); color: var(--text-secondary); }
+.ai-note { font-size: 12px; padding: 6px 8px; border-radius: var(--radius); background: var(--bg-tertiary); color: var(--text-secondary); white-space: pre-wrap; overflow-wrap: anywhere; }
 .ai-note--error { background: var(--status-error-bg); color: var(--status-error); border: 1px solid var(--status-error-border); }
 .ai-panel__suggestions { display: grid; gap: 6px; }
 .ai-panel__hint { margin: 0; font-size: 12px; color: var(--text-muted); }
@@ -324,6 +324,19 @@
   color: var(--text-primary);
 }
 .ai-panel__composer-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.ai-note--warning { background: var(--status-warn-bg); color: var(--status-warn); }
+/* Nivel de autonomía del agente: los que conceden cambios sin preguntar, en aviso (y lo dicen con su texto). */
+.ai-panel__autonomy {
+  max-width: 100%;
+  padding: 2px 6px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg-primary);
+  color: inherit;
+  font: inherit;
+  font-size: 12px;
+}
+.ai-panel__autonomy--risky { border-color: var(--status-warn); color: var(--status-warn); }
 .ai-panel__attachments { display: inline-flex; flex-wrap: wrap; gap: 4px; flex: 1 1 auto; }
 .ai-panel__usage { font-size: 10px; color: var(--text-muted); }
 .ai-panel__mentions {

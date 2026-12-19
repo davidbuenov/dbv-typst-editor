@@ -19,7 +19,7 @@
   - [x] **S181–S182** Ligaduras y fuente del editor (RF-130): comprobado en navegador real con `scripts/e2e/editor.e2e.mjs`
   - [x] **S183** Archivo ▸ Salir (RF-131)
   - [x] **S184–S185** De documento suelto a carpeta (RF-140)
-  - [ ] **S186–S187** Niveles de autonomía (RF-132)
+  - [x] **S186–S187** Niveles de autonomía (RF-132)
   - [ ] **S188–S191** Estado, cola, fallos y modelo, adjuntos (RF-133 a RF-136)
   - [ ] **S192–S195** Accesibilidad (RF-137)
   - [ ] **S196–S197** Arch y Omarchy (RF-138)

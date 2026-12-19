@@ -20,6 +20,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - **Editor font (RF-130).** Preferences ▸ “Editor font…” lists the system fonts, fixed-width ones first, with a search box and a sample of the characters that are easily confused. It only changes the editor: the interface and the PDF stay the same. If the chosen font is uninstalled, the default one is used and the dialog says so.
 - **File ▸ Quit (RF-131).** On Windows and Linux, with `Ctrl+Q`. It treats unsaved changes like the window's ✕: with autosave on it saves and quits, and with it off it asks once. Nothing changes on macOS: “Quit ⌘Q” was already in the application menu.
 - **From a standalone document to its folder, without closing anything (RF-140).** With a standalone `.typ`, the header shows “Open its folder: …” (also in the File menu). It opens the project the file belongs to —the nearest folder with `settings/dbv-project.toml` or `typst.toml`, or one you have opened before— and keeps the cursor, the unsaved changes and Undo.
+- **Autonomy level for agents (RF-132).** A selector in the AI panel sets how much they ask: "Ask for everything", "Read only", "Ask before changes" (the default), "Automatic" and "Full". By default, reading files **inside the project** no longer asks; changing files and running commands still do.
+  - At every level, Full included: anything that declares touching something outside the project, a file with unsaved changes or an unrecognised action is never granted without asking; grants are always "once"; and installing a package still asks for its own confirmation.
+  - "Read only" opens the agent in a mode that does not edit and rejects every write. If the agent has no such mode, the message is not sent. Direct models are not offered the tool that proposes changes.
+  - In "Automatic" and "Full", when the turn ends DBV compiles the result, compares it with the errors that were already there and reports the new ones, with "Undo" in the changes card.
 
 ### Changed
 

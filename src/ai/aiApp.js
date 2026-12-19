@@ -20,6 +20,7 @@ import { createConnectWizard, DEFAULT_AGENT_MODELS, resolveAgentModel } from './
 import { createInlineAi } from './inline.js';
 import { createAcpSession, insideProject, pickPermissionMode } from './acpSession.js';
 import { createChangesCard, createPermissionCard } from './acpView.js';
+import { AUTONOMY_LEVELS, autoPermission, loadAutonomy, offeredTools, requiredMode, RISKY_LEVELS, saveAutonomy } from './autonomy.js';
 import { buildContext, estimateTokens, separationPrinciple, systemPrompt } from './context.js';
 import { adviceMessages, createModelInfoLookup, effectiveContext } from './modelAdvice.js';
 import { looksLikeEdit } from './proposal.js';
@@ -149,6 +150,14 @@ export function createAiApp(deps) {
   const panel = createChatPanel({
     host: elements.panel,
     callbacks: {
+      // Cuánto puede hacer un agente sin preguntar (RF-132).
+      autonomy: {
+        levels: AUTONOMY_LEVELS.map((id) => ({ id, label: t(`ai.autonomy.${id}`) })),
+        risky: RISKY_LEVELS,
+        value: () => loadAutonomy(),
+        onChange: (level) => saveAutonomy(level),
+        hint: t('ai.autonomy.hint'),
+      },
       onSend: (text) => ask(text),
       onStop: () => stop(),
       onSelectConnection: async (id) => {
@@ -514,6 +523,40 @@ export function createAiApp(deps) {
     return { ...describeCheck(toProblems(cache.baseline.value.diagnostics), toProblems(checked.value.diagnostics)), missing: checked.value.missingPackages ?? [] };
   }
 
+  /**
+   * ¿Ha introducido errores lo que un agente ya escribió en disco (RF-132.7)? Se compila una vez, con todos sus cambios:
+   * los pasos intermedios pueden no compilar. Se compara con los errores que había con el contenido de antes.
+   */
+  async function checkAfter(changes) {
+    const target = workspace.getCompileTarget();
+    if (!target || !projectRoot) return null;
+    const unsaved = unsavedFiles();
+    const withContent = (key) => {
+      const files = changes.filter((change) => change[key] !== null).map((change) => ({ path: joinPath(projectRoot, change.path), content: change[key] }));
+      return [...unsaved.filter((file) => !files.some((other) => other.path === file.path)), ...files];
+    };
+    const before = await backend.aiCheckProposal(projectRoot, target.document, withContent('before'));
+    const after = await backend.aiCheckProposal(projectRoot, target.document, withContent('after'));
+    if (!before.ok || !after.ok) return null;
+    return { ...describeCheck(toProblems(before.value.diagnostics), toProblems(after.value.diagnostics)), missing: after.value.missingPackages ?? [] };
+  }
+
+  /** Dice en la conversación cómo ha quedado el proyecto tras unos cambios que nadie revisó antes. */
+  function noteCheck(check, current) {
+    let message = t('ai.checkUnavailable');
+    let tone = 'warning';
+    if (check?.fresh.length) {
+      message = [t('ai.checkErrors').replace('{n}', String(check.fresh.length)), ...check.fresh.slice(0, 10).map((d) => `${d.file ?? ''}${d.line ? `:${d.line}` : ''} ${d.message}`)].join('\n');
+      tone = 'error';
+    } else if (check?.missing.length) message = t('ai.checkMissing').replace('{n}', String(check.missing.length));
+    else if (check) {
+      message = check.fixed ? t('ai.checkFixes').replace('{n}', String(check.fixed)) : t('ai.checkOk');
+      tone = 'info';
+    }
+    panel.addNote(message, tone);
+    current.entries.push({ role: 'note', content: message, tone });
+  }
+
   /** Comprobador de una propuesta: la línea base se calcula una vez. */
   function makeChecker() {
     const cache = {};
@@ -763,7 +806,7 @@ export function createAiApp(deps) {
         },
       });
       const result = await runAgent({
-        tools: toolset,
+        tools: offeredTools(loadAutonomy(), toolset),
         messages,
         useTools: tools,
         isCancelled: () => cancelled,
@@ -937,9 +980,16 @@ export function createAiApp(deps) {
     onAuthenticate: (method) => panel.addStep(t('ai.agentSigningIn').replace('{method}', method.name ?? method.id)),
     askPermission: async (params) => {
       const toRelative = (absolute) => insideProject(projectRoot, absolute);
+      const isDirty = (relative) => workspace.hasUnsavedChangesIn([joinPath(projectRoot, relative)]);
+      // Lo que el nivel de autonomía ya decide no saca tarjeta.
+      const automatic = autoPermission(params, { level: loadAutonomy(), toRelative, isDirty });
+      if (automatic) {
+        panel.addStep(`${params?.toolCall?.title ?? ''} — ${t(automatic.denied ? 'ai.act.deniedOne' : 'ai.act.auto')}`);
+        return automatic.optionId;
+      }
       const permission = createPermissionCard(params, {
         toRelative,
-        isDirty: (relative) => workspace.hasUnsavedChangesIn([joinPath(projectRoot, relative)]),
+        isDirty,
         check: async (diffs) => {
           const files = [];
           for (const diff of diffs) {
@@ -963,14 +1013,21 @@ export function createAiApp(deps) {
       return choice;
     },
     stageWrite: async (relative, content) => {
-      if (!agentTurn) return;
-      await applyChange(agentTurn.proposal, { path: relative, action: 'replace_all', content }, readText);
+      // Nunca en silencio: el agente creería que el fichero está escrito.
+      if (!agentTurn) throw new Error(t('ai.error.cancelled'));
+      if (loadAutonomy() === 'read') throw new Error('read-only: the user does not allow changes');
+      const staged = await applyChange(agentTurn.proposal, { path: relative, action: 'replace_all', content }, readText);
+      if (!staged.ok) throw new Error(staged.message);
     },
     onUpdate: (update) => {
       if (!agentTurn) return;
       if (update.type === 'text') agentTurn.bubble.append(update.text);
       else if (update.type === 'tool' && update.title) panel.addStep(update.title);
-      else if (update.type === 'plan' && update.entries.length) panel.addNote(`${t('ai.agentPlan')}\n${update.entries.map((e) => `${e.status === 'completed' ? '✓' : '·'} ${e.content}`).join('\n')}`);
+      // En «Solo lectura», si el agente sale por su cuenta de su modo de solo lectura, se le devuelve a él.
+      else if (update.type === 'mode' && loadAutonomy() === 'read') {
+        const readOnlyMode = pickPermissionMode(acp.modes, 'readOnly');
+        if (readOnlyMode && update.modeId !== readOnlyMode) acp.setMode(readOnlyMode);
+      } else if (update.type === 'plan' && update.entries.length) panel.addNote(`${t('ai.agentPlan')}\n${update.entries.map((e) => `${e.status === 'completed' ? '✓' : '·'} ${e.content}`).join('\n')}`);
     },
   });
 
@@ -1044,9 +1101,12 @@ export function createAiApp(deps) {
       panel.addStep(t('ai.agentStarting').replace('{agent}', providerName(connection)));
       const session = await acp.ensureSession(spec, current.id);
       // El agente pide permiso antes de editar o ejecutar: Claude Code arranca en `auto`, que no pregunta.
-      const askMode = pickPermissionMode(session.modes, 'ask');
-      const asks = askMode !== null && (await acp.setMode(askMode));
-      if (!asks && session.fresh) panel.addNote(t('ai.autonomy.noAskMode').replace('{agent}', providerName(connection)));
+      // En «Solo lectura» se abre en un modo que no edita; si no tiene ninguno, no se le envía el mensaje.
+      const need = requiredMode(loadAutonomy());
+      const mode = pickPermissionMode(session.modes, need);
+      const modeSet = mode !== null && (await acp.setMode(mode));
+      if (!modeSet && need === 'readOnly') throw Object.assign(new Error(t('ai.autonomy.noReadOnly').replace('{agent}', providerName(connection))), { kind: 'autonomy' });
+      if (!modeSet && session.fresh) panel.addNote(t('ai.autonomy.noAskMode').replace('{agent}', providerName(connection)));
       const active = activeSource();
       const context = [
         await agentPreamble(session.fresh),
@@ -1071,11 +1131,13 @@ export function createAiApp(deps) {
       }
       if (agentTurn.proposal.files.size) showProposal(agentTurn.proposal, makeChecker());
       if (turn.changes.length) panel.addNode(createChangesCard(turn.changes, { undo: undoDiskChange, open: (relative) => workspace.openDocument(joinPath(projectRoot, relative)) }));
+      // Lo concedido sin preguntar no se comprobó antes: se comprueba ahora, con el «Deshacer» justo encima.
+      if (turn.changes.length && RISKY_LEVELS.includes(loadAutonomy())) noteCheck(await checkAfter(turn.changes), current);
       if (turn.result.value?.stopReason === 'cancelled') panel.addNote(t('ai.stopped'));
     } catch (error) {
       bubble.finish();
       const message = `${t(`ai.error.${error.kind ?? 'unknown'}`)} ${error.message}`;
-      panel.addNote(`${message}\n${t('ai.agentHint')}`, 'error');
+      panel.addNote(error.kind === 'autonomy' ? message : `${message}\n${t('ai.agentHint')}`, 'error');
       current.entries.push({ role: 'note', content: message, tone: 'error' });
     } finally {
       if (finalText) current.entries.push({ role: 'assistant', content: finalText });

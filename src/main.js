@@ -12,6 +12,7 @@
 
 import { createWorkspace, joinPath } from './app/workspace.js';
 import { createUpdater } from './app/updater.js';
+import { createQuit, isQuitShortcut } from './app/quit.js';
 import { tabShortcutAction } from './app/tabBar.js';
 import { PANELS, getPanelState, initPanels, togglePanel } from './app/workspacePanels.js';
 import { figureActionForPath, jogsAction } from './editor/toolbarActions.js';
@@ -1711,11 +1712,29 @@ async function bootstrap() {
   // pregunta con el diálogo de siempre. Cubre Alt+F4, el botón ✕ y el menú
   // del sistema — todos piden el cierre por esta misma vía en Tauri.
   const appWindow = getCurrentWindow();
-  await appWindow.onCloseRequested(async (event) => {
-    if (!workspace.hasUnsavedChanges()) return; // se deja cerrar tal cual (RF-79: ninguna pestaña con cambios).
-    event.preventDefault();
-    if (await workspace.confirmDiscardChanges()) await appWindow.destroy();
+  const quit = createQuit({
+    hasUnsavedChanges: workspace.hasUnsavedChanges,
+    confirmDiscardChanges: () => workspace.confirmDiscardChanges(),
+    destroyWindow: () => appWindow.destroy(),
   });
+  await appWindow.onCloseRequested(async (event) => {
+    event.preventDefault();
+    await quit();
+  });
+  // RF-131: Archivo ▸ Salir. En macOS ya está en el menú de la aplicación (⌘Q).
+  el('btn-quit').addEventListener('click', quit);
+  el('btn-quit').classList.toggle('hidden', detectMac());
+  el('btn-quit').previousElementSibling.classList.toggle('hidden', detectMac());
+  document.addEventListener(
+    'keydown',
+    (event) => {
+      if (!isQuitShortcut(event) || detectMac()) return;
+      event.preventDefault();
+      event.stopPropagation();
+      quit();
+    },
+    true,
+  );
 
   // Exportación PDF (RF-10): el artefacto final que se comparte, no la vista previa.
   el('btn-export-pdf').addEventListener('click', async () => {

@@ -123,6 +123,16 @@ describe('claves de i18n usadas en index.html', () => {
     expect(i18n).toContain("'action.closeTab': 'Close tab'");
   });
 
+  it('«Salir» (RF-131) es la última entrada de Archivo, tras un separador, y la comparten la ✕ y Ctrl+Q', () => {
+    const fileMenu = html.slice(html.indexOf('id="file-menu"'), html.indexOf('id="tools-menu"'));
+    const ids = [...fileMenu.matchAll(/<button id="([^"]+)" class="menu-item"/g)].map((match) => match[1]);
+    expect(ids.at(-1)).toBe('btn-quit');
+    const before = fileMenu.slice(fileMenu.indexOf('id="btn-close-project"'), fileMenu.indexOf('id="btn-quit"'));
+    expect(before).toContain('menu-separator');
+    expect(main.match(/appWindow\.destroy\(/g)).toHaveLength(1);
+    expect(main).toContain("el('btn-quit').classList.toggle('hidden', detectMac())");
+  });
+
   it('⌘N del menú de arranque de macOS abre «Proyecto en blanco» (RF-125.6)', () => {
     expect(main).toContain("on('menu-new-project', () => el('btn-new-blank-project').click())");
   });

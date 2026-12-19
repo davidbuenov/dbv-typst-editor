@@ -145,13 +145,19 @@
               <svg class="menu-item__icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2.3 6.5c0-.7.5-1.2 1.2-1.2h3.1l1.3 1.6h5.4"/><path d="M2.3 6.5h11.4c.7 0 1.3.6 1.2 1.3l-.8 5.6c-.1.7-.7 1.2-1.3 1.2H3.9c-.7 0-1.2-.5-1.3-1.2L2.3 8.1"/><path d="M12.8 7.6 16.5 4M16.5 4h-3M16.5 4v3"/></svg><span data-i18n="action.reveal"></span>
             </button>
             <!-- RF-125.7: cerrar la pestaña activa, igual que su ✕ y que Ctrl+W
-                 (`tabBar.js`). Es la única entrada que pinta su atajo en la
-                 ventana: es el único que funciona igual en todas las plataformas. -->
+                 (`tabBar.js`). Solo pintan su atajo en la ventana esta entrada
+                 y «Salir»: los demás son del menú nativo de macOS. -->
             <button id="btn-close-tab" class="menu-item" type="button" role="menuitem" data-accel="Mod-w" disabled>
               <svg class="menu-item__icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6.3 2.5h5l3.4 3.4V16a1 1 0 0 1-1 1H6.3a1 1 0 0 1-1-1V3.5a1 1 0 0 1 1-1Z"/><path d="M11.3 2.5V6h3.4"/><path d="M8.3 10.3l3.4 3.4M11.7 10.3l-3.4 3.4"/></svg><span data-i18n="action.closeTab"></span><span class="menu-item__keys" data-keys="Mod-w"></span>
             </button>
             <button id="btn-close-project" class="menu-item" type="button" role="menuitem" data-accel="Mod-Shift-w">
               <svg class="menu-item__icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2.3 6.5c0-.7.5-1.2 1.2-1.2h3.4l1.4 1.7h7.1c.7 0 1.3.6 1.2 1.3l-.8 5.4c-.1.7-.7 1.2-1.3 1.2H3.9c-.7 0-1.2-.5-1.3-1.2L2.3 8Z"/><path d="M8.3 9.3l3 3M11.3 9.3l-3 3"/></svg><span data-i18n="action.closeProject"></span>
+            </button>
+            <!-- RF-131: en macOS «Salir ⌘Q» ya está en el menú de la aplicación, y
+                 `main.js` oculta esta entrada. -->
+            <div class="menu-separator" role="separator"></div>
+            <button id="btn-quit" class="menu-item" type="button" role="menuitem">
+              <svg class="menu-item__icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M8.5 3H4.8a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h3.7"/><path d="M12.5 6.5 16 10l-3.5 3.5M16 10H8"/></svg><span data-i18n="action.quit"></span><span class="menu-item__keys" data-keys="Mod-q"></span>
             </button>
           </div>
         </div>

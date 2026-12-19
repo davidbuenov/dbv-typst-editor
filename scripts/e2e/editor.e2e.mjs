@@ -9,7 +9,7 @@
 // comparando imágenes con Cascadia Code, que viene con Windows 11; si no está
 // instalada, esa comprobación se omite y se dice.
 //
-// @spec RF-130
+// @spec RF-130, RF-131
 
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -79,6 +79,17 @@ try {
     const cursor = document.querySelector('.cm-cursor-primary')?.getBoundingClientRect();
     return cursor?.height ? Math.abs(cursor.left - letter.getBoundingClientRect().right) : null`);
   check('el cursor cae donde está el texto', drift !== null && drift < 3, `desvío: ${drift} px`);
+
+  // RF-131: Ctrl+Q con Vim activado y el cursor en el editor, y Archivo ▸ Salir.
+  const destroyed = () => page.eval(`return window.__calls.filter(([cmd]) => cmd === 'plugin:window|destroy').length`);
+  await page.eval(`document.getElementById('pref-vim-mode').click(); document.querySelector('.cm-content').focus(); await wait(200);`);
+  await page.key('q', 'KeyQ', 81, 2);
+  await page.sleep(200);
+  check('Ctrl+Q sale también con el modo Vim', (await destroyed()) === 1);
+  await page.eval(`document.getElementById('pref-vim-mode').click(); document.querySelector('.cm-content').focus(); document.execCommand('insertText', false, 'x'); await wait(200); document.getElementById('btn-file-menu').click(); document.getElementById('btn-quit').click(); await wait(300);`);
+  check('con cambios sin guardar, Archivo ▸ Salir pregunta', (await destroyed()) === 1 && (await page.eval(`return document.getElementById('choice-dialog').checkVisibility()`)));
+  await page.eval(`document.querySelector('#choice-actions button').click(); await wait(200);`);
+  check('cancelar no cierra nada', (await destroyed()) === 1);
 
   const errors = page.errors();
   check('sin excepciones en la página', errors.length === 0, errors.slice(0, 3).join('\n'));

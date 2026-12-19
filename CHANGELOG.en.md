@@ -18,6 +18,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - **Cursor and OpenCode as agents.** “Connect an AI” detects them when installed (`agent acp` or `cursor-agent acp`, and `opencode acp`) and links to their installation page when not.
 - **Accessibility suite in a real browser (RF-137, S180).** `npm run test:e2e` opens the interface with a simulated backend and runs axe-core on 36 screens, panels and dialogs with content in all 10 themes, plus keyboard focus and a 320 px window. `scripts/e2e/a11y-known.json` holds the known failures: the suite fails when a new one appears and also when a known one is gone. `axe-core` 4.14.1 is added as a development dependency.
 - **Editor font (RF-130).** Preferences ▸ “Editor font…” lists the system fonts, fixed-width ones first, with a search box and a sample of the characters that are easily confused. It only changes the editor: the interface and the PDF stay the same. If the chosen font is uninstalled, the default one is used and the dialog says so.
+- **File ▸ Quit (RF-131).** On Windows and Linux, with `Ctrl+Q`. It treats unsaved changes like the window's ✕: with autosave on it saves and quits, and with it off it asks once. Nothing changes on macOS: “Quit ⌘Q” was already in the application menu.
 
 ### Changed
 

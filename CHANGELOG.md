@@ -18,6 +18,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - **Cursor y OpenCode como agentes.** «Conectar una IA» los detecta si están instalados (`agent acp` o `cursor-agent acp`, y `opencode acp`) y enlaza a su instalación si no.
 - **Banco de accesibilidad en un navegador real (RF-137, S180).** `npm run test:e2e` abre la interfaz con un backend simulado y pasa axe-core por 36 pantallas, paneles y diálogos con contenido en los 10 temas, además del foco con el teclado y la ventana a 320 px. `scripts/e2e/a11y-known.json` guarda los fallos conocidos: el banco falla si aparece uno nuevo y también si uno ya no está. `axe-core` 4.14.1 entra como dependencia de desarrollo.
 - **Fuente del editor (RF-130).** Preferencias ▸ «Fuente del editor…» lista las fuentes del sistema, primero las de ancho fijo, con buscador y una muestra de los caracteres que se confunden. Solo cambia el editor: la interfaz y el PDF siguen igual. Si la fuente elegida se desinstala, se usa la predeterminada y el diálogo lo dice.
+- **Archivo ▸ Salir (RF-131).** En Windows y Linux, con `Ctrl+Q`. Trata los cambios sin guardar igual que la ✕ de la ventana: con guardado automático guarda y sale, y sin él pregunta una vez. En macOS no cambia nada: «Salir ⌘Q» ya estaba en el menú de la aplicación.
 
 ### Changed
 

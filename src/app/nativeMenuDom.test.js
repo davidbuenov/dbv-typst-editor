@@ -76,6 +76,16 @@ describe('atajos de index.html (RF-125.6)', () => {
     expect(acceleratorConflicts(entries, APP_SHORTCUTS, sameAction)).toEqual([]);
   });
 
+  it('«Salir» oculta no llega al menú Archivo de macOS ni deja un separador suelto (RF-131)', () => {
+    const quit = document.getElementById('btn-quit');
+    const ids = () => collectNativeMenus(document, t).description.menus.find((menu) => menu.id === 'file').items.map((item) => item.id || item.kind);
+    expect(ids()).toContain('file:btn-quit');
+    quit.classList.add('hidden');
+    const shown = ids();
+    quit.classList.remove('hidden');
+    expect(shown.at(-1)).toBe('file:btn-close-project');
+  });
+
   it('pinta el atajo de «Cerrar pestaña» según la plataforma', () => {
     paintMenuKeys(document, 'es', false);
     expect(document.querySelector('#btn-close-tab .menu-item__keys').textContent).toMatch(/Ctrl\s*\+\s*W/);

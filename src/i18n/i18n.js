@@ -8,6 +8,8 @@
 // Diccionario propio, sin librería externa: mismo patrón que
 // dbv-md-reader/src/i18n.js (ARCHITECTURE.md §3 fila 14), adaptado a ESM.
 
+import { labelWithText } from '../a11y/dialogs.js';
+
 const STORAGE_KEY = 'dbv-typst-lang';
 
 const DICTIONARIES = {
@@ -862,6 +864,21 @@ const DICTIONARIES = {
     'git.pullBlockedByLocalChanges': 'No se puede hacer pull: tienes cambios locales sin confirmar que el pull sobrescribiría. Haz commit de tus cambios (justo arriba) y vuelve a intentarlo.',
     'git.noChanges': 'No hay cambios para hacer commit.',
     'sidebar.tabProblems': 'Problemas',
+    'sequence.from': 'Quién envía el mensaje',
+    'sequence.to': 'Quién lo recibe',
+    'gantt.start': 'Fecha de inicio',
+    'gantt.end': 'Fecha de fin',
+    'data.filterColumn': 'Columna en la que se filtra',
+    'editor.label': 'Editor del documento',
+    'preview.pagesLabel': 'Páginas del documento',
+    'terminal.outputLabel': 'Salida de la terminal',
+    'python.outputLabel': 'Salida de Python',
+    'help.contentLabel': 'Contenido de la ayuda',
+    'docs.contentLabel': 'Página de la documentación',
+    'data.tableLabel': 'Tabla de datos',
+    'diff.localLabel': 'Tu versión',
+    'diff.diskLabel': 'Versión del disco',
+    'gallery.pageLabel': 'Página de la plantilla en grande',
     'problems.filterErrors': 'Errores',
     'problems.filterWarnings': 'Avisos',
     'problems.filterActive': 'Solo el fichero activo',
@@ -1766,6 +1783,21 @@ const DICTIONARIES = {
     'git.pullBlockedByLocalChanges': "Can't pull: you have uncommitted local changes that the pull would overwrite. Commit your changes (just above) and try again.",
     'git.noChanges': 'No changes to commit.',
     'sidebar.tabProblems': 'Problems',
+    'sequence.from': 'Who sends the message',
+    'sequence.to': 'Who receives it',
+    'gantt.start': 'Start date',
+    'gantt.end': 'End date',
+    'data.filterColumn': 'Column to filter on',
+    'editor.label': 'Document editor',
+    'preview.pagesLabel': 'Document pages',
+    'terminal.outputLabel': 'Terminal output',
+    'python.outputLabel': 'Python output',
+    'help.contentLabel': 'Help content',
+    'docs.contentLabel': 'Documentation page',
+    'data.tableLabel': 'Data table',
+    'diff.localLabel': 'Your version',
+    'diff.diskLabel': 'Version on disk',
+    'gallery.pageLabel': 'Template page, enlarged',
     'problems.filterErrors': 'Errors',
     'problems.filterWarnings': 'Warnings',
     'problems.filterActive': 'Active file only',
@@ -1905,7 +1937,15 @@ export function applyTranslations(root = document) {
   for (const el of root.querySelectorAll('[data-i18n-title]')) {
     const label = t(el.dataset.i18nTitle);
     el.title = label;
-    el.setAttribute('aria-label', label);
+    el.setAttribute('aria-label', labelWithText(label, el.dataset.i18n ? el.textContent : el.childElementCount ? '' : el.textContent));
+  }
+  // RF-137: el texto visible ya es el nombre; esto solo lo explica (WCAG 2.5.3).
+  for (const el of root.querySelectorAll('[data-i18n-description]')) {
+    el.title = t(el.dataset.i18nDescription);
+  }
+  // Nombre de lo que no tiene texto ni necesita un globo: campos y zonas que se desplazan.
+  for (const el of root.querySelectorAll('[data-i18n-label]')) {
+    el.setAttribute('aria-label', t(el.dataset.i18nLabel));
   }
   for (const el of root.querySelectorAll('[data-i18n-placeholder]')) {
     el.placeholder = t(el.dataset.i18nPlaceholder);

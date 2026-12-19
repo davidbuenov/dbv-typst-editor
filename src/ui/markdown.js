@@ -219,6 +219,7 @@ function renderBlocks(blocks, parent, options) {
     } else if (block.type === 'code') {
       const wrap = el('div', 'md-codeblock');
       const pre = el('pre');
+      pre.tabIndex = 0; // se desplaza en horizontal: así se llega con el teclado
       const code = el('code', block.lang ? `language-${block.lang.replace(/[^\w-]/g, '')}` : '', block.text);
       pre.append(code);
       wrap.append(pre);

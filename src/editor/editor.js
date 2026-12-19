@@ -46,6 +46,7 @@ import {
 } from '@codemirror/language';
 import { tags } from '@lezer/highlight';
 import { isTypstPath } from '../app/paths.js';
+import { t } from '../i18n/i18n.js';
 import { isDarkTheme } from '../themes/theme.js';
 import { detectLanguage, loadLanguageExtension } from './languageSupport.js';
 import { highlightSelectionMatches, search, searchKeymap } from '@codemirror/search';
@@ -376,6 +377,8 @@ export function buildExtensions({
     autocompleteExt,
     lintGutter(),
     EditorView.lineWrapping,
+    // RF-137: sin nombre, el lector de pantalla solo dice «cuadro de edición».
+    EditorView.contentAttributes.of(() => ({ 'aria-label': t('editor.label') })),
     languageCompartment.of(buildTypstLanguageSupport()),
     syntaxHighlighting(typstTokenHighlightStyle),
     // Para los ficheros de código (RF-60): donde no haya regla específica, fallback.

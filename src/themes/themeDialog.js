@@ -129,6 +129,7 @@ export function createThemeDialog({ bodyEl, t, onThemeApplied }) {
     cloneLabel.textContent = t('theme.cloneFrom');
     const baseSelect = document.createElement('select');
     baseSelect.className = 'form-row__input theme-custom__base';
+    baseSelect.setAttribute('aria-label', t('theme.cloneFrom'));
     for (const curated of CURATED_THEMES) {
       const opt = document.createElement('option');
       opt.value = curated.id;

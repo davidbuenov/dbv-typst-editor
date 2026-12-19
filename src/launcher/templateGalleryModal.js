@@ -254,6 +254,7 @@ export function createTemplateGalleryModal({
         </div>
       </div>
     `;
+    makePageZoomable();
 
     renderMeta(selectedTemplate);
 
@@ -375,6 +376,7 @@ export function createTemplateGalleryModal({
           <div class="template-gallery__page-canvas">${result.value}</div>
         </div>
       `;
+      makePageZoomable();
       // Bug real (2026-09-12): esta rama nunca tocaba el pie de metadatos, así
       // que se quedaba con el de la plantilla elegida en OTRA pestaña antes de
       // llegar aquí — el lienzo mostraba correctamente la maquetación
@@ -392,6 +394,20 @@ export function createTemplateGalleryModal({
     if (key === 'gallery.specNotATemplate' && useBtnEl) useBtnEl.disabled = true;
   }
 
+  /** Botón sobre la página para ampliarla sin ratón (RF-137); con ratón vale toda la página. */
+  function makePageZoomable() {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'icon-button template-gallery__zoom-open';
+    button.textContent = '⤢';
+    button.title = t('gallery.zoomHint');
+    button.setAttribute('aria-label', t('gallery.zoomHint'));
+    previewEl.querySelector('.template-gallery__page-canvas').append(button);
+  }
+
+  /** Lo que tenía el foco al ampliar la página. */
+  let zoomOpenerEl = null;
+
   function isZoomOpen() {
     return Boolean(zoomEl) && !zoomEl.classList.contains('hidden');
   }
@@ -406,7 +422,10 @@ export function createTemplateGalleryModal({
     const pagina = previewEl.querySelector('.template-gallery__page-canvas');
     if (!pagina) return;
 
-    zoomContentEl.replaceChildren(pagina.cloneNode(true));
+    zoomOpenerEl = document.activeElement;
+    const copia = pagina.cloneNode(true);
+    copia.querySelector('.template-gallery__zoom-open')?.remove();
+    zoomContentEl.replaceChildren(copia);
     zoomEl.classList.remove('hidden');
     zoomCloseEl?.focus();
   }
@@ -415,6 +434,9 @@ export function createTemplateGalleryModal({
     if (!zoomEl) return;
     zoomEl.classList.add('hidden');
     zoomContentEl?.replaceChildren();
+    // RF-137: el foco vuelve a la página que se amplió, no al principio de la galería.
+    if (dialogEl?.contains(zoomOpenerEl)) zoomOpenerEl.focus();
+    zoomOpenerEl = null;
   }
 
   function selectTemplate(template) {
@@ -522,7 +544,9 @@ export function createTemplateGalleryModal({
       return;
     }
 
-    if (event.key === 'Enter' && event.target !== searchEl) {
+    // Intro sobre un botón es ese botón: en «Cerrar» no puede crear un proyecto.
+    const onOtherControl = event.target.closest?.('button, a') && !listEl?.contains(event.target);
+    if (event.key === 'Enter' && event.target !== searchEl && !onOtherControl) {
       if (selectedTemplate && onSelectTemplate) {
         event.preventDefault();
         confirmSelection();
@@ -553,6 +577,14 @@ export function createTemplateGalleryModal({
   // un botón aparte añadiría un control donde ya hay un objetivo evidente.
   previewEl?.addEventListener('click', (event) => {
     if (event.target.closest('.template-gallery__page-canvas')) openZoom();
+  });
+
+  // La ampliación tapa la galería: Tab solo alterna entre su página y su cierre.
+  zoomEl?.addEventListener('keydown', (event) => {
+    if (event.key !== 'Tab') return;
+    event.preventDefault();
+    event.stopPropagation();
+    (document.activeElement === zoomCloseEl ? zoomContentEl : zoomCloseEl)?.focus();
   });
 
   zoomCloseEl?.addEventListener('click', closeZoom);

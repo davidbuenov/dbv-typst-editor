@@ -2255,6 +2255,17 @@ button.document__lsp-badge {
 
 /* Que se pueda pulsar tiene que verse: una ampliación que nadie encuentra no
    existe (RF-29.5). */
+.template-gallery__page-canvas {
+  position: relative;
+}
+
+.template-gallery__zoom-open {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  background: var(--bg-secondary);
+}
+
 .template-gallery__preview .template-gallery__page-canvas {
   cursor: zoom-in;
   transition: box-shadow var(--transition), transform var(--transition);

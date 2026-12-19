@@ -73,6 +73,7 @@ export function createMcpDialog({ body, backend, getProject, copy, notify, isSha
         const block = el('div', 'mcp__block');
         block.append(el('h4', 'mcp__agent', config.title), el('p', 'mcp__hint', config.hint));
         const pre = el('pre', 'mcp__code');
+        pre.tabIndex = 0;
         pre.append(el('code', '', config.text));
         const button = el('button', 'button button--compact', t('mcp.copy'));
         button.type = 'button';

@@ -9,6 +9,7 @@
 // adaptado de IIFE + `var` a módulo ESM. La semántica es la misma: un único
 // mecanismo de apertura/cierre para TODO panel flotante o modal de la app.
 
+import { nameFromTitle } from '../a11y/dialogs.js';
 import { t } from '../i18n/i18n.js';
 import { openHelpSection } from '../help/helpTrigger.js';
 import { makeDraggable } from './draggablePanel.js';
@@ -111,6 +112,7 @@ function ensurePanelChrome(panelEl, close) {
     helpButton.dataset.panelHelp = '';
     helpButton.dataset.i18nTitle = 'action.help';
     helpButton.title = t('action.help');
+    helpButton.setAttribute('aria-label', t('action.help'));
     helpButton.textContent = '?';
     helpButton.addEventListener('click', () => openHelpSection(helpSection));
     actionsTarget.append(helpButton);
@@ -127,11 +129,14 @@ function ensurePanelChrome(panelEl, close) {
     // ahí el título puesto también a mano, o el botón nacería sin tooltip.
     button.dataset.i18nTitle = 'action.close';
     button.title = t('action.close');
+    button.setAttribute('aria-label', t('action.close'));
     button.textContent = '✕';
     button.addEventListener('click', close);
     actionsTarget.append(button);
   }
 
+  // RF-137: el lector de pantalla anuncia el panel por su título visible.
+  nameFromTitle(panelEl, panelEl.querySelector('.floating-panel__title'));
   makeDraggable(panelEl, headerEl);
 }
 

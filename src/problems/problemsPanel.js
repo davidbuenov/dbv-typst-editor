@@ -22,6 +22,28 @@ import { t } from '../i18n/i18n.js';
  */
 
 /**
+ * Contenido del chip con el recuento: el símbolo es para la vista y la palabra
+ * («Errores:»), para el lector de pantalla (RF-137).
+ * @param {number} errors
+ * @param {number} warnings
+ * @returns {Node[]}
+ */
+export function problemCountNodes(errors, warnings) {
+  const part = (count, symbol, word) => {
+    if (count === 0) return [];
+    const mark = document.createElement('span');
+    mark.setAttribute('aria-hidden', 'true');
+    mark.textContent = `${symbol} `;
+    const name = document.createElement('span');
+    name.className = 'visually-hidden';
+    name.textContent = `${word}: `;
+    return [mark, name, document.createTextNode(String(count))];
+  };
+  const parts = [part(errors, '✖', t('problems.filterErrors')), part(warnings, '⚠', t('problems.filterWarnings'))].filter((nodes) => nodes.length);
+  return parts.flatMap((nodes, index) => (index > 0 ? [document.createTextNode(' · '), ...nodes] : nodes));
+}
+
+/**
  * Agrupa por fichero (los que tienen errores primero, luego por nombre) y
  * aplica los filtros. Dentro de cada grupo, errores primero y por línea.
  * @param {Problem[]} problems

@@ -50,6 +50,7 @@ export function createConflictResolver({ dialogEl, titleEl, blocksEl, hintEl, ap
         if (segment.text.trim() === '') continue; // contexto vacío no aporta nada a la vista
         const pre = document.createElement('pre');
         pre.className = 'conflict-block__context';
+        pre.tabIndex = 0;
         pre.textContent = segment.text;
         fragment.append(pre);
         continue;

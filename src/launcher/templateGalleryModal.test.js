@@ -727,6 +727,7 @@ describe('vista ampliada de la previsualización (RF-29)', () => {
     dialogEl.append(searchWrap, sidebarEl, previewEl, metaEl, useBtnEl, cancelBtnEl, zoomEl);
     document.body.append(dialogEl);
 
+    const onSelectTemplate = vi.fn();
     const gallery = createTemplateGalleryModal({
       dialogEl,
       listEl,
@@ -735,14 +736,14 @@ describe('vista ampliada de la previsualización (RF-29)', () => {
       useBtnEl,
       cancelBtnEl,
       metaEl,
-      onSelectTemplate: vi.fn(),
+      onSelectTemplate,
       sidebarEl,
       zoomEl,
       zoomContentEl,
       zoomCloseEl,
     });
 
-    return { gallery, dialogEl, previewEl, zoomEl, zoomContentEl, zoomCloseEl };
+    return { gallery, dialogEl, cancelBtnEl, onSelectTemplate, previewEl, zoomEl, zoomContentEl, zoomCloseEl };
   }
 
   it('pulsar la página la amplía', () => {
@@ -756,6 +757,35 @@ describe('vista ampliada de la previsualización (RF-29)', () => {
     // La página se CLONA: la galería de debajo sigue mostrando la suya.
     expect(zoomContentEl.querySelector('svg')).not.toBeNull();
     expect(previewEl.querySelector('svg')).not.toBeNull();
+  });
+
+  it('con el teclado: se amplía con su botón, Tab no sale de ella y al cerrar el foco vuelve (RF-137)', () => {
+    const { gallery, previewEl, zoomContentEl, zoomCloseEl } = montarConZoom();
+    gallery.open(null, catalogo);
+    const open = previewEl.querySelector('.template-gallery__zoom-open');
+    open.focus();
+    open.click();
+    expect(document.activeElement).toBe(zoomCloseEl);
+    expect(zoomContentEl.querySelector('button')).toBeNull();
+
+    zoomContentEl.tabIndex = 0;
+    const tab = () => document.activeElement.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', bubbles: true, cancelable: true }));
+    tab();
+    expect(document.activeElement).toBe(zoomContentEl);
+    tab();
+    expect(document.activeElement).toBe(zoomCloseEl);
+
+    zoomCloseEl.click();
+    expect(document.activeElement).toBe(open);
+  });
+
+  it('Intro sobre «Cerrar» no crea ningún proyecto (RF-137)', () => {
+    const { gallery, cancelBtnEl, onSelectTemplate } = montarConZoom();
+    gallery.open(null, catalogo);
+    const event = new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true });
+    cancelBtnEl.dispatchEvent(event);
+    expect(event.defaultPrevented).toBe(false);
+    expect(onSelectTemplate).not.toHaveBeenCalled();
   });
 
   it('el control de cierre la cierra', () => {

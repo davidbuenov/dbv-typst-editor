@@ -39,6 +39,7 @@ import { shouldClosePanelsOnEscape } from './editor/editor.js';
 import { createPreview } from './preview/preview.js';
 import { createTerminal } from './terminal/terminal.js';
 import { createPythonRunnerPanel } from './panels/pythonRunnerPanel.js';
+import { manageDialogs } from './a11y/dialogs.js';
 import { createDiffModal } from './editor/diffModal.js';
 import { createGitManager } from './app/gitManager.js';
 import { createConflictResolver } from './app/conflictResolver.js';
@@ -104,7 +105,7 @@ import {
 } from './services/backend.js';
 import { createChoiceDialog } from './ui/choiceDialog.js';
 import { countProblems, toProblemList } from './editor/diagnosticsModel.js';
-import { createProblemsPanel, parseCliDiagnostics } from './problems/problemsPanel.js';
+import { createProblemsPanel, parseCliDiagnostics, problemCountNodes } from './problems/problemsPanel.js';
 import { createDocsViewer, wordAt } from './docs/docsViewer.js';
 import { createCsvViewer } from './data/csvViewer.js';
 import { initAi, isAiInlineShortcut } from './ai/entry.js';
@@ -613,6 +614,13 @@ async function bootstrap() {
     cancelBtn: el('conflict-cancel'),
   });
 
+  // RF-137: el foco de los ocho diálogos. Los que no atienden Escape por su cuenta lo
+  // toman como «Cancelar», nunca como la acción que descarta trabajo.
+  manageDialogs(document, {
+    'diff-dialog': () => el('diff-cancel').click(),
+    'conflict-dialog': () => el('conflict-cancel').click(),
+  });
+
   const lspStatusEl = el('lsp-status');
   let currentLspStatus = 'offline';
   // Textos de la insignia por estado (issue #2: iban escritos en español
@@ -953,7 +961,7 @@ async function bootstrap() {
     const { errors, warnings } = countProblems(problems);
     problemsChip.classList.toggle('hidden', problems.length === 0);
     problemsChip.dataset.status = errors > 0 ? 'error' : 'starting';
-    problemsChip.textContent = `${errors > 0 ? '✖ ' + errors : ''}${errors > 0 && warnings > 0 ? ' · ' : ''}${warnings > 0 ? '⚠ ' + warnings : ''}`;
+    problemsChip.replaceChildren(...problemCountNodes(errors, warnings));
   }
   problemsChip.addEventListener('click', () => sidebarTabs.showProblems());
   // Posiciones del texto compilado ↔ texto actual del editor (RF-57.5).

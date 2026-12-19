@@ -237,11 +237,11 @@
             <button id="btn-snippets-sublime" class="menu-item" type="button" role="menuitem">
               <span class="menu-item__icon menu-item__icon--glyph" aria-hidden="true">{ }</span><span data-i18n="snippets.sublime.menu"></span>
             </button>
-            <button id="btn-snippets-project" class="menu-item" type="button" role="menuitem" data-i18n-title="snippets.editProjectHint">
+            <button id="btn-snippets-project" class="menu-item" type="button" role="menuitem" data-i18n-description="snippets.editProjectHint">
               <span class="menu-item__icon menu-item__icon--glyph" aria-hidden="true">{ }</span><span data-i18n="snippets.editProject"></span>
             </button>
             <div class="menu-separator" role="separator"></div>
-            <button id="btn-jogs-insert" class="menu-item" type="button" role="menuitem" data-i18n-title="jogs.hint">
+            <button id="btn-jogs-insert" class="menu-item" type="button" role="menuitem" data-i18n-description="jogs.hint">
               <span class="menu-item__icon menu-item__icon--glyph" aria-hidden="true">JS</span><span data-i18n="action.jogsInsert"></span>
             </button>
             <div class="menu-separator" role="separator"></div>
@@ -282,16 +282,16 @@
             <button id="pref-ask-refs" class="menu-item" type="button" role="menuitemcheckbox" aria-checked="false">
               <span class="menu-item__check" aria-hidden="true"></span><span data-i18n="prefs.askBeforeUpdatingRefs"></span>
             </button>
-            <button id="pref-open-known" class="menu-item" type="button" role="menuitemcheckbox" aria-checked="true" data-i18n-title="prefs.openKnownAsFolderTitle">
+            <button id="pref-open-known" class="menu-item" type="button" role="menuitemcheckbox" aria-checked="true" data-i18n-description="prefs.openKnownAsFolderTitle">
               <span class="menu-item__check" aria-hidden="true"></span><span data-i18n="prefs.openKnownAsFolder"></span>
             </button>
             <button id="pref-local-history" class="menu-item" type="button" role="menuitemcheckbox" aria-checked="true">
               <span class="menu-item__check" aria-hidden="true"></span><span data-i18n="prefs.localHistory"></span>
             </button>
-            <button id="pref-mcp-share" class="menu-item" type="button" role="menuitemcheckbox" aria-checked="false" data-i18n-title="prefs.mcpShareStateTitle">
+            <button id="pref-mcp-share" class="menu-item" type="button" role="menuitemcheckbox" aria-checked="false" data-i18n-description="prefs.mcpShareStateTitle">
               <span class="menu-item__check" aria-hidden="true"></span><span data-i18n="prefs.mcpShareState"></span>
             </button>
-            <button id="pref-ligatures" class="menu-item" type="button" role="menuitemcheckbox" aria-checked="false" data-i18n-title="prefs.codeLigaturesTitle">
+            <button id="pref-ligatures" class="menu-item" type="button" role="menuitemcheckbox" aria-checked="false" data-i18n-description="prefs.codeLigaturesTitle">
               <span class="menu-item__check" aria-hidden="true"></span><span data-i18n="prefs.codeLigatures"></span>
             </button>
             <div class="menu-separator" role="separator"></div>
@@ -501,9 +501,9 @@
             </button>
             <span class="document__path" id="document-path"></span>
             <span class="document__lsp-badge hidden" id="document-language" data-i18n-title="doc.languageTitle"></span>
-            <button class="document__lsp-badge hidden" id="btn-doc-table" type="button" data-i18n-title="doc.showTableTitle"><span data-i18n="doc.showTable"></span></button>
-            <button class="document__lsp-badge hidden" id="problems-chip" type="button" data-i18n-title="problems.title"></button>
-            <button class="document__lsp-badge hidden" id="mcp-agent-badge" type="button" data-i18n-title="mcp.agentCutTitle"><span data-i18n="mcp.agentConnected"></span> ✕</button>
+            <button class="document__lsp-badge hidden" id="btn-doc-table" type="button" data-i18n-description="doc.showTableTitle"><span data-i18n="doc.showTable"></span></button>
+            <button class="document__lsp-badge hidden" id="problems-chip" type="button" data-i18n-description="problems.title"></button>
+            <button class="document__lsp-badge hidden" id="mcp-agent-badge" type="button" data-i18n-description="mcp.agentCutTitle"><span data-i18n="mcp.agentConnected"></span> ✕</button>
             <span class="document__lsp-badge hidden" id="lsp-status" title="Language Server Tinymist">● Tinymist</span>
           </div>
           <div class="toolbar" id="editor-toolbar"></div>
@@ -523,7 +523,7 @@
             <!-- Alcance (RF-14) y refresco (RF-15): las dos decisiones que
                  gobiernan qué se compila y cuándo. -->
             <button id="btn-preview-scope" class="preview__chip" type="button" data-i18n-title="preview.scopeTitle"></button>
-            <button id="btn-preview-refresh-mode" class="preview__chip" type="button" data-i18n-title="preview.refreshModeTitle"></button>
+            <button id="btn-preview-refresh-mode" class="preview__chip" type="button" data-i18n-description="preview.refreshModeTitle"></button>
             <!-- Solo visible si lo que se ve lo compiló el motor clásico de respaldo:
                  es el camino de vuelta al motor rápido (ver main.js). -->
             <button id="btn-engine-retry" class="preview__chip preview__chip--warn hidden" type="button" data-i18n="preview.engineClassicChip"></button>
@@ -533,7 +533,7 @@
             <div class="preview__zoom">
               <button id="btn-zoom-fit" class="icon-button icon-button--small" type="button" data-i18n-title="preview.zoomFit">↔</button>
               <button id="btn-zoom-out" class="icon-button icon-button--small" type="button" data-i18n-title="preview.zoomOut">−</button>
-              <button id="btn-zoom-reset" class="preview__zoom-label" type="button" data-i18n-title="preview.zoomReset"><span id="preview-zoom-label">100%</span></button>
+              <button id="btn-zoom-reset" class="preview__zoom-label" type="button" data-i18n-description="preview.zoomReset"><span id="preview-zoom-label">100%</span></button>
               <button id="btn-zoom-in" class="icon-button icon-button--small" type="button" data-i18n-title="preview.zoomIn">+</button>
             </div>
           </div>
@@ -546,7 +546,7 @@
             <button id="preview-find-next" class="icon-button icon-button--small" type="button" data-i18n-title="previewFind.next">↓</button>
             <button id="preview-find-close" class="icon-button icon-button--small" type="button" data-i18n-title="action.close">✕</button>
           </div>
-          <div class="preview__pages" id="preview-pages"></div>
+          <div class="preview__pages" id="preview-pages" tabindex="0" role="region" data-i18n-label="preview.pagesLabel"></div>
           <div class="splitter splitter--row hidden" id="splitter-band" role="separator" aria-orientation="horizontal"></div>
           <pre class="preview__band hidden" id="preview-band"></pre>
         </aside>
@@ -679,9 +679,9 @@
         <!-- RF-29: la página a 340 px basta para reconocer la estructura, no para
              leerla. Esta capa la amplía sin sacar al usuario de la galería: al
              cerrarla siguen intactas la plantilla elegida y la pestaña abierta. -->
-        <div class="template-gallery__zoom hidden" id="template-gallery-zoom" role="dialog" aria-modal="true">
+        <div class="template-gallery__zoom hidden" id="template-gallery-zoom" role="dialog" aria-modal="true" data-i18n-label="gallery.pageLabel">
           <button id="template-gallery-zoom-close" class="icon-button template-gallery__zoom-close" type="button" data-i18n-title="gallery.zoomClose">✕</button>
-          <div class="template-gallery__zoom-page" id="template-gallery-zoom-content"></div>
+          <div class="template-gallery__zoom-page" id="template-gallery-zoom-content" tabindex="0" role="region" data-i18n-label="gallery.pageLabel"></div>
         </div>
       </div>
     </div>
@@ -777,11 +777,11 @@
         <div class="diff-container">
           <div class="diff-pane">
             <h3 class="diff-pane__title" data-i18n="diff.local"></h3>
-            <pre id="diff-local" class="diff-pane__content"></pre>
+            <pre id="diff-local" tabindex="0" role="region" data-i18n-label="diff.localLabel" class="diff-pane__content"></pre>
           </div>
           <div class="diff-pane">
             <h3 class="diff-pane__title" data-i18n="diff.disk"></h3>
-            <pre id="diff-disk" class="diff-pane__content"></pre>
+            <pre id="diff-disk" tabindex="0" role="region" data-i18n-label="diff.diskLabel" class="diff-pane__content"></pre>
           </div>
         </div>
         <div class="modal__actions">
@@ -812,7 +812,7 @@
     <!-- Popover de Git (RF-19). Arrastrable por la cabecera y con botón de
          cierre propio (RF-33: se detectó al probar el flujo de clonado que no
          tenía ninguno de los dos, a diferencia de terminal/python). -->
-    <div id="git-popover" class="floating-panel floating-panel--git hidden" role="dialog" aria-modal="false">
+    <div id="git-popover" class="floating-panel floating-panel--git hidden" role="dialog" aria-label="Git" aria-modal="false">
       <div class="git-popover__header" id="git-popover-header">
         <span class="git-popover__title" id="git-popover-branch">master</span>
         <span class="git-popover__ab" id="git-popover-ab"></span>
@@ -840,7 +840,7 @@
         </div>
       </div>
       <p class="terminal__intro" data-i18n="terminal.intro"></p>
-      <div class="terminal__output" id="terminal-output"></div>
+      <div class="terminal__output" id="terminal-output" tabindex="0" role="region" data-i18n-label="terminal.outputLabel"></div>
       <input
         id="terminal-input"
         class="terminal__input"
@@ -879,13 +879,13 @@
         <div class="python-panel__output-header">
           <span data-i18n="python.output"></span>
         </div>
-        <pre id="python-stdout" class="python-panel__console"></pre>
+        <pre id="python-stdout" tabindex="0" role="region" data-i18n-label="python.outputLabel" class="python-panel__console"></pre>
         <div id="python-images" class="python-panel__images"></div>
       </div>
     </div>
 
     <!-- Galería de símbolos (Beta, ARCHITECTURE.md §7.7.4). -->
-    <div id="symbol-panel" class="floating-panel floating-panel--symbols hidden" role="dialog" aria-modal="false">
+    <div id="symbol-panel" class="floating-panel floating-panel--symbols hidden" role="dialog" data-i18n-label="toolbar.symbols" aria-modal="false">
       <input
         id="symbol-filter"
         class="picker__filter"
@@ -1091,9 +1091,9 @@
 
       <div class="diagram-editor__toolbar">
         <span class="diagram-editor__group-label" data-i18n="sequence.messageLabel"></span>
-        <select data-sequence="message-from" class="diagram-editor__input"></select>
+        <select data-sequence="message-from" data-i18n-label="sequence.from" class="diagram-editor__input"></select>
         <span aria-hidden="true">→</span>
-        <select data-sequence="message-to" class="diagram-editor__input"></select>
+        <select data-sequence="message-to" data-i18n-label="sequence.to" class="diagram-editor__input"></select>
         <input data-sequence="message-comment" type="text" class="diagram-editor__input diagram-editor__input--grow" data-i18n-placeholder="sequence.commentPlaceholder" />
         <label class="sequence-editor__checkbox">
           <input data-sequence="message-dashed" type="checkbox" />
@@ -1115,9 +1115,9 @@
 
       <div class="diagram-editor__toolbar">
         <input data-gantt="task-name" type="text" class="diagram-editor__input diagram-editor__input--grow" data-i18n-placeholder="gantt.taskPlaceholder" />
-        <input data-gantt="task-start" type="date" class="diagram-editor__input" />
+        <input data-gantt="task-start" data-i18n-label="gantt.start" type="date" class="diagram-editor__input" />
         <span aria-hidden="true">→</span>
-        <input data-gantt="task-end" type="date" class="diagram-editor__input" />
+        <input data-gantt="task-end" data-i18n-label="gantt.end" type="date" class="diagram-editor__input" />
         <button data-gantt="add-task" type="button" class="button button--compact button--ghost" data-i18n="sequence.add"></button>
       </div>
       <div class="sequence-editor__list" data-gantt="tasks"></div>
@@ -1162,7 +1162,7 @@
     </div>
 
     <!-- Desplegable de citas (Beta, ARCHITECTURE.md §7.7.4). -->
-    <div id="citation-panel" class="floating-panel floating-panel--picker hidden" role="dialog" aria-modal="false">
+    <div id="citation-panel" class="floating-panel floating-panel--picker hidden" role="dialog" data-i18n-label="toolbar.citation" aria-modal="false">
       <input
         id="citation-filter"
         class="picker__filter"
@@ -1175,7 +1175,7 @@
 
     <!-- Desplegable de imágenes del proyecto (RF-17): mismo componente que el
          de citas, con "Buscar una imagen…" como última opción. -->
-    <div id="image-panel" class="floating-panel floating-panel--picker hidden" role="dialog" aria-modal="false">
+    <div id="image-panel" class="floating-panel floating-panel--picker hidden" role="dialog" data-i18n-label="toolbar.figure" aria-modal="false">
       <input
         id="image-filter"
         class="picker__filter"
@@ -1268,7 +1268,7 @@
       </div>
       <div class="help__body">
         <nav class="help__nav" id="help-nav"></nav>
-        <div class="help__content" id="help-content"></div>
+        <div class="help__content" id="help-content" tabindex="0" role="region" data-i18n-label="help.contentLabel"></div>
       </div>
     </div>
 
@@ -1320,18 +1320,18 @@
           <select id="data-delimiter" class="form-row__input data__select"><option value=",">,</option><option value=";">;</option><option value="&#9;">Tab</option><option value="|">|</option></select>
         </label>
         <input id="data-filter" class="form-row__input data__filter" type="search" spellcheck="false" data-i18n-placeholder="data.filter" />
-        <select id="data-filter-column" class="form-row__input data__select"></select>
+        <select id="data-filter-column" data-i18n-label="data.filterColumn" class="form-row__input data__select"></select>
         <span class="data__count" id="data-count" aria-live="polite"></span>
       </div>
-      <div class="data__scroller" id="data-scroller">
+      <div class="data__scroller" id="data-scroller" tabindex="0" role="region" data-i18n-label="data.tableLabel">
         <table class="data__table"><thead id="data-head"></thead><tbody id="data-body"></tbody></table>
       </div>
       <div class="data__actions">
         <label class="data__option"><input type="checkbox" id="data-as-figure" /> <span data-i18n="data.asFigure"></span></label>
         <input id="data-caption" class="form-row__input data__small" type="text" data-i18n-placeholder="data.caption" />
         <input id="data-label" class="form-row__input data__small" type="text" spellcheck="false" data-i18n-placeholder="data.label" />
-        <button id="data-insert" class="button button--primary button--compact" type="button" data-i18n="data.insert" data-i18n-title="data.insertHint"></button>
-        <button id="data-copy-static" class="button button--compact" type="button" data-i18n="data.copyStatic" data-i18n-title="data.copyStaticHint"></button>
+        <button id="data-insert" class="button button--primary button--compact" type="button" data-i18n="data.insert" data-i18n-description="data.insertHint"></button>
+        <button id="data-copy-static" class="button button--compact" type="button" data-i18n="data.copyStatic" data-i18n-description="data.copyStaticHint"></button>
         <button id="data-ask-ai" class="button button--compact hidden" type="button" data-i18n="ai.askAboutData"></button>
       </div>
     </div>
@@ -1350,7 +1350,7 @@
           </div>
           <div class="docs__results" id="docs-results"></div>
         </div>
-        <article class="docs__content md" id="docs-content"></article>
+        <article class="docs__content md" id="docs-content" tabindex="0" data-i18n-label="docs.contentLabel"></article>
       </div>
     </div>
 

@@ -6,9 +6,27 @@
 // =============================================================================
 
 import { describe, expect, it, vi } from 'vitest';
-import { createProblemsPanel, groupProblems, parseCliDiagnostics } from './problemsPanel.js';
+import { t } from '../i18n/i18n.js';
+import { createProblemsPanel, groupProblems, parseCliDiagnostics, problemCountNodes } from './problemsPanel.js';
 
 const p = (level, file, line, message = 'm') => ({ level, file, line, column: 1, message, hints: [] });
+
+describe('problemCountNodes (RF-137)', () => {
+  const chip = (errors, warnings) => {
+    const node = document.createElement('button');
+    node.replaceChildren(...problemCountNodes(errors, warnings));
+    return node;
+  };
+  const spoken = (node) => [...node.childNodes].filter((n) => n.nodeType === 3 || n.getAttribute('aria-hidden') !== 'true').map((n) => n.textContent).join('');
+
+  it('se ve el símbolo y se oye la palabra', () => {
+    const node = chip(2, 1);
+    expect(node.textContent).toContain('✖ ');
+    expect(spoken(node)).toBe(`${t('problems.filterErrors')}: 2 · ${t('problems.filterWarnings')}: 1`);
+    expect(spoken(chip(0, 3))).toBe(`${t('problems.filterWarnings')}: 3`);
+    expect(chip(0, 0).childNodes).toHaveLength(0);
+  });
+});
 
 describe('groupProblems', () => {
   const problems = [p('warning', 'b.typ', 3), p('error', 'cap/uno.typ', 9), p('warning', 'cap/uno.typ', 2), p('error', 'cap/uno.typ', 1), p('warning', null, null)];

@@ -81,15 +81,16 @@ const SCREENS = [
   panel('documentación de Typst', 'docs-panel', `${click('btn-help')} await wait(200); ${click('btn-help-docs')} await wait(700);`),
   panel('servidor MCP', 'mcp-panel', menu('btn-tools-menu', 'btn-mcp-server')),
   panel('conectar una IA', 'ai-connect-panel', `${menu('btn-tools-menu', 'btn-ai-connect')} await wait(600);`),
-  panel('asistente de proyecto nuevo', 'wizard-dialog', menu('btn-file-menu', 'btn-new-blank-project')),
+  panel('asistente de proyecto nuevo', 'wizard-dialog', menu('btn-file-menu', 'btn-new-blank-project'), { focus: ['btn-file-menu', 'btn-new-blank-project'] }),
   panel('visor de datos', 'data-panel', menu('btn-tools-menu', 'btn-tools-data')),
   panel('historial de versiones', 'history-dialog', `const row = [...document.querySelectorAll('#project-tree *')].find((n) => n.childElementCount === 0 && n.textContent.trim() === 'main.typ');
     row.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, clientX: 60, clientY: 240 })); await wait(200);
     [...document.querySelectorAll('.tree-context-menu .menu-item')].find((n) => /istorial/.test(n.textContent)).click(); await wait(500);`),
   panel('cambios sin guardar', 'choice-dialog', `const editor = document.querySelector('.cm-content'); editor.focus(); document.execCommand('insertText', false, 'x'); await wait(200); ${menu('btn-file-menu', 'btn-close-project')}`, {
+    focus: ['btn-file-menu', 'btn-close-project', `const editor = document.querySelector('.cm-content'); editor.focus(); document.execCommand('insertText', false, 'x'); await wait(200);`, `document.querySelector('.cm-content').focus(); document.execCommand('undo');`],
     close: `[...document.querySelectorAll('#choice-actions button')][0].click(); await wait(100); document.querySelector('.cm-content').focus(); document.execCommand('undo');`,
   }),
-  panel('nuevo capítulo', 'chapter-dialog', menu('btn-file-menu', 'btn-new-chapter')),
+  panel('nuevo capítulo', 'chapter-dialog', menu('btn-file-menu', 'btn-new-chapter'), { focus: ['btn-file-menu', 'btn-new-chapter'] }),
   {
     name: 'asistente de IA con una propuesta por revisar',
     open: `${click('btn-ai-panel')} await wait(700);
@@ -102,7 +103,7 @@ const SCREENS = [
     root: '#ai-panel',
   },
   { name: 'lanzador', open: `${click('btn-close-project')} await wait(400); const discard = document.querySelector('#choice-actions .button--danger'); if (discard?.checkVisibility()) discard.click(); await wait(500);`, close: '', expect: `document.querySelector('.launcher__heading')?.checkVisibility()` },
-  panel('galería de plantillas', 'template-gallery-dialog', `${click('btn-launcher-new')} await wait(800);`),
+  panel('galería de plantillas', 'template-gallery-dialog', `${click('btn-launcher-new')} await wait(800);`, { focus: ['btn-launcher-new'] }),
 ];
 
 const failures = [];
@@ -122,14 +123,22 @@ const report = [];
 /** Un problema que no detecta axe entra en la misma lista que los demás. */
 const addFinding = (screen, rule, target, why) => found.set(`${screen} | ${rule} | ${target}`, { screen, rule, target, why, impact: 'serious', themes: THEMES });
 
-/** Diálogos modales del lanzador (la última pantalla abierta) y con qué control se abren. */
-const DIALOGS = [['galería de plantillas', 'btn-launcher-new', 'template-gallery-dialog']];
-
+/**
+ * `focus` en una pantalla: `[botón, elemento de su menú, antes, después]`. Con el
+ * teclado se abre el menú, se elige el elemento y, al cerrar, el foco tiene que
+ * volver al botón.
+ */
 /** Con el teclado: el foco entra, no se escapa con Tab, Escape cierra y vuelve a quien lo abrió (2.4.3, 2.1.2). */
-async function checkFocus(name, opener, dialog) {
+async function checkFocus(name, dialog, [opener, item, before, after]) {
   const inside = `document.getElementById('${dialog}').contains(document.activeElement)`;
+  if (before) await page.eval(before);
   await page.eval(`document.getElementById('${opener}').focus()`);
   await page.key('Enter', 'Enter', 13);
+  if (item) {
+    await page.sleep(100);
+    await page.eval(`document.getElementById('${item}').focus()`);
+    await page.key('Enter', 'Enter', 13);
+  }
   await page.sleep(700);
   if (!(await page.eval(`return ${inside}`))) addFinding(name, 'foco-no-entra', dialog, 'el foco se queda detrás al abrir');
   let escaped = false;
@@ -143,6 +152,7 @@ async function checkFocus(name, opener, dialog) {
   if (await page.eval(`return !document.getElementById('${dialog}').classList.contains('hidden')`)) addFinding(name, 'escape-no-cierra', dialog, 'Escape no cierra');
   if (!(await page.eval(`return document.activeElement?.id === '${opener}'`))) addFinding(name, 'foco-no-vuelve', dialog, 'al cerrar, el foco no vuelve al control que abrió');
   await page.eval(CLOSE_PANELS);
+  if (after) await page.eval(after);
 }
 
 /** A 320 px nada se sale por la derecha, salvo lo que tiene su propio desplazamiento (1.4.10). */
@@ -182,11 +192,9 @@ try {
     }
     await page.eval(screen.close);
     await page.sleep(100);
+    if (screen.focus) await checkFocus(screen.name, screen.root.slice(1), screen.focus);
   }
-  if (!only) {
-    for (const [name, open, dialog] of DIALOGS) await checkFocus(name, open, dialog);
-    await checkReflow();
-  }
+  if (!only) await checkReflow();
   const errors = page.errors();
   check('sin excepciones en la página', errors.length === 0, errors.slice(0, 3).join('\n'));
 } finally {

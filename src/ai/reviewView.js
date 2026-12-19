@@ -239,6 +239,7 @@ export function createReviewCard({ proposal, check, setPreview, apply, onDone, o
       });
       toggle.append(box, el('span', '', t('ai.hunkLine').replace('{n}', String(region.baseStart + 1))));
       const pre = el('pre', 'ai-hunk__diff');
+      pre.tabIndex = 0;
       for (const line of region.removed) pre.append(el('span', 'ai-hunk__del', `- ${line}\n`));
       for (const line of region.added) pre.append(el('span', 'ai-hunk__add', `+ ${line}\n`));
       hunk.append(toggle, pre);

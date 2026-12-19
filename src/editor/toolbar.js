@@ -9,6 +9,7 @@
 // contiene ninguna regla de qué marcado generar, solo pinta botones a partir
 // de la tabla de acciones y aplica la transacción que cada una calcula.
 
+import { labelWithText } from '../a11y/dialogs.js';
 import { t } from '../i18n/i18n.js';
 import { TOOLBAR_ACTIONS, isInsideMath } from './toolbarActions.js';
 
@@ -90,7 +91,7 @@ export function createToolbar({ containerEl, getView, specialHandlers = {} }) {
       if (!button) continue;
       const label = t(action.i18nKey);
       button.title = action.shortcut ? `${label} (${formatShortcut(action.shortcut)})` : label;
-      button.setAttribute('aria-label', label);
+      button.setAttribute('aria-label', labelWithText(label, action.glyph));
     }
   }
 

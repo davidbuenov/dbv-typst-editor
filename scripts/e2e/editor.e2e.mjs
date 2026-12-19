@@ -91,6 +91,17 @@ try {
   await page.eval(`document.querySelector('#choice-actions button').click(); await wait(200);`);
   check('cancelar no cierra nada', (await destroyed()) === 1);
 
+  // RF-137: tres tamaños, cada uno en su sitio.
+  const zooms = () => page.eval(`return window.__calls.filter(([cmd]) => cmd === 'plugin:webview|set_webview_zoom').map(([, args]) => args.value)`);
+  await page.eval(`document.querySelector('.cm-content').focus()`);
+  await page.key('+', 'NumpadAdd', 107, 2);
+  check('Ctrl++ en el editor no amplía la interfaz', (await zooms()).length === 0);
+  await page.eval(`document.getElementById('btn-file-menu').focus()`);
+  await page.key('+', 'NumpadAdd', 107, 2);
+  await page.sleep(100);
+  await page.eval(`document.getElementById('btn-preferences-menu').click(); await wait(80); document.getElementById('pref-zoom-in').click(); await wait(80);`);
+  check('fuera de él, y desde Preferencias, sí', JSON.stringify(await zooms()) === '[1.1,1.25]' && (await page.eval(`return document.getElementById('ui-zoom-value').textContent`)) === '(125 %)', JSON.stringify(await zooms()));
+
   const errors = page.errors();
   check('sin excepciones en la página', errors.length === 0, errors.slice(0, 3).join('\n'));
 } finally {

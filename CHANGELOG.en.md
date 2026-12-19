@@ -29,6 +29,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   - If an agent replies with an error from its service, it is explained and "Continue" is offered. If it keeps working after closing its turn, the application shows it and lets you stop it; if it ignores "Stop", its process is closed.
 - **The model an agent is really using (RF-135).** If it does not accept the chosen one, the conversation says so and the panel shows the one in use.
 - **Attach images and documents to the AI (RF-136).** With 📎 or `Ctrl+V` in its text box, from any folder: PNG, JPG and WebP up to 10 MB and text up to 256 KB. You see them before sending, can remove them, and they last for one message. A model without vision only gets the name and path, and you are told.
+- **Interface size** (RF-137): `Ctrl` `+`/`-`/`0` (`Cmd` on macOS) makes the whole window larger or smaller, from 80 to 200 %, and the size is remembered. It is also in Preferences. With the cursor in the editor those keys still change its font size, and with the pointer or the focus on the preview, its zoom; elsewhere in the window they used to do nothing.
 
 ### Changed
 

@@ -474,3 +474,12 @@ export const acpStop = () => call('acp_stop');
 export const acpSnapshot = (root) => call('acp_snapshot', { root });
 /** Ficheros que cambiaron en disco desde el punto de restauración. */
 export const acpChanges = () => call('acp_changes');
+
+/**
+ * RF-137: amplía la ventana entera. `factor` 1 es el tamaño normal.
+ * @param {number} factor
+ * @returns {Promise<Result<void>>}
+ */
+export function setUiZoom(factor) {
+  return call('plugin:webview|set_webview_zoom', { label: 'main', value: factor });
+}

@@ -39,6 +39,7 @@ import { shouldClosePanelsOnEscape } from './editor/editor.js';
 import { createPreview } from './preview/preview.js';
 import { createTerminal } from './terminal/terminal.js';
 import { createPythonRunnerPanel } from './panels/pythonRunnerPanel.js';
+import { createUiZoom, physicalPerCssPixel } from './app/uiZoom.js';
 import { manageDialogs } from './a11y/dialogs.js';
 import { createDiffModal } from './editor/diffModal.js';
 import { createGitManager } from './app/gitManager.js';
@@ -102,6 +103,7 @@ import {
   docsPage,
   docsSearch,
   openExternalUrl,
+  setUiZoom,
 } from './services/backend.js';
 import { createChoiceDialog } from './ui/choiceDialog.js';
 import { countProblems, toProblemList } from './editor/diagnosticsModel.js';
@@ -330,7 +332,7 @@ function wireImageDrop(workspace, editorHostEl, notify, getExtensions, isOverTre
     }
 
     const rect = editorHostEl?.getBoundingClientRect() ?? null;
-    const { insert } = decideImageDrop(position, rect, window.devicePixelRatio);
+    const { insert } = decideImageDrop(position, rect, physicalPerCssPixel());
     handleDrop(imagePath, insert);
   });
 }
@@ -890,7 +892,7 @@ async function bootstrap() {
 
   // Punto de una soltada nativa (píxeles físicos) → ¿cae sobre el árbol?
   const treeDropPoint = (position) => {
-    const ratio = window.devicePixelRatio || 1;
+    const ratio = physicalPerCssPixel();
     return { x: position.x / ratio, y: position.y / ratio };
   };
   const isOverTree = (position) => {
@@ -1493,6 +1495,18 @@ async function bootstrap() {
   document.addEventListener('dbv-lang-changed', () => {
     if (!el('font-panel').classList.contains('hidden')) fontDialog.render();
   });
+  // RF-137: tamaño de toda la interfaz.
+  const uiZoom = createUiZoom({
+    applyZoom: setUiZoom,
+    onChange: (percent) => {
+      el('ui-zoom-value').textContent = `(${percent} %)`;
+    },
+    onError: (reason) => toast.show(t('prefs.zoomFailed').replace('{reason}', reason), 'error'),
+  });
+  uiZoom.restore();
+  el('pref-zoom-in').addEventListener('click', () => uiZoom.step(1));
+  el('pref-zoom-out').addEventListener('click', () => uiZoom.step(-1));
+  el('pref-zoom-reset').addEventListener('click', uiZoom.reset);
   const prefCheckboxes = {
     showHiddenFiles: el('pref-show-hidden'),
     showLineNumbers: el('pref-line-numbers'),
@@ -2310,12 +2324,16 @@ async function bootstrap() {
     if (inEditor) {
       if (direction === 0) resetEditorFont();
       else stepEditorFont(direction);
-    } else if (pointerOverPreview) {
+    } else if (pointerOverPreview || previewPagesEl.contains(document.activeElement)) {
       if (direction === 0) preview.zoomReset();
       else if (direction > 0) preview.zoomIn();
       else preview.zoomOut();
+    } else if (direction === 0) {
+      // Ni el editor ni la vista previa: toda la interfaz (RF-137, que cambia el criterio 5).
+      uiZoom.reset();
+    } else {
+      uiZoom.step(direction);
     }
-    // Ni el editor ni la vista previa: no hace nada perceptible (criterio 5).
   });
 
   function wheelDirection(event) {

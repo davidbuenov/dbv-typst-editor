@@ -152,6 +152,12 @@ export const APP_SHORTCUTS = [
   },
 
   // Ventana.
+  {
+    id: 'uiZoom',
+    scope: 'app',
+    display: { es: 'Ctrl/Cmd + +/−/0', en: 'Ctrl/Cmd + +/−/0' },
+    label: { es: 'Tamaño de toda la interfaz (fuera del editor y de la vista previa)', en: 'Size of the whole interface (outside the editor and the preview)' },
+  },
   { id: 'closePanel', scope: 'app', key: 'Escape', label: { es: 'Cerrar el panel abierto', en: 'Close the open panel' } },
 
   // Documento suelto (RF-106). En macOS lo atiende el menú nativo.

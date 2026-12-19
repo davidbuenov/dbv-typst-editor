@@ -29,6 +29,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   - Si un agente responde con el error de su servicio, se explica y se ofrece «Continuar». Si sigue trabajando tras cerrar el turno, la aplicación lo muestra y deja detenerlo; si no hace caso a «Detener», se cierra su proceso.
 - **El modelo que usa de verdad un agente (RF-135).** Si no acepta el elegido, la conversación lo dice y el panel muestra el que está usando.
 - **Adjuntar imágenes y documentos a la IA (RF-136).** Con 📎 o `Ctrl+V` en su cuadro, desde cualquier carpeta: PNG, JPG y WebP de hasta 10 MB y texto de hasta 256 KB. Se ven antes de enviar, se pueden quitar y valen para un solo mensaje. Un modelo sin visión recibe solo el nombre y la ruta, y se avisa.
+- **Tamaño de la interfaz** (RF-137): `Ctrl` `+`/`-`/`0` (`Cmd` en macOS) amplía o reduce toda la ventana, del 80 al 200 %, y el tamaño se recuerda. También está en Preferencias. Con el cursor en el editor, esas teclas siguen cambiando su letra, y con el ratón o el foco en la vista previa, su zoom; antes, en el resto de la ventana no hacían nada.
 
 ### Changed
 

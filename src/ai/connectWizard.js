@@ -13,6 +13,7 @@
 // conexión, el campo queda vacío y «sin cambios» conserva la guardada.
 
 import { getLanguage, t } from './i18nBridge.js';
+import { agentModelLabel, findAgentModel, isModelRefused } from './agentModels.js';
 import { adviceMessages, createModelInfoLookup } from './modelAdvice.js';
 import { DEFAULT_CONTEXT_TOKENS, reasoningControl } from './modelFit.js';
 
@@ -25,6 +26,8 @@ export const INSTALL_LINKS = {
   gemini: 'https://github.com/google-gemini/gemini-cli',
   codex: 'https://github.com/openai/codex',
   copilot: 'https://docs.github.com/en/copilot/how-tos/copilot-cli/set-up-copilot-cli/install-copilot-cli',
+  cursor: 'https://cursor.com/cli',
+  opencode: 'https://opencode.ai/docs/',
   node: 'https://nodejs.org',
 };
 
@@ -43,41 +46,23 @@ export function defaultName(provider, model) {
 }
 
 const DEFAULT_AGENT_LABELS = {
-  antigravity: 'Gemini 4 Argon',
-  agy: 'Gemini 4 Argon',
+  antigravity: 'Antigravity',
+  agy: 'Antigravity',
   claude: 'Claude Sonnet 5.5',
   codex: 'GPT-6-Luna',
   gemini: 'Gemini 3.8 Pro',
   copilot: 'Claude Sonnet 5.5',
 };
 
-/** Modelo concreto por defecto de cada agente CLI cuando la conexión aún guarda el id genérico. */
+/**
+ * Modelo concreto por defecto de cada agente CLI cuando la conexión aún guarda el id genérico. Antigravity no lleva:
+ * retira modelos a menudo, así que sin elegir uno usa el suyo.
+ */
 export const DEFAULT_AGENT_MODELS = {
-  antigravity: 'gemini-4-argon',
-  agy: 'gemini-4-argon',
   claude: 'claude-sonnet-5-5',
   codex: 'gpt-6-luna',
   gemini: 'gemini-4-argon',
   copilot: 'claude-sonnet-5-5',
-};
-
-const KNOWN_MODEL_LABELS = {
-  'gemini-4-argon': 'Gemini 4 Argon',
-  'gemini-3.8-flash': 'Gemini 3.8 Flash',
-  'gemini-3.8-pro': 'Gemini 3.8 Pro',
-  'gemini-3.8-flash-lite': 'Gemini 3.8 Flash Lite',
-  'claude-opus-5-5': 'Claude Opus 5.5',
-  'claude-sonnet-5-5': 'Claude Sonnet 5.5',
-  'claude-fable-5-1': 'Claude Fable 5.1',
-  'claude-haiku-5-5': 'Claude Haiku 5.5',
-  'claude-haiku-4-5': 'Claude Haiku 4.5',
-  'claude-sonnet-5': 'Claude Sonnet 5',
-  'claude-opus-5': 'Claude Opus 5',
-  'claude-fable-5': 'Claude Fable 5',
-  'gpt-6-luna': 'GPT-6-Luna',
-  'gpt-5.6-terra': 'GPT-5.6-Terra',
-  'gpt-5.6-luna': 'GPT-5.6-Luna',
-  'gpt-oss-120b': 'GPT-OSS 120B',
 };
 
 const EFFORT_SHORT_LABELS = {
@@ -129,7 +114,7 @@ export function normalizeAgentModels(rawList, fallbackId = 'default') {
 
 function isGenericOrCorruptedModel(modelId, agentKey) {
   if (!modelId) return true;
-  if (modelId === agentKey || ['antigravity', 'agy', 'claude', 'codex', 'gemini', 'copilot', 'claude-sonnet', 'default'].includes(modelId)) {
+  if (modelId === agentKey || ['antigravity', 'agy', 'claude', 'codex', 'gemini', 'copilot', 'cursor', 'opencode', 'claude-sonnet', 'default'].includes(modelId)) {
     return true;
   }
   if (modelId.includes('|') || modelId.includes('**') || modelId.length > 64) {
@@ -152,22 +137,34 @@ export function resolveAgentModel(agentKey, rawModel) {
 }
 
 /**
+ * ¿El modelo guardado ya no se puede usar? O no está en la lista del agente, o el agente lo rechazó en una sesión. Sin
+ * lista (la CLI no contestó y solo hay un relleno con el id del agente) no se afirma nada.
+ */
+function isModelGone(agentKey, rawModel, models) {
+  if (isGenericOrCorruptedModel(rawModel, agentKey)) return false;
+  const listed = Array.isArray(models) && models.length > 0 && !(models.length === 1 && models[0].id === agentKey);
+  return isModelRefused(agentKey, rawModel) || (listed && !findAgentModel(models, rawModel));
+}
+
+/**
  * Formatea el resumen estilo Visual Studio (`"Gemini 4 Argon Medium"`, `"Claude Sonnet 5.5 Medium"`).
  */
 export function formatAgentSummary(connection, agentKey, models = null) {
   const rawModel = connection?.model || '';
   let matched = null;
   if (Array.isArray(models) && models.length > 0) {
-    matched = models.find((m) => m.id === rawModel || rawModel.startsWith(`${m.id}-`)) || models[0];
+    matched = findAgentModel(models, rawModel) ?? (isGenericOrCorruptedModel(rawModel, agentKey) ? models[0] : null);
   }
   let modelLabel = matched?.label;
   if (!modelLabel) {
     if (isGenericOrCorruptedModel(rawModel, agentKey)) {
       modelLabel = DEFAULT_AGENT_LABELS[agentKey] || agentKey;
     } else {
-      modelLabel = KNOWN_MODEL_LABELS[rawModel] || rawModel;
+      modelLabel = agentModelLabel(rawModel);
     }
   }
+  // Nunca se enseña otro modelo en su lugar: si el guardado ya no existe, se dice.
+  if (isModelGone(agentKey, rawModel, models)) return t('ai.agentModelGone').replace('{model}', modelLabel);
   const rawEffort = connection?.reasoningEffort
     || (connection?.reasoning === false ? 'off' : matched?.defaultEffort || 'medium');
   const effortLabel = EFFORT_SHORT_LABELS[rawEffort] || EFFORT_SHORT_LABELS.medium;
@@ -327,6 +324,7 @@ export function createConnectWizard({ host, backend, onChanged, onAgent, notify 
       notify(t('ai.agentModelsRefreshed'));
     }, 'button button--compact button--ghost ai-agent-refresh');
     refreshBtn.title = t('ai.agentRefreshModels');
+    refreshBtn.setAttribute('aria-label', t('ai.agentRefreshModels'));
 
     modelControl.append(modelSelect, refreshBtn);
     rowModel.append(labelModel, modelControl);
@@ -360,11 +358,23 @@ export function createConnectWizard({ host, backend, onChanged, onAgent, notify 
     function populateModelAndEffort(models) {
       currentModels = models;
       modelSelect.replaceChildren();
-      const matched = models.find((m) => m.id === connection.model || (connection.model && connection.model.startsWith(`${m.id}-`))) || models[0];
+      const known = findAgentModel(models, connection.model);
+      const keep = !known && !isGenericOrCorruptedModel(connection.model, agentKey);
+      const matched = known ?? (keep ? null : models[0]);
+      // El modelo guardado que ya no está en la lista se enseña como tal, no se cambia por el primero.
+      if (keep) {
+        const gone = isModelGone(agentKey, connection.model, models);
+        const label = agentModelLabel(connection.model);
+        const opt = new Option(gone ? t('ai.agentModelGone').replace('{model}', label) : label, connection.model, true, true);
+        opt.disabled = gone;
+        modelSelect.append(opt);
+      }
       for (const m of models) {
         const opt = document.createElement('option');
         opt.value = m.id;
-        opt.textContent = m.label;
+        const refused = isModelRefused(agentKey, m.id);
+        opt.textContent = refused ? t('ai.agentModelRefused').replace('{model}', m.label) : m.label;
+        opt.disabled = refused;
         if (matched && m.id === matched.id) {
           opt.selected = true;
         }
@@ -375,7 +385,7 @@ export function createConnectWizard({ host, backend, onChanged, onAgent, notify 
     }
 
     modelSelect.addEventListener('change', () => {
-      const selected = currentModels.find((m) => m.id === modelSelect.value) || currentModels[0];
+      const selected = findAgentModel(currentModels, modelSelect.value) ?? currentModels[0];
       populateEffortOptions(selected, reasoningSelect.value);
     });
 
@@ -479,6 +489,7 @@ export function createConnectWizard({ host, backend, onChanged, onAgent, notify 
           if (conn) {
             const gearBtn = button('⚙️', () => toggleAgentSettings(item, conn, agentKey), 'button button--compact button--ghost ai-agent-gear');
             gearBtn.title = t('ai.agentSettings');
+            gearBtn.setAttribute('aria-label', `${t('ai.agentSettings')}: ${conn.name || agentKey}`);
             item.append(gearBtn);
           }
         } else if (onAgent) {
@@ -524,6 +535,12 @@ export function createConnectWizard({ host, backend, onChanged, onAgent, notify 
     // Otros agentes estándar
     for (const tool of detection.tools.filter((x) => ['claude', 'gemini', 'codex', 'copilot'].includes(x.name))) {
       appendAgentItem(tool, tool.name, t(`ai.agent.${tool.name}`));
+    }
+    // Cursor (`agent acp`, antes `cursor-agent`) y OpenCode (`opencode acp`), con los comandos que usa el Unreal Assistant de UE 5.9.
+    if (detection.tools.length > 0) {
+      const cursor = detection.tools.find((x) => ['cursor-agent', 'agent'].includes(x.name) && x.path) ?? detection.tools.find((x) => x.name === 'agent');
+      appendAgentItem(cursor ? { ...cursor, name: 'cursor' } : null, 'cursor', t('ai.agent.cursor'));
+      appendAgentItem(detection.tools.find((x) => x.name === 'opencode') ?? null, 'opencode', t('ai.agent.opencode'));
     }
     if (detection.tools.length > 0) {
       agentCard.append(agentList);
@@ -576,7 +593,10 @@ export function createConnectWizard({ host, backend, onChanged, onAgent, notify 
         }
       });
       const provider = providers.find((p) => p.provider === connection.provider);
-      
+      // Con varias conexiones, cada control dice de cuál es.
+      const which = connection.name || connection.id;
+      radio.setAttribute('aria-label', `${t('ai.makeActive')}: ${which}`);
+
       // Badge semántico de categoría
       let badgeClass = 'ai-badge--local';
       let badgeText = t('ai.badge.local');
@@ -604,21 +624,24 @@ export function createConnectWizard({ host, backend, onChanged, onAgent, notify 
       if (connection.provider === 'agent') {
         const gearBtn = button('⚙️', () => toggleAgentSettings(item, connection, agentKey), 'button button--compact button--ghost ai-agent-gear');
         gearBtn.title = t('ai.agentSettings');
+        gearBtn.setAttribute('aria-label', `${t('ai.agentSettings')}: ${which}`);
         item.append(gearBtn);
       } else {
-        item.append(button(t('ai.edit'), () => openForm(form, connection), 'button button--compact button--ghost'));
+        const editBtn = button(t('ai.edit'), () => openForm(form, connection), 'button button--compact button--ghost');
+        editBtn.setAttribute('aria-label', `${t('ai.edit')}: ${which}`);
+        item.append(editBtn);
       }
-      item.append(
-        button(t('ai.delete'), async () => {
-          const deleted = await backend.aiDeleteConnection(connection.id);
-          if (deleted.ok) {
-            file = deleted.value;
-            onChanged(file);
-            renderConnections(section, form);
-            if (detectedSection && formSection) renderDetection(detectedSection, formSection);
-          } else notify(deleted.error.message, 'error');
-        }, 'button button--compact button--ghost'),
-      );
+      const deleteBtn = button(t('ai.delete'), async () => {
+        const deleted = await backend.aiDeleteConnection(connection.id);
+        if (deleted.ok) {
+          file = deleted.value;
+          onChanged(file);
+          renderConnections(section, form);
+          if (detectedSection && formSection) renderDetection(detectedSection, formSection);
+        } else notify(deleted.error.message, 'error');
+      }, 'button button--compact button--ghost');
+      deleteBtn.setAttribute('aria-label', `${t('ai.delete')}: ${which}`);
+      item.append(deleteBtn);
       list.append(item);
     }
     section.append(list);

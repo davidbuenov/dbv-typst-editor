@@ -7,11 +7,11 @@
 // @vitest-environment jsdom
 
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { registerTranslations } from './i18nBridge.js';
-import { AI_TRANSLATIONS } from './translations.js';
-import { GUIDE } from './guideContent.js';
-import { GUIDE_SECTIONS, guideText, openGuide, renderGuide } from './guide.js';
-import { parseBlocks, renderMarkdown, slugify } from './markdown.js';
+import { registerTranslations } from '../../src/ai/i18nBridge.js';
+import { AI_TRANSLATIONS } from '../../src/ai/translations.js';
+import { GUIDE } from '../../src/ai/guideContent.js';
+import { GUIDE_SECTIONS, guideText, openGuide, renderGuide } from '../../src/ai/guide.js';
+import { parseBlocks, renderMarkdown, slugify } from '../../src/ai/markdown.js';
 
 registerTranslations(AI_TRANSLATIONS);
 

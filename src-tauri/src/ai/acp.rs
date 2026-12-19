@@ -33,12 +33,9 @@ use serde_json::{json, Value};
 use tauri::{AppHandle, Emitter, State};
 use tokio::sync::oneshot;
 
-use super::detect::{launcher, which};
+use super::detect::which;
+use super::files::{is_skipped_dir, is_text_document};
 use super::AiError;
-
-fn is_skipped_dir(name: &str) -> bool {
-    name.starts_with('.') || matches!(name, "node_modules" | "target" | "dist" | "build")
-}
 
 /// Paquetes de npm de los adaptadores ACP (los del registro ACP, comprobados el 2026-10-29: el de Codex
 /// se mudó de `@zed-industries/codex-acp`, parado en la 0.16.0, a `@agentclientprotocol/codex-acp`).
@@ -96,6 +93,13 @@ pub fn agent_command(spec: &AgentSpec) -> Result<(PathBuf, Vec<String>), AiError
             if cfg!(target_os = "linux") { vec!["--uid=".into()] } else { Vec::new() },
         ),
         "copilot" => (need("copilot")?, vec!["--acp".into()]),
+        // Cursor y OpenCode, con los comandos que usa el Unreal Assistant de UE 5.9: `agent acp` (la CLI de Cursor
+        // se llamaba `cursor-agent` y se renombró a `agent`) y `opencode acp`.
+        "cursor" => (
+            which("cursor-agent").or_else(|| which("agent")).ok_or_else(|| AiError::Config("no se encuentra la CLI de Cursor («agent» o «cursor-agent») en el PATH".into()))?,
+            vec!["acp".into()],
+        ),
+        "opencode" => (need("opencode")?, vec!["acp".into()]),
         other => return Err(AiError::Config(format!("agente desconocido: {other}"))),
     };
 
@@ -105,7 +109,7 @@ pub fn agent_command(spec: &AgentSpec) -> Result<(PathBuf, Vec<String>), AiError
         "claude" => {
             // @agentclientprotocol/claude-agent-acp recibe el modelo y el esfuerzo por variable de entorno y session/set_config_option.
         }
-        "codex" | "antigravity" | "agy" => {
+        "codex" | "antigravity" | "agy" | "cursor" | "opencode" => {
             // Sin flags: un flag desconocido hace que el adaptador imprima la ayuda y termine. El modelo
             // llega por entorno (`agent_env`) y por `session/set_config_option`.
         }
@@ -117,9 +121,8 @@ pub fn agent_command(spec: &AgentSpec) -> Result<(PathBuf, Vec<String>), AiError
         }
     }
 
-    let (program, mut prefix) = launcher(&program);
-    prefix.extend(args);
-    Ok((program, prefix))
+    // Un `.cmd` (como `npx.cmd`) se lanza por su ruta: `Command` ya lo pasa por `cmd.exe` con las comillas bien puestas.
+    Ok((program, args))
 }
 
 fn resolve_clean_model(spec: &AgentSpec) -> Option<&str> {
@@ -364,7 +367,9 @@ async fn await_response(receiver: oneshot::Receiver<Result<Value, Value>>) -> Re
     match receiver.await {
         Ok(Ok(value)) => Ok(value),
         Ok(Err(error)) => {
-            let detail = error.get("data").and_then(|d| d.get("details")).and_then(Value::as_str);
+            let detail = error.get("data")
+                .and_then(|d| d.get("details"))
+                .and_then(Value::as_str);
             let msg = match (error["message"].as_str(), detail) {
                 (Some(m), Some(d)) => format!("{m}: {d}"),
                 (Some(m), None) => m.to_string(),
@@ -432,12 +437,6 @@ pub fn acp_stop(state: State<'_, AcpState>) {
     *lock(&state.snapshot) = None;
 }
 
-/// Indica si hay un agente ACP vivo ahora mismo.
-#[tauri::command]
-pub fn acp_running(state: State<'_, AcpState>) -> bool {
-    lock(&state.running).is_some()
-}
-
 // ---------------------------------------------------------------------------
 // Punto de restauración por turno
 // ---------------------------------------------------------------------------
@@ -474,7 +473,7 @@ pub fn snapshot_dir(root: &Path) -> Snapshot {
         if visited >= SNAPSHOT_MAX_ENTRIES {
             break;
         }
-        if !entry.file_type().is_file() {
+        if !entry.file_type().is_file() || !is_text_document(entry.path()) {
             continue;
         }
         let Ok(relative) = entry.path().strip_prefix(root) else { continue };
@@ -558,26 +557,29 @@ mod tests {
     #[test]
     fn el_punto_de_restauracion_detecta_cambios_creaciones_y_borrados() {
         let dir = tempfile::tempdir().unwrap();
-        std::fs::write(dir.path().join("main.typ"), "= Hola").unwrap();
-        std::fs::write(dir.path().join("viejo.typ"), "x").unwrap();
+        std::fs::write(dir.path().join("main.md"), "# Hola").unwrap();
+        std::fs::write(dir.path().join("viejo.md"), "x").unwrap();
         std::fs::create_dir(dir.path().join(".git")).unwrap();
         std::fs::write(dir.path().join(".git").join("HEAD"), "ref").unwrap();
+        std::fs::write(dir.path().join("raro.md"), [0u8, 1, 2, 0]).unwrap();
+        // Solo se vigilan los documentos de texto: una imagen ni consta.
         std::fs::write(dir.path().join("foto.png"), [0u8, 1, 2, 0]).unwrap();
         let before = snapshot_dir(dir.path());
-        assert_eq!(before.len(), 3, "sin .git: {before:?}");
-        assert_eq!(before["foto.png"], None, "un binario consta, sin contenido");
+        assert_eq!(before.len(), 3, "sin .git ni imágenes: {before:?}");
+        assert_eq!(before["raro.md"], None, "un .md binario consta, sin contenido");
+        assert!(!before.contains_key("foto.png"));
 
-        std::fs::write(dir.path().join("main.typ"), "= Hola mundo").unwrap();
-        std::fs::remove_file(dir.path().join("viejo.typ")).unwrap();
+        std::fs::write(dir.path().join("main.md"), "# Hola mundo").unwrap();
+        std::fs::remove_file(dir.path().join("viejo.md")).unwrap();
         std::fs::create_dir(dir.path().join("caps")).unwrap();
-        std::fs::write(dir.path().join("caps").join("uno.typ"), "= Uno").unwrap();
+        std::fs::write(dir.path().join("caps").join("uno.md"), "# Uno").unwrap();
         let changes = diff_snapshots(&before, &snapshot_dir(dir.path()));
         assert_eq!(
             changes,
             vec![
-                DiskChange { path: "caps/uno.typ".into(), before: None, after: Some("= Uno".into()) },
-                DiskChange { path: "main.typ".into(), before: Some("= Hola".into()), after: Some("= Hola mundo".into()) },
-                DiskChange { path: "viejo.typ".into(), before: Some("x".into()), after: None },
+                DiskChange { path: "caps/uno.md".into(), before: None, after: Some("# Uno".into()) },
+                DiskChange { path: "main.md".into(), before: Some("# Hola".into()), after: Some("# Hola mundo".into()) },
+                DiskChange { path: "viejo.md".into(), before: Some("x".into()), after: None },
             ]
         );
     }
@@ -598,6 +600,24 @@ mod tests {
         assert!(agent_command(&AgentSpec::new("nada")).is_err());
         // No existe el agente «custom» con una orden libre: es ejecución arbitraria por IPC.
         assert!(agent_command(&AgentSpec::new("custom")).is_err());
+    }
+
+    /// Cursor (`agent acp` o `cursor-agent acp`) y OpenCode (`opencode acp`), como en el Unreal Assistant de UE 5.9:
+    /// sin `--model` (el modelo lo elige su propia CLI); si no están instalados, el error dice cuál falta.
+    #[test]
+    fn cursor_y_opencode_se_lanzan_con_acp_y_sin_flags_de_modelo() {
+        for (id, missing) in [("cursor", "Cursor"), ("opencode", "opencode")] {
+            let spec = AgentSpec { id: id.into(), model: Some(id.into()), reasoning_effort: Some("high".into()) };
+            match agent_command(&spec) {
+                Ok((_bin, args)) => {
+                    assert_eq!(args.last().map(String::as_str), Some("acp"), "{id}: {args:?}");
+                    assert!(!args.iter().any(|a| a == "--model" || a == id), "{id}: {args:?}");
+                }
+                Err(error) => assert!(error.to_string().contains(missing), "{id}: {error}"),
+            }
+            assert!(agent_env(&spec).is_empty(), "{id}: sin variables propias");
+        }
+        assert!(crate::ai::detect::TOOLS.contains(&"opencode") && crate::ai::detect::TOOLS.contains(&"agent") && crate::ai::detect::TOOLS.contains(&"cursor-agent"));
     }
 
     #[test]
@@ -675,7 +695,7 @@ mod tests {
         };
         let script = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests").join("fixtures").join("fake-acp-agent.mjs");
         let dir = tempfile::tempdir().unwrap();
-        std::fs::write(dir.path().join("main.typ"), "= Hola").unwrap();
+        std::fs::write(dir.path().join("main.md"), "# Hola").unwrap();
         let (tx, rx) = std::sync::mpsc::channel::<(String, Value)>();
         let sink: Sink = Arc::new(move |event, payload| {
             let _ = tx.send((event.to_string(), payload));
@@ -697,14 +717,14 @@ mod tests {
         // Luego lee un fichero a través del cliente.
         let (_, read) = rx.recv_timeout(std::time::Duration::from_secs(20)).unwrap();
         assert_eq!(read["method"], "fs/read_text_file");
-        write_line(&running.stdin, &response_message(read["id"].clone(), Some(json!({ "content": "= Hola" })), None)).unwrap();
+        write_line(&running.stdin, &response_message(read["id"].clone(), Some(json!({ "content": "# Hola" })), None)).unwrap();
         let (_, update) = rx.recv_timeout(std::time::Duration::from_secs(20)).unwrap();
         assert_eq!(update["kind"], "notification");
         let done = runtime.block_on(await_response(prompt)).unwrap();
         assert_eq!(done["stopReason"], "end_turn");
         // Lo que escribió por su cuenta aparece frente al punto de restauración.
         let changes = diff_snapshots(&before, &snapshot_dir(dir.path()));
-        assert_eq!(changes, vec![DiskChange { path: "main.typ".into(), before: Some("= Hola".into()), after: Some("= Hola, agente".into()) }]);
+        assert_eq!(changes, vec![DiskChange { path: "main.md".into(), before: Some("# Hola".into()), after: Some("# Hola, agente".into()) }]);
         drop(running);
     }
 

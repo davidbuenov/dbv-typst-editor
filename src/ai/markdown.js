@@ -234,9 +234,12 @@ export function parseBlocks(markdown) {
 }
 
 function renderBlocks(blocks, parent, options) {
+  // Las IA empiezan a menudo por `###`: se baja de nivel de uno en uno para no saltarse encabezados.
+  let heading = 2;
   for (const block of blocks) {
     if (block.type === 'heading') {
-      const node = el(`h${Math.min(6, block.level + 1)}`, 'md-heading');
+      heading = Math.min(6, block.level + 1, heading + 1);
+      const node = el(`h${heading}`, 'md-heading');
       node.dataset.anchor = block.anchor ?? slugify(block.text);
       appendInline(node, block.text, options);
       parent.append(node);
@@ -247,6 +250,7 @@ function renderBlocks(blocks, parent, options) {
     } else if (block.type === 'code') {
       const wrap = el('div', 'md-codeblock');
       const pre = el('pre');
+      pre.tabIndex = 0; // se desplaza en horizontal: así se llega con el teclado
       const code = el('code', block.lang ? `language-${block.lang.replace(/[^\w-]/g, '')}` : '', block.text);
       pre.append(code);
       wrap.append(pre);

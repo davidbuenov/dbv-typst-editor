@@ -256,15 +256,11 @@ pub fn ai_cancel(state: State<'_, AiState>, request_id: String) {
     }
 }
 
-/// Errores y avisos que tendría el proyecto con `files` sustituidos (RF-93.3).
+/// Problemas que tendría la carpeta con `files` sustituidos. Barato, pero toca el
+/// disco para comprobar enlaces: fuera del hilo de la interfaz.
 #[tauri::command]
-pub async fn ai_check_proposal(state: State<'_, AiState>, root: String, main: String, files: Vec<FileContent>) -> Result<check::CheckOutcome, AiError> {
-    // La compilación es pesada: fuera del hilo de la interfaz, con el mundo de
-    // comprobación compartido (`Arc`).
-    let worlds = state.checks.clone();
-    tauri::async_runtime::spawn_blocking(move || check::check(&worlds, &root, &main, &files))
-        .await
-        .map_err(|error| AiError::Server(error.to_string()))?
+pub async fn ai_check_proposal(root: String, files: Vec<FileContent>) -> Result<check::CheckOutcome, AiError> {
+    tauri::async_runtime::spawn_blocking(move || check::check(&root, &files)).await.map_err(|error| AiError::Server(error.to_string()))?
 }
 
 /// Estado de la IA del proyecto (conversaciones, avisos de nube aceptados).
@@ -276,12 +272,6 @@ pub fn ai_project_state_load(app: AppHandle, root: String) -> Result<Value, AiEr
 #[tauri::command]
 pub fn ai_project_state_save(app: AppHandle, root: String, value: Value) -> Result<(), AiError> {
     store::save(&data_dir(&app)?, &root, &value)
-}
-
-/// Libera el mundo de comprobación (al cerrar el proyecto).
-#[tauri::command]
-pub fn ai_release(state: State<'_, AiState>) {
-    state.checks.release();
 }
 
 #[cfg(test)]

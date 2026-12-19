@@ -413,7 +413,7 @@ export const aiModelInfo = (connection) => call('ai_model_info', { connection })
 export const aiChat = (requestId, connectionId, request) => call('ai_chat', { requestId, connectionId, request });
 export const aiCancel = (requestId) => call('ai_cancel', { requestId });
 /** Errores y avisos que tendría el proyecto con `files` (`{path, content}`) en memoria. */
-export const aiCheckProposal = (root, main, files) => call('ai_check_proposal', { root, main, files });
+export const aiCheckProposal = (root, main, files) => call('ai_check_project', { root, main, files });
 export const aiProjectStateLoad = (root) => call('ai_project_state_load', { root });
 export const aiProjectStateSave = (root, value) => call('ai_project_state_save', { root, value });
 export const aiRelease = () => call('ai_release');
@@ -456,7 +456,6 @@ export const acpRequest = (method, params) => call('acp_request', { method, para
 export const acpNotify = (method, params) => call('acp_notify', { method, params });
 export const acpRespond = (id, result, error) => call('acp_respond', { id, result: result ?? null, error: error ?? null });
 export const acpStop = () => call('acp_stop');
-export const acpRunning = () => call('acp_running');
 /** Punto de restauración de los ficheros de texto del proyecto (antes de cada turno). */
 export const acpSnapshot = (root) => call('acp_snapshot', { root });
 /** Ficheros que cambiaron en disco desde el punto de restauración. */

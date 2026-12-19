@@ -11,11 +11,14 @@
 // frontend, donde están las pestañas y el contenido sin guardar.
 
 pub mod acp;
+pub mod attachments;
 pub mod check;
 pub mod commands;
 pub mod connections;
 pub mod detect;
+pub mod files;
 pub mod fonts;
+pub mod project_check;
 pub mod providers;
 pub mod render;
 pub mod secrets;

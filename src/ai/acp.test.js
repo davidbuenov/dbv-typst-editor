@@ -6,8 +6,8 @@
 // =============================================================================
 
 import { describe, expect, it, vi } from 'vitest';
-import { createAcpSession, describeUpdate, insideProject, pickAuthMethod, sliceLines } from './acpSession.js';
-import { createChangesCard, createPermissionCard, permissionDiffs } from './acpView.js';
+import { createAcpSession, describeUpdate, insideProject, pickAuthMethod, pickPermissionMode, sliceLines } from '../../src/ai/acpSession.js';
+import { createChangesCard, createPermissionCard, permissionDiffs } from '../../src/ai/acpView.js';
 
 /** Transporte simulado: guarda lo que se envía y deja inyectar mensajes del agente. */
 function fakeBackend() {
@@ -206,6 +206,30 @@ describe('tarjetas de permiso y de cambios', () => {
     await expect(decision).resolves.toBe('a2');
   });
 
+  it('una pregunta de Antigravity enseña cada respuesta en su botón, no «Permitir una vez»', async () => {
+    const question = {
+      toolCall: { toolCallId: 'interaction_1a2b3c4d', title: '¿Qué tipo de isla quieres?', rawInput: {}, status: 'pending' },
+      options: [
+        { optionId: '1', kind: 'allow_once', name: 'Carrera' },
+        { optionId: '2', kind: 'allow_once', name: 'Supervivencia' },
+      ],
+    };
+    const { card, decision } = createPermissionCard(question, deps);
+    const buttons = [...card.querySelectorAll('button')];
+    expect(buttons.map((b) => b.textContent)).toEqual(['Carrera', 'Supervivencia']);
+    expect(card.querySelector('.button--primary')).toBeNull();
+    buttons[1].click();
+    await expect(decision).resolves.toBe('2');
+    expect(card.textContent).toContain('Supervivencia');
+  });
+
+  it('un permiso con dos opciones del mismo tipo usa el texto del agente solo en las repetidas', () => {
+    const codex = { toolCall: { title: 'git push' }, options: [{ optionId: 'a', kind: 'allow_always', name: 'This session' }, { optionId: 'b', kind: 'allow_always', name: 'Commands that start with git' }, { optionId: 'c', kind: 'reject_once', name: 'No' }] };
+    const labels = [...createPermissionCard(codex, deps).card.querySelectorAll('button')].map((b) => b.textContent);
+    expect(labels.slice(0, 2)).toEqual(['This session', 'Commands that start with git']);
+    expect(labels[2]).not.toBe('No');
+  });
+
   it('una edición fuera del proyecto se deniega sola', async () => {
     const outside = { ...params, toolCall: { ...params.toolCall, content: [{ type: 'diff', path: 'C:/Windows/x', oldText: '', newText: 'x' }] } };
     const { decision } = createPermissionCard(outside, deps);
@@ -223,6 +247,66 @@ describe('tarjetas de permiso y de cambios', () => {
     );
     [...card.querySelectorAll('button')].at(-1).click();
     await vi.waitFor(() => expect(undo).toHaveBeenCalledTimes(2));
+  });
+});
+
+describe('modos de permisos del agente (ACP `session/set_mode`)', () => {
+  const MODES = { currentModeId: 'auto', availableModes: [{ id: 'default', name: 'Default' }, { id: 'plan', name: 'Plan' }, { id: 'auto', name: 'Auto' }] };
+  const withModes = () => {
+    const ctx = setup();
+    const base = ctx.backend.acpRequest.getMockImplementation();
+    ctx.backend.acpRequest.mockImplementation(async (method, params) => {
+      if (method === 'session/new') return { ok: true, value: { sessionId: 's1', modes: MODES } };
+      if (method === 'session/set_mode') { ctx.backend.sent.push({ method, params }); return { ok: true, value: {} }; }
+      return base(method, params);
+    });
+    return ctx;
+  };
+
+  it('ensureSession devuelve los modos que anuncia el agente', async () => {
+    const { session } = withModes();
+    const opened = await session.ensureSession({ id: 'claude' });
+    expect(opened.modes).toEqual(MODES);
+    expect(session.modes.currentModeId).toBe('auto');
+  });
+
+  it('setMode pide session/set_mode y recuerda el modo; uno no anunciado no se pide', async () => {
+    const { backend, session } = withModes();
+    await session.ensureSession({ id: 'claude' });
+    expect(await session.setMode('default')).toBe(true);
+    expect(backend.sent.filter((m) => m.method === 'session/set_mode')).toEqual([{ method: 'session/set_mode', params: { sessionId: 's1', modeId: 'default' } }]);
+    expect(session.modes.currentModeId).toBe('default');
+    expect(await session.setMode('bypassPermissions')).toBe(false);
+    expect(backend.sent.filter((m) => m.method === 'session/set_mode')).toHaveLength(1);
+  });
+
+  it('un current_mode_update del agente actualiza el modo y llega a la interfaz', async () => {
+    const { backend, session, updates } = withModes();
+    await session.ensureSession({ id: 'claude' });
+    await backend.emit({ kind: 'notification', method: 'session/update', params: { sessionId: 's1', update: { sessionUpdate: 'current_mode_update', currentModeId: 'plan' } } });
+    expect(session.modes.currentModeId).toBe('plan');
+    expect(updates.at(-1)).toEqual({ type: 'mode', modeId: 'plan' });
+  });
+
+  it('elige el modo que pregunta y el de solo lectura, nunca uno que concede permisos solo', () => {
+    const claude = { availableModes: ['default', 'acceptEdits', 'plan', 'auto', 'bypassPermissions'].map((id) => ({ id })) };
+    const codex = { availableModes: ['read-only', 'auto', 'full-access'].map((id) => ({ id })) };
+    const permissive = { availableModes: ['auto', 'acceptEdits', 'bypassPermissions', 'full-access'].map((id) => ({ id })) };
+    expect(pickPermissionMode(claude, 'ask')).toBe('default');
+    expect(pickPermissionMode(claude, 'readOnly')).toBe('plan');
+    expect(pickPermissionMode(codex, 'ask')).toBe('read-only');
+    expect(pickPermissionMode(codex, 'readOnly')).toBe('read-only');
+    expect(pickPermissionMode(permissive, 'ask')).toBeNull();
+    expect(pickPermissionMode(permissive, 'readOnly')).toBeNull();
+    expect(pickPermissionMode(null, 'ask')).toBeNull();
+    expect(pickPermissionMode({ availableModes: [{ id: 'Plan' }] }, 'readOnly')).toBe('Plan');
+  });
+
+  it('un agente que no anuncia modos da null y setMode no hace nada', async () => {
+    const { backend, session } = setup();
+    expect((await session.ensureSession({ id: 'claude' })).modes).toBeNull();
+    expect(await session.setMode('plan')).toBe(false);
+    expect(backend.sent.some((m) => m.method === 'session/set_mode')).toBe(false);
   });
 });
 

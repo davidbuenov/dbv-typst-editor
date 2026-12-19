@@ -15,7 +15,7 @@
 //     permiso o sin él) respecto al punto de restauración, con Deshacer por
 //     fichero o todo.
 
-import { t } from '../i18n/i18n.js';
+import { t } from './i18nBridge.js';
 import { diffRegions } from './diff.js';
 
 function el(tag, className, text) {
@@ -28,6 +28,24 @@ function el(tag, className, text) {
 /** Texto de cada tipo de opción de permiso (las del agente pueden venir en inglés). */
 const OPTION_KEYS = { allow_once: 'ai.permAllowOnce', allow_always: 'ai.permAllowAlways', reject_once: 'ai.permReject', reject_always: 'ai.permRejectAlways' };
 
+/**
+ * ¿Es una pregunta al usuario y no un permiso? Antigravity manda las suyas por `session/request_permission`, con un
+ * `toolCallId` «interaction_…» y todas las respuestas como `allow_once` (el texto va en `name`). Un permiso de verdad
+ * siempre ofrece rechazar.
+ */
+export function isAgentQuestion(params) {
+  const options = params?.options ?? [];
+  const onlyAnswers = options.length > 1 && options.every((option) => option.kind === 'allow_once');
+  return onlyAnswers || (options.length > 0 && String(params?.toolCall?.toolCallId ?? '').startsWith('interaction_'));
+}
+
+/** Texto del botón: el traducido si ese tipo de opción es único; si no, el del agente, que es lo que las distingue. */
+function optionLabel(option, options, question) {
+  const repeated = options.filter((other) => other.kind === option.kind).length > 1;
+  const key = OPTION_KEYS[option.kind];
+  return option.name && (question || repeated || !key) ? option.name : key ? t(key) : String(option.optionId ?? '');
+}
+
 /** Diffs que trae una petición de permiso (`content: [{type: 'diff', path, oldText, newText}]`). */
 export function permissionDiffs(params) {
   return (params?.toolCall?.content ?? []).filter((item) => item?.type === 'diff' && item.path);
@@ -35,6 +53,7 @@ export function permissionDiffs(params) {
 
 function diffBlock(before, after) {
   const pre = el('pre', 'ai-hunk__diff');
+  pre.tabIndex = 0;
   for (const region of diffRegions(before ?? '', after ?? '')) {
     if (region.type === 'equal') continue;
     for (const line of region.removed) pre.append(el('span', 'ai-hunk__del', `- ${line}\n`));
@@ -51,9 +70,14 @@ function diffBlock(before, after) {
 export function createPermissionCard(params, { toRelative, check, isDirty }) {
   const card = el('div', 'ai-review ai-permission');
   const call = params?.toolCall ?? {};
-  card.append(el('strong', '', t('ai.permTitle')), el('p', 'ai-permission__title', call.title ?? call.kind ?? ''));
+  const question = isAgentQuestion(params);
+  card.append(el('strong', '', t(question ? 'ai.questionTitle' : 'ai.permTitle')), el('p', 'ai-permission__title', call.title ?? call.kind ?? ''));
   const command = call.rawInput?.command ?? call.rawInput?.cmd;
-  if (command) card.append(el('pre', 'ai-hunk__diff', String(command)));
+  if (command) {
+    const pre = el('pre', 'ai-hunk__diff', String(command));
+    pre.tabIndex = 0;
+    card.append(pre);
+  }
   const diffs = permissionDiffs(params);
   const outside = diffs.filter((diff) => toRelative(diff.path) === null);
   for (const diff of diffs) {
@@ -94,7 +118,7 @@ export function createPermissionCard(params, { toRelative, check, isDirty }) {
     });
   }
   for (const option of params.options ?? []) {
-    const button = el('button', `button button--compact${option.kind === 'allow_once' ? ' button--primary' : ''}`, OPTION_KEYS[option.kind] ? t(OPTION_KEYS[option.kind]) : option.name);
+    const button = el('button', `button button--compact${option.kind === 'allow_once' && !question ? ' button--primary' : ''}`, optionLabel(option, params.options, question));
     button.type = 'button';
     button.title = option.name ?? '';
     button.addEventListener('click', () => finish(option.optionId, `${t('ai.permChosen')}: ${button.textContent}`));

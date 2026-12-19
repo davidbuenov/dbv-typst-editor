@@ -115,7 +115,7 @@ impl CheckWorlds {
 
 /// Compila `main` dentro de `root` con `files` sustituidos y devuelve sus
 /// errores y avisos. Un pánico de Typst se devuelve como error, no tumba nada.
-pub fn check(worlds: &CheckWorlds, root: &str, main: &str, files: &[FileContent]) -> Result<CheckOutcome, AiError> {
+pub fn check_with(worlds: &CheckWorlds, root: &str, main: &str, files: &[FileContent]) -> Result<CheckOutcome, AiError> {
     let root = PathBuf::from(root);
     let main = PathBuf::from(main);
     let _turn = worlds.exclusive.lock().unwrap_or_else(|poisoned| poisoned.into_inner());
@@ -140,6 +140,15 @@ pub fn check(worlds: &CheckWorlds, root: &str, main: &str, files: &[FileContent]
     // vista previa; el motor de la vista previa ya la poda tras cada edición.
     world.clear_overrides();
     Ok(split_missing(result))
+}
+
+/// Igual, con el documento principal del proyecto y sin reutilizar el mundo. Es la
+/// firma que espera `commands.rs` (canónico); la aplicación usa `project_check.rs`.
+pub fn check(root: &str, files: &[FileContent]) -> Result<CheckOutcome, AiError> {
+    let project = crate::project::describe(std::path::Path::new(root)).map_err(|error| AiError::Config(error.to_string()))?;
+    let entrypoint = project.entrypoint.ok_or_else(|| AiError::Config("el proyecto no tiene documento principal".into()))?;
+    let main = PathBuf::from(&project.root).join(entrypoint);
+    check_with(&CheckWorlds::default(), &project.root, &main.to_string_lossy(), files)
 }
 
 #[cfg(test)]
@@ -168,12 +177,22 @@ mod tests {
         let main = dir.path().join("main.typ").to_string_lossy().to_string();
         let root = dir.path().to_string_lossy().to_string();
 
-        let errors = check(&worlds, &root, &main, &[file(&dir, "cap.typ", "#no-existe")]).unwrap().diagnostics;
+        let errors = check_with(&worlds, &root, &main, &[file(&dir, "cap.typ", "#no-existe")]).unwrap().diagnostics;
         assert!(errors.iter().any(|d| d.level == Level::Error && d.file.as_deref() == Some("cap.typ")), "{errors:?}");
         assert_eq!(std::fs::read_to_string(dir.path().join("cap.typ")).unwrap(), "Hola.");
 
-        let fine = check(&worlds, &root, &main, &[file(&dir, "cap.typ", "= Capítulo\nTexto.")]).unwrap().diagnostics;
+        let fine = check_with(&worlds, &root, &main, &[file(&dir, "cap.typ", "= Capítulo\nTexto.")]).unwrap().diagnostics;
         assert!(fine.iter().all(|d| d.level != Level::Error), "{fine:?}");
+    }
+
+    #[test]
+    fn sin_decir_el_principal_se_comprueba_el_del_proyecto() {
+        let dir = project(&[("main.typ", "Bien.")]);
+        let root = dir.path().to_string_lossy().to_string();
+        let errors = check(&root, &[file(&dir, "main.typ", "#no-existe")]).unwrap().diagnostics;
+        assert!(errors.iter().any(|d| d.level == Level::Error), "{errors:?}");
+        let empty = project(&[]);
+        assert!(check(&empty.path().to_string_lossy(), &[]).is_err(), "sin documento principal no hay nada que comprobar");
     }
 
     #[test]
@@ -183,7 +202,7 @@ mod tests {
         let main = dir.path().join("main.typ").to_string_lossy().to_string();
         let root = dir.path().to_string_lossy().to_string();
         let proposal = [file(&dir, "main.typ", "#include \"caps/nuevo.typ\""), file(&dir, "caps/nuevo.typ", "= Nuevo")];
-        let result = check(&worlds, &root, &main, &proposal).unwrap().diagnostics;
+        let result = check_with(&worlds, &root, &main, &proposal).unwrap().diagnostics;
         assert!(result.iter().all(|d| d.level != Level::Error), "{result:?}");
         assert!(!dir.path().join("caps").exists(), "no se crea nada en disco");
     }
@@ -199,7 +218,7 @@ mod tests {
                 let (worlds, root, main) = (worlds.clone(), root.clone(), main.clone());
                 let content = if i % 2 == 0 { "#roto(".to_string() } else { "Bien.".to_string() };
                 let file = FileContent { path: main.clone(), content };
-                std::thread::spawn(move || (i, check(&worlds, &root, &main, &[file]).unwrap().diagnostics))
+                std::thread::spawn(move || (i, check_with(&worlds, &root, &main, &[file]).unwrap().diagnostics))
             })
             .collect();
         for handle in handles {
@@ -215,8 +234,8 @@ mod tests {
         let worlds = CheckWorlds::default();
         let main = dir.path().join("main.typ").to_string_lossy().to_string();
         let root = dir.path().to_string_lossy().to_string();
-        check(&worlds, &root, &main, &[file(&dir, "main.typ", "#roto(")]).unwrap();
-        let after = check(&worlds, &root, &main, &[]).unwrap().diagnostics;
+        check_with(&worlds, &root, &main, &[file(&dir, "main.typ", "#roto(")]).unwrap();
+        let after = check_with(&worlds, &root, &main, &[]).unwrap().diagnostics;
         assert!(after.iter().all(|d| d.level != Level::Error), "{after:?}");
     }
 
@@ -248,7 +267,7 @@ mod tests {
         let main = dir.path().join("main.typ").to_string_lossy().to_string();
         let root = dir.path().to_string_lossy().to_string();
 
-        let outcome = check(&worlds, &root, &main, &[file(&dir, "main.typ", IMPORT_FALTA)]).unwrap();
+        let outcome = check_with(&worlds, &root, &main, &[file(&dir, "main.typ", IMPORT_FALTA)]).unwrap();
 
         assert_eq!(outcome.missing_packages, vec!["@preview/paquete-que-no-existe-dbv:0.0.1".to_string()]);
         assert!(outcome.diagnostics.iter().all(|d| !d.message.contains("no descarga paquetes")), "{:?}", outcome.diagnostics);
@@ -263,11 +282,11 @@ mod tests {
         let main = dir.path().join("main.typ").to_string_lossy().to_string();
         let root = dir.path().to_string_lossy().to_string();
         let proposal = [file(&dir, "main.typ", IMPORT_FALTA)];
-        assert_eq!(check(&worlds, &root, &main, &proposal).unwrap().missing_packages.len(), 1);
+        assert_eq!(check_with(&worlds, &root, &main, &proposal).unwrap().missing_packages.len(), 1);
 
         install_by_hand(cache.path(), "paquete-que-no-existe-dbv", "0.0.1", "#let f() = [Hecho]");
         worlds.release();
-        let after = check(&worlds, &root, &main, &proposal).unwrap();
+        let after = check_with(&worlds, &root, &main, &proposal).unwrap();
 
         assert!(after.missing_packages.is_empty(), "{after:?}");
         assert!(after.diagnostics.iter().all(|d| d.level != Level::Error), "{:?}", after.diagnostics);
@@ -282,9 +301,9 @@ mod tests {
         let main = dir.path().join("main.typ").to_string_lossy().to_string();
         let root = dir.path().to_string_lossy().to_string();
         let proposal = [file(&dir, "main.typ", IMPORT_FALTA)];
-        assert_eq!(check(&worlds, &root, &main, &proposal).unwrap().missing_packages.len(), 1);
+        assert_eq!(check_with(&worlds, &root, &main, &proposal).unwrap().missing_packages.len(), 1);
         install_by_hand(cache.path(), "paquete-que-no-existe-dbv", "0.0.1", "#let f() = [Hecho]");
-        let after = check(&worlds, &root, &main, &proposal).unwrap();
+        let after = check_with(&worlds, &root, &main, &proposal).unwrap();
         assert!(after.missing_packages.is_empty(), "el mundo sigue recordando que faltaba: {after:?}");
     }
 
@@ -300,12 +319,12 @@ mod tests {
         let root = dir.path().to_string_lossy().to_string();
         let proposal = [file(&dir, "main.typ", &format!("{IMPORT_FALTA}\n#include \"cap.typ\"")), file(&dir, "cap.typ", "#no-existe-de-verdad")];
 
-        let before = check(&worlds, &root, &main, &proposal).unwrap();
+        let before = check_with(&worlds, &root, &main, &proposal).unwrap();
         assert_eq!(before.missing_packages.len(), 1);
         assert!(before.diagnostics.iter().all(|d| d.level != Level::Error), "{:?}", before.diagnostics);
 
         install_by_hand(cache.path(), "paquete-que-no-existe-dbv", "0.0.1", "#let f() = [Hecho]");
-        let after = check(&worlds, &root, &main, &proposal).unwrap();
+        let after = check_with(&worlds, &root, &main, &proposal).unwrap();
         assert!(after.missing_packages.is_empty());
         assert!(after.diagnostics.iter().any(|d| d.level == Level::Error && d.file.as_deref() == Some("cap.typ")), "{:?}", after.diagnostics);
     }

@@ -77,6 +77,10 @@ export const aiWriteFile = (root, relative, content) => call('ai_write_file', { 
 export const aiDeleteCreated = (root, relative, expected) => call('ai_delete_created', { root, relative, expected });
 /** Problemas que tendría la carpeta con `files` (`{path, content}`) en memoria. */
 export const aiCheckProposal = (root, files) => call('ai_check_proposal', { root, files });
+/** Lee un fichero que el usuario eligió en el diálogo (de cualquier carpeta): imagen en base64 o texto. */
+export const aiReadAttachment = (path) => call('ai_read_attachment', { path });
+/** Guarda una imagen pegada o arrastrada, que no tiene ruta, y la devuelve como adjunto. */
+export const aiSaveClipboardImage = (mime, data, name = null) => call('ai_save_clipboard_image', { mime, data, name });
 export const aiProjectStateLoad = (root) => call('ai_project_state_load', { root });
 export const aiProjectStateSave = (root, value) => call('ai_project_state_save', { root, value });
 

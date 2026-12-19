@@ -18,7 +18,7 @@ import { createProposalApplier } from './applyProposal.js';
 import { createChatPanel, mentionedPaths } from './chatPanel.js';
 import { createConnectWizard, DEFAULT_AGENT_MODELS, resolveAgentModel } from './connectWizard.js';
 import { createInlineAi } from './inline.js';
-import { createAcpSession, insideProject } from './acpSession.js';
+import { createAcpSession, insideProject, pickPermissionMode } from './acpSession.js';
 import { createChangesCard, createPermissionCard } from './acpView.js';
 import { buildContext, estimateTokens, separationPrinciple, systemPrompt } from './context.js';
 import { adviceMessages, createModelInfoLookup, effectiveContext } from './modelAdvice.js';
@@ -1043,6 +1043,10 @@ export function createAiApp(deps) {
       const spec = agentSpec(connection);
       panel.addStep(t('ai.agentStarting').replace('{agent}', providerName(connection)));
       const session = await acp.ensureSession(spec, current.id);
+      // El agente pide permiso antes de editar o ejecutar: Claude Code arranca en `auto`, que no pregunta.
+      const askMode = pickPermissionMode(session.modes, 'ask');
+      const asks = askMode !== null && (await acp.setMode(askMode));
+      if (!asks && session.fresh) panel.addNote(t('ai.autonomy.noAskMode').replace('{agent}', providerName(connection)));
       const active = activeSource();
       const context = [
         await agentPreamble(session.fresh),

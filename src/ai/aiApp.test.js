@@ -477,7 +477,9 @@ describe('agente por ACP (RF-91)', () => {
       acpRespond: vi.fn(async () => ok(null)),
       acpRequest: vi.fn(async (method) => {
         if (method === 'initialize') return ok({ agentInfo: { name: 'claude' }, agentCapabilities: { promptCapabilities: { image: true } } });
-        if (method === 'session/new') return ok({ sessionId: 's1' });
+        // Claude Code arranca en `auto`, que edita sin preguntar.
+        if (method === 'session/new') return ok({ sessionId: 's1', modes: { currentModeId: 'auto', availableModes: [{ id: 'auto' }, { id: 'default' }] } });
+        if (method === 'session/set_mode' || method === 'session/set_config_option') return ok({});
         // Durante el turno, el agente pide permiso y espera la respuesta.
         await acpHandler({
           kind: 'request',
@@ -517,6 +519,11 @@ describe('agente por ACP (RF-91)', () => {
       { id: 'claude', command: null, model: 'claude-sonnet-5-5', reasoningEffort: 'medium' },
       'D:/p',
     );
+    // Antes de enviarle nada, la sesión pasa al modo que pide permiso.
+    const methods = agent.acpRequest.mock.calls.map(([method]) => method);
+    expect(agent.acpRequest).toHaveBeenCalledWith('session/set_mode', { sessionId: 's1', modeId: 'default' });
+    expect(methods.indexOf('session/set_mode')).toBeLessThan(methods.indexOf('session/prompt'));
+    expect(document.getElementById('panel').textContent).not.toContain('no anuncia un modo');
     const prompt = agent.acpRequest.mock.calls.find(([method]) => method === 'session/prompt')[1];
     expect(prompt.prompt[0].text).toContain('C:/datos/typst-docs/0.15.1');
     // El principio de separar presentación y contenido también llega al agente (RF-105.6).
@@ -534,6 +541,27 @@ describe('agente por ACP (RF-91)', () => {
     disk['D:/p/main.typ'] = '= Hola\n\nUno, agente.\n';
     undo.click();
     await vi.waitFor(() => expect(backend.writeFile).toHaveBeenCalledWith('D:/p/main.typ', '= Hola\n\nUno.\n', 'ai'));
+  });
+
+  it('si el agente no tiene un modo que pida permiso, la conversación lo avisa', async () => {
+    const agent = {
+      acpStop: vi.fn(async () => ok(null)),
+      acpStart: vi.fn(async () => ok(null)),
+      acpSnapshot: vi.fn(async () => ok(1)),
+      acpChanges: vi.fn(async () => ok([])),
+      acpNotify: vi.fn(async () => ok(null)),
+      acpRespond: vi.fn(async () => ok(null)),
+      acpRequest: vi.fn(async (method) => {
+        if (method === 'session/new') return ok({ sessionId: 's1' });
+        return ok(method === 'session/prompt' ? { stopReason: 'end_turn' } : {});
+      }),
+    };
+    const agentConnection = { id: 'a1', name: 'OpenCode', provider: 'agent', baseUrl: 'acp:opencode', model: 'opencode', hasKey: false };
+    const { app } = setup({ connections: [agentConnection], agent });
+    await app.onProjectOpened({ root: 'D:/p' });
+    await app.ask('hola');
+    expect(document.getElementById('panel').textContent).toContain('no anuncia un modo que pida permiso');
+    expect(agent.acpRequest.mock.calls.some(([method]) => method === 'session/set_mode')).toBe(false);
   });
 });
 

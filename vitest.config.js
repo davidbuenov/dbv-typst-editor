@@ -19,6 +19,7 @@ export default defineConfig({
   test: {
     include: ['src/**/*.test.js'],
     environment: 'jsdom',
+    setupFiles: ['./vitest.setup.js'],
     restoreMocks: true,
     reporters: ['default'],
   },

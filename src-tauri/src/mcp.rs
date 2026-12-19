@@ -36,7 +36,7 @@ use rmcp::{
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 
-use crate::ai::check::{check, CheckWorlds};
+use crate::ai::check::{check_with, CheckWorlds};
 use crate::ai::fonts::list_families;
 use crate::ai::render::{render_core, RenderSpec};
 use crate::ai::universe_packages::installed_package_docs;
@@ -146,7 +146,7 @@ impl McpEnv {
     pub fn compile_project(&self) -> Result<Value, String> {
         let project = self.project()?;
         let main = project.main.as_ref().ok_or("the project has no main document (no main.typ and none declared)")?;
-        let outcome = check(&self.checks, &project.root.to_string_lossy(), &main.to_string_lossy(), &[]).map_err(|error| format!("{error:?}"))?;
+        let outcome = check_with(&self.checks, &project.root.to_string_lossy(), &main.to_string_lossy(), &[]).map_err(|error| format!("{error:?}"))?;
         let describe_all = |level: Level| -> Vec<Value> {
             outcome
                 .diagnostics

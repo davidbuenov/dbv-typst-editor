@@ -87,6 +87,7 @@ export function renderGuide(container, { section, lang = getLanguage(), openExte
  * @returns {{close: () => void, element: HTMLElement}}
  */
 export function openGuide(options = {}) {
+  const opener = document.activeElement;
   document.querySelector('.ai-guide')?.remove();
   const overlay = document.createElement('div');
   overlay.className = 'ai-guide';
@@ -105,9 +106,11 @@ export function openGuide(options = {}) {
   close.className = 'button button--compact button--ghost ai-guide__close';
   close.textContent = '✕';
   close.title = t('action.close');
+  close.setAttribute('aria-label', t('action.close'));
   header.append(title, close);
   const content = document.createElement('div');
   content.className = 'ai-guide__content';
+  content.tabIndex = 0; // se desplaza: así se lee entera con el teclado
   card.append(header, content);
   overlay.append(card);
   document.body.append(overlay);
@@ -117,11 +120,20 @@ export function openGuide(options = {}) {
     if (event.key === 'Escape') {
       event.stopPropagation();
       dispose();
-    }
+    } else if (event.key === 'Tab') keepTabInside(event);
+  }
+  /** Con Tab no se sale de la guía. */
+  function keepTabInside(event) {
+    const items = [...overlay.querySelectorAll('a[href], button:not([disabled]), [tabindex="0"]')];
+    const edge = event.shiftKey ? items[0] : items.at(-1);
+    if (document.activeElement !== edge && overlay.contains(document.activeElement)) return;
+    event.preventDefault();
+    (event.shiftKey ? items.at(-1) : items[0]).focus();
   }
   function dispose() {
     document.removeEventListener('keydown', onKey, true);
     overlay.remove();
+    if (opener?.isConnected) opener.focus();
   }
   close.addEventListener('click', dispose);
   overlay.addEventListener('click', (event) => {

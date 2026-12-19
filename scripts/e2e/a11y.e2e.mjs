@@ -52,7 +52,7 @@ const toolbarBy = (id) => `document.querySelector('[data-action="${id}"]').click
  * darla por abierta. `root` limita la revisión a lo que esa pantalla añade.
  */
 const SCREENS = [
-  { name: 'editor y vista previa', open: '', close: '', expect: `document.querySelector('.cm-line') && document.querySelector('#preview-pages svg')` },
+  { name: 'editor y vista previa', open: '', close: '', expect: `document.querySelector('.cm-line') && document.querySelector('#preview-pages svg')`, reflow: true },
   { name: 'panel Esquema', open: click('tab-outline'), close: '', expect: visible('outline-panel'), root: '#outline-panel' },
   { name: 'panel Buscar', open: `${click('tab-search')} await wait(200); const q = document.querySelector('#search-panel input'); q.value = 'texto'; q.dispatchEvent(new Event('input', { bubbles: true })); await wait(900);`, close: '', expect: visible('search-panel'), root: '#search-panel' },
   { name: 'panel Problemas', open: click('tab-problems'), close: click('tab-files'), expect: `document.querySelector('#problems-panel .problem, #problems-panel li, #problems-panel button')`, root: '#problems-panel' },
@@ -102,7 +102,7 @@ const SCREENS = [
     expect: `document.querySelector('#ai-panel .ai-review') && document.querySelector('#ai-panel pre') && document.querySelector('#ai-panel table')`,
     root: '#ai-panel',
   },
-  { name: 'lanzador', open: `${click('btn-close-project')} await wait(400); const discard = document.querySelector('#choice-actions .button--danger'); if (discard?.checkVisibility()) discard.click(); await wait(500);`, close: '', expect: `document.querySelector('.launcher__heading')?.checkVisibility()` },
+  { name: 'lanzador', open: `${click('btn-close-project')} await wait(400); const discard = document.querySelector('#choice-actions .button--danger'); if (discard?.checkVisibility()) discard.click(); await wait(500);`, close: '', expect: `document.querySelector('.launcher__heading')?.checkVisibility()`, reflow: true },
   panel('galería de plantillas', 'template-gallery-dialog', `${click('btn-launcher-new')} await wait(800);`, { focus: ['btn-launcher-new'] }),
 ];
 
@@ -156,13 +156,16 @@ async function checkFocus(name, dialog, [opener, item, before, after]) {
 }
 
 /** A 320 px nada se sale por la derecha, salvo lo que tiene su propio desplazamiento (1.4.10). */
-async function checkReflow() {
+async function checkReflow(screen) {
   await page.viewport(320, 640);
   await page.sleep(500);
   const wide = await page.eval(`return [...document.querySelectorAll('body *')].filter((n) => n.checkVisibility() && n.getBoundingClientRect().right > innerWidth + 1
     && !(function scrolls(p) { return p && p !== document.body && (/auto|scroll/.test(getComputedStyle(p).overflowX) || scrolls(p.parentElement)); })(n))
     .filter((n, _, all) => !all.includes(n.parentElement)).map((n) => n.id ? '#' + n.id : '.' + [...n.classList].join('.'))`);
-  for (const target of new Set(wide)) addFinding('lanzador a 320 px', 'se-sale-por-la-derecha', target, 'hay que desplazarse en horizontal');
+  for (const target of new Set(wide)) addFinding(`${screen} a 320 px`, 'se-sale-por-la-derecha', target, 'hay que desplazarse en horizontal');
+  // Y el editor sigue teniendo sitio para escribir.
+  const editor = await page.eval(`const box = document.querySelector('.cm-content'); return box?.checkVisibility() ? box.getBoundingClientRect().width : null`);
+  if (editor !== null && editor < 200) addFinding(`${screen} a 320 px`, 'editor-sin-sitio', '.cm-content', `${editor} px de ancho`);
   await page.viewport(1400, 900);
 }
 
@@ -192,9 +195,9 @@ try {
     }
     await page.eval(screen.close);
     await page.sleep(100);
+    if (screen.reflow) await checkReflow(screen.name);
     if (screen.focus) await checkFocus(screen.name, screen.root.slice(1), screen.focus);
   }
-  if (!only) await checkReflow();
   const errors = page.errors();
   check('sin excepciones en la página', errors.length === 0, errors.slice(0, 3).join('\n'));
 } finally {

@@ -52,6 +52,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - **Los diálogos se manejan enteros con el teclado** (RF-137): al abrir uno, el foco entra en él; con Tab no se sale; Escape lo cierra, también en los de diferencias y conflictos, que no respondían; y al cerrar vuelve al botón que lo abrió, aunque estuviera en un menú ya cerrado. Cada diálogo y cada panel se anuncia por su título. La vista ampliada de las plantillas, que solo se abría con el ratón, tiene ahora su botón.
 - **Nombres para el lector de pantalla y el control por voz** (RF-137): el editor, los campos de fechas y participantes, el filtro de columna y el tema de partida ya dicen qué son; los botones abreviados de la barra (H1, Cite, Fig…) incluyen en su nombre lo que se ve; y el chip de problemas dice «Errores: 2» en vez de leer un símbolo. La vista previa, la ayuda, la documentación, las salidas de la terminal y de Python, las diferencias y la tabla de datos se alcanzan con Tab para desplazarlas.
 - **Intro sobre «Cerrar» en la galería de plantillas creaba un proyecto** (RF-137): la tecla se interpretaba siempre como «Usar plantilla», estuviera donde estuviera el foco.
+- **Con la ventana estrecha, o la interfaz muy ampliada, todo sigue teniendo sitio** (RF-137): por debajo de 720 px los paneles abiertos se apilan y la cabecera baja de línea. Antes las tres columnas dejaban el editor sin ancho y los botones se salían por la derecha.
+- **Controles más fáciles de acertar** (RF-137): las cruces de los paneles, los resultados de la búsqueda, los enlaces de Universe y las casillas de Problemas miden al menos 24 px. Las pestañas y la lista de ficheros de una propuesta de la IA ya no llevan un control dentro de otro, que los lectores de pantalla no sabían leer; una pestaña se cierra con Supr o `Ctrl+W`.
+- **El diff de una propuesta de la IA ensanchaba todo el panel** cuando tenía líneas largas; ahora se desplaza él solo.
 
 ---
 

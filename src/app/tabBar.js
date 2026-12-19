@@ -67,6 +67,7 @@ export function createTabBar({ containerEl, onActivate, onClose, onMove }) {
     const dot = document.createElement('span');
     dot.className = 'tab__dirty';
     dot.title = t('doc.unsaved');
+    dot.setAttribute('role', 'img');
     dot.setAttribute('aria-label', t('doc.unsaved'));
     return dot;
   }
@@ -79,6 +80,7 @@ export function createTabBar({ containerEl, onActivate, onClose, onMove }) {
     el.setAttribute('role', 'tab');
     el.setAttribute('aria-selected', String(tab.active));
     el.tabIndex = tab.active ? 0 : -1;
+    el.setAttribute('aria-keyshortcuts', 'Delete');
     el.dataset.path = tab.path;
     el.title = tab.path;
 
@@ -95,12 +97,12 @@ export function createTabBar({ containerEl, onActivate, onClose, onMove }) {
     }
     // RF-64.3: el punto de modificado, con su texto para el lector de pantalla.
     if (tab.dirty) el.append(createDirtyDot());
-    const close = document.createElement('button');
-    close.type = 'button';
+    // RF-137: una pestaña no puede contener otro control. La cruz es solo para el
+    // ratón; con el teclado se cierra con Supr o Ctrl+W, y la pestaña lo anuncia.
+    const close = document.createElement('span');
     close.className = 'tab__close';
     close.textContent = '×';
-    close.tabIndex = -1;
-    close.setAttribute('aria-label', `${t('tab.close')} ${tab.label}`);
+    close.setAttribute('aria-hidden', 'true');
     close.title = t('tab.close');
     close.addEventListener('pointerdown', (event) => event.stopPropagation());
     close.addEventListener('click', (event) => {

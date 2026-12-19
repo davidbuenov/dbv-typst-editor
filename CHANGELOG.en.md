@@ -52,6 +52,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - **Dialogs can be used entirely from the keyboard** (RF-137): opening one moves focus into it; Tab does not leave it; Escape closes it, including the diff and conflict dialogs, which did not respond; and closing it returns focus to the button that opened it, even if that was in a menu that has since closed. Every dialog and panel is announced by its title. The enlarged template view, which could only be opened with the mouse, now has its own button.
 - **Names for screen readers and voice control** (RF-137): the editor, the date and participant fields, the column filter and the base theme now say what they are; the abbreviated toolbar buttons (H1, Cite, Fig…) include in their name what is on screen; and the problems chip says “Errors: 2” instead of reading out a symbol. The preview, the help, the documentation, the terminal and Python output, the diffs and the data table can be reached with Tab to scroll them.
 - **Pressing Enter on “Close” in the template gallery created a project** (RF-137): the key was always taken as “Use template”, wherever the focus was.
+- **With a narrow window, or a much enlarged interface, everything still has room** (RF-137): below 720 px the open panels are stacked and the header wraps. The three columns used to leave the editor with no width, and buttons ran off the right edge.
+- **Controls that are easier to hit** (RF-137): the panels' close buttons, search results, Universe links and Problems checkboxes are at least 24 px. Tabs and the file list of an AI proposal no longer have one control inside another, which screen readers could not read; a tab closes with Delete or `Ctrl+W`.
+- **The diff of an AI proposal widened the whole panel** when it had long lines; now it scrolls on its own.
 
 ---
 

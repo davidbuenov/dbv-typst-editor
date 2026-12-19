@@ -250,15 +250,17 @@ export function createReviewCard({ proposal, check, setPreview, apply, onDone, o
   function renderFiles() {
     list.replaceChildren();
     for (const file of proposal.files.values()) {
-      const row = el('details', 'ai-file');
+      // RF-137: la casilla va al lado del desplegable, no dentro de su título.
+      const row = el('div', 'ai-file ai-file--choice');
+      const details = el('details', 'ai-file__details');
       const summary = el('summary', 'ai-file__summary');
       const box = document.createElement('input');
       box.type = 'checkbox';
+      box.className = 'ai-file__accept';
       box.title = t('ai.acceptFile');
       const all = file.regions.filter((r) => r.type === 'change').length;
       box.checked = file.kind === 'rename' ? file.renameAccepted !== false : file.accepted.size > 0;
       box.indeterminate = file.accepted.size > 0 && file.accepted.size < all;
-      box.addEventListener('click', (event) => event.stopPropagation());
       box.addEventListener('change', () => {
         setAll(file, box.checked);
         renderFiles();
@@ -268,8 +270,9 @@ export function createReviewCard({ proposal, check, setPreview, apply, onDone, o
       const name = el('span', 'ai-file__path', file.kind === 'rename' ? `${file.path} → ${file.newPath}` : file.path);
       const { added, removed } = fileStats(file);
       const stats = el('span', 'ai-file__stats', file.kind === 'delete' ? '' : `+${added} −${removed}`);
-      summary.append(box, kind, name, stats);
-      row.append(summary);
+      box.setAttribute('aria-label', `${t('ai.acceptFile')}: ${name.textContent}`);
+      summary.append(kind, name, stats);
+      details.append(summary);
       const body = el('div', 'ai-file__body');
       const hunks = el('div', 'ai-file__hunks');
       renderHunks(file, hunks);
@@ -292,7 +295,8 @@ export function createReviewCard({ proposal, check, setPreview, apply, onDone, o
       }
       if (file.kind !== 'create') tools.append(button(t('ai.openFile'), () => openFile(file.path)));
       body.append(hunks, tools);
-      row.append(body);
+      details.append(body);
+      row.append(box, details);
       list.append(row);
     }
   }

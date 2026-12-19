@@ -75,6 +75,11 @@ jobs:
       - name: Verificar el layout en un motor real
         run: npm run verify:layout
 
+      # RF-137: el editor con contenido real y WCAG 2.2 AA (axe, foco de los diálogos y
+      # ventana estrecha) en cada pantalla y en los 10 temas. Admite cero fallos.
+      - name: Comprobar el editor y la accesibilidad en un motor real
+        run: npm run test:e2e
+
       - name: Verificar el sidecar contra el binario real
         run: npm run verify:typst
 

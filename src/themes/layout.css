@@ -1045,6 +1045,8 @@ body.native-menus .header-menu {
   display: flex;
   gap: 8px;
   width: 100%;
+  min-height: 24px;
+  align-items: center;
   padding: 2px 4px 2px 14px;
   border: none;
   border-radius: var(--radius);
@@ -1542,8 +1544,8 @@ body.native-menus .header-menu {
 }
 
 .tab:hover .tab__close,
-.tab--active .tab__close,
-.tab__close:focus-visible {
+.tab:focus-visible .tab__close,
+.tab--active .tab__close {
   opacity: 1;
 }
 
@@ -1849,8 +1851,8 @@ button.document__lsp-badge {
 }
 
 .icon-button--small {
-  width: 22px;
-  height: 22px;
+  width: 24px;
+  height: 24px;
   font-size: 12px;
 }
 

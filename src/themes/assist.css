@@ -77,7 +77,7 @@
   font-size: 12px;
   color: var(--text-secondary);
 }
-.problems__filter { display: inline-flex; align-items: center; gap: 4px; cursor: pointer; }
+.problems__filter { min-height: 24px; display: inline-flex; align-items: center; gap: 4px; cursor: pointer; }
 .problems__summary { margin: 0; padding: 2px 10px 6px; font-size: 12px; color: var(--text-muted); }
 .problems__list { flex: 1 1 auto; min-height: 0; overflow: auto; padding: 0 6px 10px; }
 .problems__bulk { margin: 0 4px 8px; }
@@ -450,13 +450,15 @@
 .ai-review__warn { margin: 2px 0; color: var(--status-warn); }
 .ai-review__done { color: var(--text-muted); }
 .ai-file { border: 1px solid var(--border); border-radius: var(--radius); }
-.ai-file__summary { display: flex; align-items: center; gap: 6px; padding: 4px 6px; cursor: pointer; }
+.ai-file--choice { display: grid; grid-template-columns: auto minmax(0, 1fr); }
+.ai-file__accept { width: 16px; height: 16px; margin: 8px 4px 0 8px; }
+.ai-file__summary { min-height: 24px; display: flex; align-items: center; gap: 6px; padding: 4px 6px; cursor: pointer; }
 .ai-file__kind { font-size: 10px; text-transform: uppercase; padding: 0 4px; border-radius: 4px; background: var(--bg-tertiary); }
 .ai-file__kind--delete { background: var(--status-error-bg); color: var(--status-error); }
 .ai-file__kind--create { background: var(--status-ok-bg); color: var(--status-ok); }
 .ai-file__path { flex: 1 1 auto; font-family: var(--font-mono); overflow-wrap: anywhere; }
 .ai-file__stats { color: var(--text-muted); font-family: var(--font-mono); }
-.ai-file__body { padding: 4px 6px 6px; display: grid; gap: 6px; }
+.ai-file__body { padding: 4px 6px 6px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; }
 .ai-file__tools { display: flex; gap: 6px; }
 .ai-file__editor { width: 100%; min-height: 160px; font-family: var(--font-mono); font-size: 12px; background: var(--code-bg); color: var(--text-primary); border: 1px solid var(--border); border-radius: var(--radius); }
 .ai-hunk__toggle { display: flex; gap: 6px; align-items: center; color: var(--text-secondary); }
@@ -694,3 +696,29 @@
 .ai-guide__body .md-table { font-size: 12px; margin: 0.5em 0; }
 .ai-guide__body .md-table th { background: var(--bg-secondary); text-align: left; }
 .ai-guide__copy { position: relative; }
+
+/* ─── Ventana estrecha o interfaz muy ampliada (RF-137, WCAG 1.4.10) ────────
+   Con menos de 720 px —una ventana de 1400 al 200 %— tres columnas dejaban el
+   editor sin sitio. Los paneles abiertos se apilan y se llega a ellos bajando;
+   los interruptores P, E y V siguen eligiendo cuáles. Aquí, en la última hoja,
+   para ganar a las rejillas por combinación de `layout.css`. */
+@media (max-width: 720px) {
+  .workspace {
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+  }
+
+  .workspace > .splitter,
+  .app-body--ai > .splitter { display: none; }
+  .workspace > .sidebar { flex: 1 0 45vh; }
+  .workspace > .document,
+  .workspace > .preview { flex: 1 0 75vh; }
+
+  .app-body.app-body--ai { flex-direction: column; overflow-y: auto; }
+  .app-body.app-body--ai > .workspace,
+  .app-body.app-body--ai > .ai-panel { flex: 0 0 100%; width: 100%; height: auto; }
+
+  .document__bar,
+  .toolbar__group { flex-wrap: wrap; }
+}

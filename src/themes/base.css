@@ -89,6 +89,20 @@ body {
   flex: 0 0 auto;
 }
 
+/* RF-137: estrecha —o ampliada al 200-400 %—, las acciones bajan de línea en vez de
+   salirse por la derecha (WCAG 1.4.10). */
+@media (max-width: 720px) {
+  .app-header,
+  .app-header__brand,
+  .app-header__actions {
+    flex-wrap: wrap;
+  }
+
+  .app-header__actions {
+    flex: 0 1 auto;
+  }
+}
+
 /* ─── Controles ───────────────────────────────────────────────────────────── */
 .icon-button,
 .button {
@@ -1121,10 +1135,10 @@ body {
 
 .universe-card__link {
   position: absolute;
-  top: 10px;
-  right: 10px;
-  width: 20px;
-  height: 20px;
+  top: 8px;
+  right: 8px;
+  width: 24px;
+  height: 24px;
   display: flex;
   align-items: center;
   justify-content: center;

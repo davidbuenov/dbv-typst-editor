@@ -37,6 +37,8 @@ describe('barra de pestañas (RF-79)', () => {
     expect(tabs()[0].querySelector('.tab__dirty')).not.toBeNull();
     expect(tabs()[2].querySelector('.tab__badge')).not.toBeNull();
     expect(tabs()[0].title).toBe('D:/l/main.typ');
+    // RF-137: sin controles dentro de la pestaña.
+    expect(container.querySelector('.tab button, .tab [tabindex]')).toBeNull();
   });
 
   it('sin pestañas la barra se oculta', () => {

@@ -160,7 +160,7 @@ If the app is already running, `typs` reuses the same window. `brew uninstall --
   tar xzf dbv-typst-editor-bin.tar.gz && cd dbv-typst-editor-bin
   makepkg -si
   ```
-  It packages the official `.deb` without compiling anything. It lives alongside Arch's own `typst` and `tinymist` packages, appears in the launcher and opens `.typ` files. To update, repeat the same steps; to remove it, `sudo pacman -R dbv-typst-editor-bin`. It is checked on a clean Arch before being published; it has not been checked on a real Omarchy.
+  The package is not in the AUR, so `yay` and `paru` will not find it: install it with these three steps. It packages the official `.deb` without compiling anything. It lives alongside Arch's own `typst` and `tinymist` packages, appears in the launcher and opens `.typ` files. To update, repeat the same steps; to remove it, `sudo pacman -R dbv-typst-editor-bin`. It is checked on a clean Arch before being published; it has not been checked on a real Omarchy.
 
 > The Linux channel has no built-in update check — download the new version from Releases whenever you want to update. Since `v0.12.0`, the `.AppImage` carries update information: [AppImageUpdate](https://github.com/AppImageCommunity/AppImageUpdate) and compatible tools download only what changed between versions (`.zsync`).
 

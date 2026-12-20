@@ -353,7 +353,7 @@ fn typst_files(dir: &Path, out: &mut Vec<PathBuf>) {
 }
 
 fn plan_project(root: &str, moved: &[Moved], open: &[OpenDocument], write: bool) -> Result<RefsReport, AppError> {
-    let root_path = dunce::canonicalize(root).map_err(|e| AppError::Io(e.to_string()))?;
+    let root_path = crate::paths::canonicalize(root).map_err(|e| AppError::Io(e.to_string()))?;
     let root_text = path_to_string(&root_path);
     let moves: Vec<(String, String)> = moved
         .iter()
@@ -571,7 +571,7 @@ Esto "capitulos/cap1.typ" es texto, no una ruta.
     #[test]
     fn refs_apply_reescribe_el_disco_y_devuelve_las_ediciones_del_abierto() {
         let dir = tempfile::tempdir().unwrap();
-        let root = dunce::canonicalize(dir.path()).unwrap();
+        let root = crate::paths::canonicalize(dir.path()).unwrap();
         fs::create_dir(root.join("capitulos")).unwrap();
         fs::write(root.join("capitulos").join("cap1.typ"), "#image(\"img/a.png\")").unwrap();
         fs::write(root.join("otro.typ"), "#include \"cap1.typ\"").unwrap();
@@ -603,7 +603,7 @@ Esto "capitulos/cap1.typ" es texto, no una ruta.
     #[test]
     fn con_dos_documentos_abiertos_edita_los_dos_en_memoria_y_ninguno_en_disco_r_t3() {
         let dir = tempfile::tempdir().unwrap();
-        let root = dunce::canonicalize(dir.path()).unwrap();
+        let root = crate::paths::canonicalize(dir.path()).unwrap();
         fs::create_dir(root.join("capitulos")).unwrap();
         fs::write(root.join("cap1.typ"), "= Uno").unwrap();
         let main = root.join("main.typ");
@@ -635,7 +635,7 @@ Esto "capitulos/cap1.typ" es texto, no una ruta.
     #[test]
     fn un_bucle_de_enlaces_en_el_proyecto_no_cuelga_el_recorrido() {
         let dir = tempfile::tempdir().unwrap();
-        let root = dunce::canonicalize(dir.path()).unwrap();
+        let root = crate::paths::canonicalize(dir.path()).unwrap();
         fs::create_dir(root.join("partes")).unwrap();
         fs::write(root.join("partes").join("a.typ"), "#include \"../cap1.typ\"").unwrap();
         std::os::unix::fs::symlink(&root, root.join("partes").join("raiz")).unwrap();
@@ -649,7 +649,7 @@ Esto "capitulos/cap1.typ" es texto, no una ruta.
     #[test]
     fn refs_plan_no_escribe_nada() {
         let dir = tempfile::tempdir().unwrap();
-        let root = dunce::canonicalize(dir.path()).unwrap();
+        let root = crate::paths::canonicalize(dir.path()).unwrap();
         fs::write(root.join("main.typ"), "#include \"cap1.typ\"").unwrap();
         let moved = vec![Moved { from: path_to_string(&root.join("cap1.typ")), to: path_to_string(&root.join("c").join("cap1.typ")) }];
         let report = refs_plan(path_to_string(&root), moved, Vec::new()).unwrap();
@@ -667,7 +667,7 @@ Esto "capitulos/cap1.typ" es texto, no una ruta.
         use typst_layout::PagedDocument;
 
         let dir = tempfile::tempdir().unwrap();
-        let root = dunce::canonicalize(dir.path()).unwrap();
+        let root = crate::paths::canonicalize(dir.path()).unwrap();
         fs::create_dir_all(root.join("datos")).unwrap();
         fs::create_dir_all(root.join("capitulos")).unwrap();
         fs::write(root.join("datos").join("a.txt"), "hola").unwrap();
@@ -694,7 +694,7 @@ Esto "capitulos/cap1.typ" es texto, no una ruta.
     #[test]
     fn rendimiento_doscientos_ficheros_en_menos_de_un_segundo() {
         let dir = tempfile::tempdir().unwrap();
-        let root = dunce::canonicalize(dir.path()).unwrap();
+        let root = crate::paths::canonicalize(dir.path()).unwrap();
         let body: String = (0..40).map(|i| format!("= Sección {i}\n#image(\"img/f{i}.png\")\nTexto de relleno.\n")).collect();
         for i in 0..200 {
             fs::write(root.join(format!("c{i}.typ")), format!("#include \"cap.typ\"\n{body}")).unwrap();

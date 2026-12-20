@@ -141,7 +141,7 @@ impl Drop for PendingGuard {
 
 /// Dos rutas del mismo proyecto dan la misma cadena, aunque cambie la barra, las mayúsculas en Windows o el prefijo `\\?\`.
 pub fn normalize_root(path: &Path) -> String {
-    let canonical = std::fs::canonicalize(path).unwrap_or_else(|_| path.to_path_buf());
+    let canonical = crate::paths::canonicalize(path).unwrap_or_else(|_| path.to_path_buf());
     let mut text = canonical.to_string_lossy().replace('\\', "/");
     if let Some(rest) = text.strip_prefix("//?/") {
         text = rest.to_string();

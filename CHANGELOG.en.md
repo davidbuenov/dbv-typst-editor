@@ -58,6 +58,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - **Controls that are easier to hit** (RF-137): the panels' close buttons, search results, Universe links and Problems checkboxes are at least 24 px. Tabs and the file list of an AI proposal no longer have one control inside another, which screen readers could not read; a tab closes with Delete or `Ctrl+W`.
 - **The diff of an AI proposal widened the whole panel** when it had long lines; now it scrolls on its own.
 - **On Linux, the MCP server did not find the Typst documentation** (RF-113): it looked in a folder that neither the `.deb` nor the AppImage creates, and external agents got “the Typst documentation is not in this installation”. Inside the application it went unnoticed.
+- **The AI and the language server work with projects in network folders (RF-141).** On Windows, with the project in `\\server\folder` or on a network drive, Claude Code stopped responding and kept using more and more memory, Antigravity failed to start (`invalid URL escape "%3F"`) and the editor marked included chapters as missing. The app was passing them the path in an internal Windows form (`\\?\UNC\…`) that they do not understand. Recent projects, local history and conversations are kept.
+- **An internal failure of an agent is no longer reported as "The key is invalid"** (RF-141), nor does it arrive with its whole trace.
 
 ---
 

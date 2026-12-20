@@ -21,6 +21,7 @@ import {
   posFromLsp,
   shouldRequestCompletion,
   uriKey,
+  uriToPath,
 } from './lspClient.js';
 import * as backend from '../services/backend.js';
 
@@ -30,6 +31,13 @@ describe('lspClient', () => {
       expect(pathToUri('C:\\mi\\proyecto\\main.typ')).toBe('file:///C:/mi/proyecto/main.typ');
       expect(pathToUri('/home/user/doc.typ')).toBe('file:///home/user/doc.typ');
       expect(pathToUri('')).toBe('');
+    });
+
+    it('@spec RF-141 una carpeta de red va y vuelve con su servidor', () => {
+      const uri = pathToUri(String.raw`\\srv\docs\mi libro\a.typ`);
+      expect(uri).toBe('file://srv/docs/mi libro/a.typ');
+      expect(uriToPath('file://srv/docs/mi%20libro/a.typ')).toBe('//srv/docs/mi libro/a.typ');
+      expect(uriKey('file://SRV/docs/mi%20libro/a.typ')).toBe(uriKey(uri));
     });
 
     it('mapLspKind mapea tipos estándar', () => {

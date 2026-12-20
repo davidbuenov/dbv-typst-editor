@@ -25,6 +25,7 @@ pub mod engine;
 pub mod macos_menu;
 // RF-125: descripción y saneado del menú nativo (la parte pura; pintarlo está en `macos_menu`).
 pub mod native_menu;
+pub mod paths;
 pub mod platform;
 pub mod project;
 pub mod refs;

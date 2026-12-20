@@ -107,7 +107,7 @@ pub struct ChapterLink {
 /// Carpeta propuesta (relativa al proyecto, `""` = raíz) para un capítulo nuevo.
 #[tauri::command]
 pub fn chapter_folder(root: String, main_path: String, main_content: String) -> Result<String, AppError> {
-    let root = dunce::canonicalize(&root).map_err(|e| AppError::Io(e.to_string()))?;
+    let root = crate::paths::canonicalize(&root).map_err(|e| AppError::Io(e.to_string()))?;
     let main = ensure_inside(&root, Path::new(&main_path))?;
     let main_rel = relative_to(&root, &main).ok_or(AppError::InvalidPath(main_path))?;
     Ok(chapter_folder_hint(&main_rel, &main_content))
@@ -121,7 +121,7 @@ pub fn chapter_create(root: String, folder: String, file_name: String, title: St
     for segment in folder.split(['/', '\\']).filter(|s| !s.is_empty()) {
         validate_name(segment)?;
     }
-    let root = dunce::canonicalize(&root).map_err(|e| AppError::Io(e.to_string()))?;
+    let root = crate::paths::canonicalize(&root).map_err(|e| AppError::Io(e.to_string()))?;
     let dir = ensure_inside(&root, &root.join(&folder))?;
     let target = ensure_inside(&root, &dir.join(&file_name))?;
     if target.exists() {
@@ -148,7 +148,7 @@ pub fn chapter_link(
     open_content: Option<String>,
     chapter_path: String,
 ) -> Result<ChapterLink, AppError> {
-    let root = dunce::canonicalize(&root).map_err(|e| AppError::Io(e.to_string()))?;
+    let root = crate::paths::canonicalize(&root).map_err(|e| AppError::Io(e.to_string()))?;
     let main = ensure_inside(&root, Path::new(&main_path))?;
     let chapter = ensure_inside(&root, Path::new(&chapter_path))?;
     let main_rel = relative_to(&root, &main).ok_or_else(|| AppError::InvalidPath(main_path.clone()))?;
@@ -226,7 +226,7 @@ mod tests {
     #[test]
     fn crear_y_enlazar_un_capitulo_de_punta_a_punta() {
         let dir = tempfile::tempdir().unwrap();
-        let root = dunce::canonicalize(dir.path()).unwrap();
+        let root = crate::paths::canonicalize(dir.path()).unwrap();
         let root_text = path_to_string(&root);
         let main = root.join("main.typ");
         fs::write(&main, "#include \"capitulos/uno.typ\"\n").unwrap();

@@ -24,6 +24,7 @@
   - [x] **S192–S195** Accesibilidad (RF-137)
   - [x] **S196–S197** Arch y Omarchy (RF-138)
   - [x] **S198** Documentación (RF-139)
+  - [x] **`/test`** Proyectos en carpetas de red (RF-141), fallo visto por el usuario con Antigravity y Claude Code
   - Contexto: Alcance aprobado por el usuario: los cuatro primeros puntos de abajo y Archivo ▸ Salir; Tinymist (`sys.inputs`) y Flathub quedan para después. Changelogs en la raíz y nivel de comprobaciones Recomendado. Hecho antes del `/spec`: framework `dbv-specs-ops` 3.4.0 y ficheros canónicos de la IA de `dbv-tauri-starter` `template-v0.9.0` (1 629 Vitest · 657 Rust · clippy 0 · `verify:frontend` 12/12; sin probar en la ventana real). Origen de cada requisito (el detalle que manda es el de §5s):
   - **Issue #6 (`@DrPeterSchulz`, VHDL):** preferencia de ligaduras sí/no y de fuente del editor. `<=` se ve «≤» por las ligaduras de JetBrains Mono / Cascadia Code (`--font-mono`).
   - **IA del starter, piezas de interfaz (se portan a mano en `aiApp.js` y `chatPanel.js`):** nivel de autonomía, escribir mientras la IA trabaja, estado y actividad agrupada, fallos del agente con «Continuar», modelo real en uso, adjuntos (📎 y Ctrl+V). **No poner `dragDropEnabled: false`.**

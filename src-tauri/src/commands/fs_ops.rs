@@ -73,7 +73,7 @@ fn canonical_root(root: &str) -> Result<PathBuf, AppError> {
     if !root_path.is_dir() {
         return Err(AppError::InvalidPath(root.to_string()));
     }
-    dunce::canonicalize(&root_path).map_err(|e| AppError::Io(e.to_string()))
+    crate::paths::canonicalize(&root_path).map_err(|e| AppError::Io(e.to_string()))
 }
 
 /// Resuelve `target` (exista o no) y comprueba que queda dentro de `root`
@@ -91,7 +91,7 @@ pub fn ensure_inside(root: &Path, target: &Path) -> Result<PathBuf, AppError> {
             return Err(outside());
         }
     }
-    let mut resolved = dunce::canonicalize(&existing).map_err(|e| AppError::Io(e.to_string()))?;
+    let mut resolved = crate::paths::canonicalize(&existing).map_err(|e| AppError::Io(e.to_string()))?;
     for name in pending.iter().rev() {
         let piece = Path::new(name);
         if piece.components().any(|c| !matches!(c, Component::Normal(_))) {
@@ -132,7 +132,7 @@ fn collides(candidate: &Path, source: Option<&Path>) -> bool {
         return false;
     }
     match source {
-        Some(source) => match (dunce::canonicalize(candidate), dunce::canonicalize(source)) {
+        Some(source) => match (crate::paths::canonicalize(candidate), crate::paths::canonicalize(source)) {
             (Ok(a), Ok(b)) => a != b,
             _ => true,
         },
@@ -345,7 +345,7 @@ pub fn fs_copy_into(root: String, sources: Vec<String>, dest_dir: String) -> Res
     let dest = ensure_dir_inside(&root, &dest_dir)?;
     let mut checked = Vec::with_capacity(sources.len());
     for source in &sources {
-        let source_path = dunce::canonicalize(source).map_err(|_| AppError::NotFound(source.clone()))?;
+        let source_path = crate::paths::canonicalize(source).map_err(|_| AppError::NotFound(source.clone()))?;
         // Copiar una carpeta dentro de sí misma no terminaría nunca.
         if source_path.is_dir() && dest.starts_with(&source_path) {
             return Err(AppError::Denied(format!(
@@ -398,7 +398,7 @@ mod tests {
 
     fn project() -> (tempfile::TempDir, String) {
         let dir = tempfile::tempdir().unwrap();
-        let root = path_to_string(&dunce::canonicalize(dir.path()).unwrap());
+        let root = path_to_string(&crate::paths::canonicalize(dir.path()).unwrap());
         (dir, root)
     }
 

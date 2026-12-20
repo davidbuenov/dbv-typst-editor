@@ -18,6 +18,7 @@ use std::time::{SystemTime, UNIX_EPOCH};
 use serde::{Deserialize, Serialize};
 use tauri::Manager;
 
+use crate::commands::file_io::path_to_string;
 use crate::error::AppError;
 
 /// Máximo de proyectos recordados. El lanzador enseña diez; el resto sirve para
@@ -58,6 +59,19 @@ pub fn filter_existing(list: Vec<RecentProject>) -> Vec<RecentProject> {
         .collect()
 }
 
+/// Hasta la 0.15.1 las carpetas de red se guardaban como `\\?\UNC\…` (RF-141): se pasan a su forma normal y, si las
+/// dos estaban en la lista, queda la más reciente.
+fn plain_paths(list: Vec<RecentProject>) -> Vec<RecentProject> {
+    let mut result: Vec<RecentProject> = Vec::with_capacity(list.len());
+    for mut item in list {
+        item.path = path_to_string(&crate::paths::plain(Path::new(&item.path)));
+        if !result.iter().any(|seen| seen.path == item.path) {
+            result.push(item);
+        }
+    }
+    result
+}
+
 fn storage_path(app: &tauri::AppHandle) -> Result<PathBuf, AppError> {
     let dir = app
         .path()
@@ -75,7 +89,7 @@ pub(crate) fn load(app: &tauri::AppHandle) -> Result<Vec<RecentProject>, AppErro
     let raw = fs::read_to_string(&path).map_err(|error| AppError::Io(error.to_string()))?;
     // Un fichero de estado corrupto no puede impedir arrancar la aplicación:
     // se degrada a lista vacía, que la primera apertura volverá a poblar.
-    Ok(serde_json::from_str(&raw).unwrap_or_default())
+    Ok(plain_paths(serde_json::from_str(&raw).unwrap_or_default()))
 }
 
 fn save(app: &tauri::AppHandle, list: &[RecentProject]) -> Result<(), AppError> {
@@ -203,6 +217,20 @@ mod tests {
 
         assert_eq!(filtered.len(), 1);
         assert!(filtered[0].path.contains("proyecto"));
+    }
+
+    /// @spec RF-141
+    #[test]
+    fn las_carpetas_de_red_guardadas_antes_pasan_a_su_forma_normal() {
+        let list = plain_paths(vec![
+            entry(r"\\srv\docs\libro", 3),
+            entry(r"\\?\UNC\srv\docs\libro", 2),
+            entry(r"\\?\UNC\srv\docs\tesis", 1),
+            entry(r"D:\libro", 0),
+        ]);
+        let paths: Vec<&str> = list.iter().map(|item| item.path.as_str()).collect();
+        assert_eq!(paths, [r"\\srv\docs\libro", r"\\srv\docs\tesis", r"D:\libro"]);
+        assert_eq!(list[0].last_opened, 3);
     }
 
     #[test]

@@ -227,14 +227,7 @@ pub async fn tinymist_start(
     });
 
     // Enviar initialize y esperar respuesta
-    let root_uri = root_path.map(|p| {
-        let clean = p.replace('\\', "/");
-        if clean.starts_with('/') {
-            format!("file://{clean}")
-        } else {
-            format!("file:///{clean}")
-        }
-    });
+    let root_uri = root_path.map(|path| crate::paths::file_uri(&path));
 
     let init_params = json!({
         "processId": null,

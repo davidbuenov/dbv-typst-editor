@@ -14,6 +14,7 @@
 import { t, getLanguage, registerTranslations } from '../i18n/i18n.js';
 import { AI_TRANSLATIONS } from './translations.js';
 import { agentFailure } from './agentFailure.js';
+import { agentErrorKind, conciseAgentMessage } from './agentError.js';
 import { proposeNudge, runAgent } from './agentLoop.js';
 import { createProposalApplier } from './applyProposal.js';
 import { createChatPanel, mentionedPaths } from './chatPanel.js';
@@ -1533,7 +1534,7 @@ export function createAiApp(deps) {
       broken = !cancelled;
       bubble.finish();
       if (broken) {
-        const message = `${t(`ai.error.${error.kind ?? 'unknown'}`)} ${error.message}`;
+        const message = `${t(`ai.error.${agentErrorKind(error)}`)} ${conciseAgentMessage(error.message)}`;
         panel.addNote(error.kind === 'autonomy' ? message : `${message}\n${t('ai.agentHint')}`, 'error');
         current.entries.push({ role: 'note', content: message, tone: 'error' });
       } else {

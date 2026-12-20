@@ -25,13 +25,15 @@ import { isTypstPath } from '../app/paths.js';
 import { t } from '../i18n/i18n.js';
 
 /**
- * Convierte una ruta del sistema a un URI file:// según el formato LSP.
+ * Convierte una ruta del sistema a un URI file:// según el formato LSP. Una carpeta de red lleva el servidor como
+ * anfitrión (RF-141): `\\srv\docs\a.typ` → `file://srv/docs/a.typ`, igual que `paths::file_uri` en el backend.
  * @param {string} path
  * @returns {string}
  */
 export function pathToUri(path) {
   if (!path) return '';
   const clean = path.replace(/\\/g, '/');
+  if (clean.startsWith('//')) return `file:${clean}`;
   if (clean.startsWith('/')) {
     return `file://${clean}`;
   }
@@ -40,12 +42,12 @@ export function pathToUri(path) {
 
 /**
  * Inversa de `pathToUri`: `file:///C:/a%20b/x.typ` → `C:/a b/x.typ` y
- * `file:///tmp/x.typ` → `/tmp/x.typ`. Tinymist devuelve las URIs codificadas.
+ * `file:///tmp/x.typ` → `/tmp/x.typ`; con anfitrión, `file://srv/docs/x.typ` → `//srv/docs/x.typ`. Tinymist devuelve las URIs codificadas.
  * @param {string} uri
  * @returns {string}
  */
 export function uriToPath(uri) {
-  let path = String(uri ?? '').replace(/^file:\/\//, '');
+  let path = String(uri ?? '').replace(/^file:\/\/(?=[^/])/, '//').replace(/^file:\/\//, '');
   try {
     path = decodeURIComponent(path);
   } catch {
@@ -90,6 +92,7 @@ export function uriKey(uri) {
     // Un `%` suelto no es una secuencia válida: se compara tal cual.
   }
   key = key.replace(/\\/g, '/').replace(/^file:\/\/\/([A-Za-z]):/, (_, drive) => `file:///${drive.toLowerCase()}:`);
+  key = key.replace(/^file:\/\/[^/]+/, (host) => host.toLowerCase());
   return key;
 }
 

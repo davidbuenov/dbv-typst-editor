@@ -215,7 +215,7 @@ pub fn describe(path: &Path) -> Result<Project, AppError> {
     // `dunce::canonicalize`, no `fs::canonicalize`: en Windows este último
     // devuelve el prefijo de longitud extendida `\\?\`, que el sidecar `typst`
     // no resuelve bien como `--root` ("os error 2" al compilar).
-    let root = dunce::canonicalize(path).map_err(|error| AppError::Io(error.to_string()))?;
+    let root = crate::paths::canonicalize(path).map_err(|error| AppError::Io(error.to_string()))?;
     let file_names: Vec<String> = fs::read_dir(&root)
         .map_err(|error| AppError::Io(error.to_string()))?
         .filter_map(|entry| entry.ok())
@@ -258,7 +258,7 @@ fn describe_single_file(path: &Path) -> Result<Project, AppError> {
     if !has_extension(&path.to_string_lossy(), &TYPST_EXTENSIONS) {
         return Err(AppError::InvalidPath(path_to_string(path)));
     }
-    let canonical = dunce::canonicalize(path).map_err(|error| AppError::Io(error.to_string()))?;
+    let canonical = crate::paths::canonicalize(path).map_err(|error| AppError::Io(error.to_string()))?;
     let file_name = canonical
         .file_name()
         .map(|name| name.to_string_lossy().to_string())
@@ -316,8 +316,8 @@ pub fn validate_entrypoint(root: &Path, entrypoint: &str) -> Result<(), AppError
     if !target.is_file() {
         return Err(AppError::NotFound(entrypoint.to_string()));
     }
-    let canonical_root = dunce::canonicalize(root).map_err(|error| AppError::Io(error.to_string()))?;
-    let canonical = dunce::canonicalize(&target).map_err(|error| AppError::Io(error.to_string()))?;
+    let canonical_root = crate::paths::canonicalize(root).map_err(|error| AppError::Io(error.to_string()))?;
+    let canonical = crate::paths::canonicalize(&target).map_err(|error| AppError::Io(error.to_string()))?;
     if !canonical.starts_with(&canonical_root) {
         return Err(AppError::Denied(entrypoint.to_string()));
     }

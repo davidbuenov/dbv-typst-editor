@@ -52,9 +52,15 @@ fn fnv1a(text: &str) -> String {
 
 const CASE_INSENSITIVE: bool = cfg!(any(windows, target_os = "macos"));
 
-/// Clave de una ruta: sin distinguir mayúsculas donde el sistema no lo hace.
+/// Clave de una ruta: sin distinguir mayúsculas donde el sistema no lo hace. Una carpeta de red usa la de su forma
+/// literal (`\\?\UNC\…`), que es la que se guardaba hasta la 0.15.1: así no se pierden sus versiones ni sus conversaciones.
 pub(crate) fn key_of(text: &str) -> String {
-    let normalized = text.replace('\\', "/");
+    let mut normalized = text.replace('\\', "/");
+    if cfg!(windows) && !normalized.starts_with("//?/") {
+        if let Some(rest) = normalized.strip_prefix("//") {
+            normalized = format!("//?/UNC/{rest}");
+        }
+    }
     fnv1a(&if CASE_INSENSITIVE { normalized.to_lowercase() } else { normalized })
 }
 
@@ -271,9 +277,9 @@ pub fn init(base: PathBuf) {
 
 /// Ruta relativa (con `/`) de `path` dentro de `root`.
 fn relative_in(root: &Path, path: &Path) -> Option<String> {
-    let path = dunce::canonicalize(path).ok().or_else(|| {
+    let path = crate::paths::canonicalize(path).ok().or_else(|| {
         // El fichero puede no existir aún (se va a crear): su carpeta sí.
-        let parent = dunce::canonicalize(path.parent()?).ok()?;
+        let parent = crate::paths::canonicalize(path.parent()?).ok()?;
         Some(parent.join(path.file_name()?))
     })?;
     let relative = path.strip_prefix(root).ok()?;
@@ -323,7 +329,7 @@ fn relative_or_error(root: &Path, path: &str) -> Result<String, AppError> {
 pub fn history_configure(root: Option<String>, enabled: bool) -> Result<(), AppError> {
     let mut config = CONFIG.lock().map_err(|e| AppError::Io(e.to_string()))?;
     let Some(config) = config.as_mut() else { return Ok(()) };
-    config.root = root.and_then(|r| dunce::canonicalize(r).ok());
+    config.root = root.and_then(|r| crate::paths::canonicalize(r).ok());
     config.enabled = enabled;
     config.store.enforce_total(MAX_TOTAL_BYTES);
     Ok(())
@@ -378,6 +384,14 @@ mod tests {
         Version { id, reason: reason.into(), size: 10, hash: hash.into() }
     }
 
+    /// @spec RF-141
+    #[cfg(windows)]
+    #[test]
+    fn una_carpeta_de_red_conserva_su_historial_de_versiones_anteriores() {
+        assert_eq!(key_of(r"\\srv\docs\libro"), key_of(r"\\?\UNC\srv\docs\libro"));
+        assert_ne!(key_of(r"\\srv\docs\libro"), key_of(r"D:\docs\libro"));
+    }
+
     #[test]
     fn la_huella_fnv_es_estable() {
         // Valores de referencia de FNV-1a 64: si cambian, el historial de las
@@ -420,7 +434,7 @@ mod tests {
     fn guardar_listar_leer_y_seguir_un_renombrado() {
         let data = tempfile::tempdir().unwrap();
         let project = tempfile::tempdir().unwrap();
-        let root = dunce::canonicalize(project.path()).unwrap();
+        let root = crate::paths::canonicalize(project.path()).unwrap();
         let store = Store::new(data.path().join("history"));
 
         assert!(store.snapshot(&root, "cap1.typ", "= Uno".as_bytes(), "save", 1_000).unwrap());

@@ -318,7 +318,7 @@ pub fn read_file(path: String) -> Result<FilePayload, AppError> {
         return Err(AppError::NotFound(path));
     }
 
-    let canonical = dunce::canonicalize(&path_buf).map_err(|e| AppError::Io(e.to_string()))?;
+    let canonical = crate::paths::canonicalize(&path_buf).map_err(|e| AppError::Io(e.to_string()))?;
     let content = if is_typst_path(&canonical) {
         fs::read_to_string(&canonical).map_err(|e| AppError::Io(e.to_string()))?
     } else {

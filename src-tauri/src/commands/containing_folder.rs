@@ -105,7 +105,7 @@ pub async fn find_project_folder(app: tauri::AppHandle, path: String) -> Result<
             .filter_map(Result::ok)
             .collect();
     tauri::async_runtime::spawn_blocking(move || {
-        let file = dunce::canonicalize(&path).map_err(|error| AppError::Io(error.to_string()))?;
+        let file = crate::paths::canonicalize(&path).map_err(|error| AppError::Io(error.to_string()))?;
         find(&file, &recents, &broad).ok_or(AppError::InvalidPath(path))
     })
     .await

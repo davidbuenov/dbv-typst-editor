@@ -388,6 +388,8 @@ body {
 .outline__item {
   display: block;
   width: 100%;
+  /* WCAG 2.5.8: con las fuentes de Linux se quedaba en 22 px. */
+  min-height: 24px;
   padding: 4px 6px;
   padding-left: calc(6px + var(--outline-indent, 0) * 14px);
   border: none;

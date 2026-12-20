@@ -60,6 +60,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - **En Linux, el servidor MCP no encontraba la documentación de Typst** (RF-113): la buscaba en una carpeta que ni el `.deb` ni el AppImage crean, y los agentes externos recibían «the Typst documentation is not in this installation». Dentro de la aplicación no se notaba.
 - **La IA y el servidor de lenguaje funcionan con proyectos en carpetas de red (RF-141).** En Windows, con el proyecto en `\\servidor\carpeta` o en una unidad de red, Claude Code se quedaba sin responder y ocupaba memoria sin parar, Antigravity fallaba al empezar (`invalid URL escape "%3F"`) y el editor marcaba como inexistentes los capítulos incluidos. La aplicación les pasaba la ruta en una forma interna de Windows (`\\?\UNC\…`) que no entienden. Los proyectos recientes, el historial local y las conversaciones se conservan.
 - **Un fallo interno de un agente ya no se anuncia como «La clave no es válida»** (RF-141), ni llega con toda su traza.
+- **«Detener» funciona también mientras arranca un agente.** Si el agente no llegaba a abrir la sesión, el botón no hacía nada y el panel se quedaba ocupado; y si la abría, recibía el mensaje aunque ya se hubiera detenido. Ahora se cierra su proceso, no se le envía nada y el texto que estuviera en cola vuelve al cuadro. «Enviar ahora» durante el arranque no lo cierra: lo escrito va en el primer mensaje.
+- **Cambiar de conexión con un agente trabajando** deja el turno como «Detenido por el usuario», no como un error del agente.
 
 ---
 

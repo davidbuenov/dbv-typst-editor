@@ -67,6 +67,70 @@ describe('escribir a un agente mientras trabaja (RF-133)', () => {
     await ctx.done;
   });
 
+  it('«Detener» con un agente que no acaba de arrancar lo cierra y deja la app libre, sin enviarle el mensaje', async () => {
+    let fail = null;
+    const ctx = await appWithAgent({
+      backend: { acpStop: vi.fn(async () => { fail?.({ ok: false, error: { kind: 'network', message: 'cerrado' } }); return { ok: true, value: null }; }) },
+    });
+    const answer = ctx.backend.acpRequest.getMockImplementation();
+    ctx.backend.acpRequest.mockImplementation((method, params) => (method === 'session/new' ? new Promise((resolve) => (fail = resolve)) : answer(method, params)));
+    const done = ctx.app.ask('Resume el documento');
+    await vi.waitFor(() => expect(fail).not.toBeNull());
+    panelButton('Detener').click();
+    await done;
+    expect(ctx.app.isBusy()).toBe(false);
+    expect(ctx.prompts).toHaveLength(0);
+    expect(panelText()).toContain('Detenido por el usuario');
+    expect(document.querySelector('#panel .ai-note--error')).toBeNull();
+  });
+
+  it('«Detener» justo cuando el agente acaba de arrancar: no se le envía el mensaje y el siguiente abre otra sesión', async () => {
+    const ctx = await appWithAgent();
+    const answer = ctx.backend.acpRequest.getMockImplementation();
+    ctx.backend.acpRequest.mockImplementation(async (method, params) => {
+      if (method === 'session/new' && !ctx.stopped) { ctx.stopped = true; panelButton('Detener').click(); }
+      return answer(method, params);
+    });
+    await ctx.app.ask('Resume el documento');
+    expect(ctx.prompts).toHaveLength(0);
+    const again = ctx.app.ask('Ahora sí');
+    await vi.waitFor(() => expect(ctx.prompts).toHaveLength(1));
+    expect(ctx.backend.acpRequest.mock.calls.filter(([method]) => method === 'session/new')).toHaveLength(2);
+    ctx.end();
+    await again;
+  });
+
+  it('«Enviar ahora» mientras arranca no cierra el agente: lo escrito va en el primer mensaje', async () => {
+    let open = null;
+    const ctx = await appWithAgent();
+    const answer = ctx.backend.acpRequest.getMockImplementation();
+    ctx.backend.acpRequest.mockImplementation(async (method, params) => {
+      if (method === 'session/new') await new Promise((resolve) => (open = resolve));
+      return answer(method, params);
+    });
+    const done = ctx.app.ask('Resume el documento');
+    await vi.waitFor(() => expect(open).not.toBeNull());
+    const stops = ctx.backend.acpStop.mock.calls.length;
+    typeMessage('En inglés');
+    await vi.waitFor(() => expect(document.querySelector('#panel .ai-queue__now')).not.toBeNull());
+    panelNode('.ai-queue__now').click();
+    expect(ctx.backend.acpStop.mock.calls).toHaveLength(stops);
+    open();
+    await vi.waitFor(() => expect(ctx.prompts).toHaveLength(1));
+    expect(ctx.sent(0)).toContain('En inglés');
+    ctx.end();
+    await done;
+  });
+
+  it('elegir otra conexión con el agente trabajando detiene el turno: no sale como un fallo', async () => {
+    const ctx = await working({ backend: { aiSetPreferences: vi.fn(async () => ({ ok: false })) } });
+    panelNode('select.ai-panel__select').dispatchEvent(new Event('change'));
+    await ctx.done;
+    expect(ctx.backend.acpStop).toHaveBeenCalled();
+    expect(panelText()).toContain('Detenido por el usuario');
+    expect(document.querySelector('#panel .ai-note--error')).toBeNull();
+  });
+
   it('«Detener» no envía la cola: el texto vuelve al cuadro', async () => {
     const ctx = await working();
     typeMessage('Otra cosa');

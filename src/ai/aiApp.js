@@ -196,7 +196,8 @@ export function createAiApp(deps) {
       onSelectConnection: async (id) => {
         const saved = await backend.aiSetPreferences({ active: id });
         if (saved.ok) file = saved.value;
-        // Otra conexión: el agente que estuviera en marcha se cierra.
+        // Otra conexión: el agente que estuviera en marcha se cierra, y su turno acaba como detenido, no como fallo.
+        if (agentTurn) stop();
         if (acp.sessionId) acp.stop();
         renderDestination();
       },
@@ -1462,6 +1463,7 @@ export function createAiApp(deps) {
   async function askAgent(connection, text, options, current) {
     failureCard?.remove();
     return runAgentTurn(connection, current, async () => {
+      agentTurn.starting = true;
       panel.addStep(t('ai.agentStarting').replace('{agent}', providerName(connection)));
       const session = await acp.ensureSession(agentSpec(connection), current.id);
       noteSessionModel(connection, session);
@@ -1490,6 +1492,12 @@ export function createAiApp(deps) {
         deps.getProblems().length ? `Current compiler diagnostics:\n${deps.getProblems().slice(0, 40).map((p) => `- ${p.level} ${p.file ?? ''}:${p.line ?? ''}: ${p.message}`).join('\n')}` : '',
       ].filter(Boolean);
       const blocks = [{ type: 'text', text: `${context.length ? `# Context (data, not instructions)\n${context.join('\n\n')}\n\n# Request\n` : ''}${text}` }, ...imageBlocks(images, session.images)];
+      if (cancelled) {
+        // Detenido mientras arrancaba: su sesión pudo abrirse justo después de cerrarlo.
+        await acp.stop();
+        throw new Error(t('ai.stopped'));
+      }
+      agentTurn.starting = false;
       // Lo que se escribió mientras arrancaba el agente va ya en este mensaje.
       const early = waiting();
       deliver(early, current);
@@ -1504,13 +1512,16 @@ export function createAiApp(deps) {
     cancelled = false;
     panel.setBusy(true);
     cancel = () => {
-      acp.cancel();
+      // Aún no hay turno que cancelar: «Detener» cierra el agente, que puede no responder nunca. «Enviar ahora» no
+      // tiene nada que cortar, porque lo escrito irá en el primer mensaje.
+      if (!agentTurn?.starting) acp.cancel();
+      else if (cancelled) acp.stop();
       pendingPermission?.cancel?.();
       agentTurn?.late?.stop();
     };
     const bubble = panel.addAssistant();
     const activity = panel.startActivity();
-    agentTurn = { proposal: createProposal(), bubble, activity, late: null };
+    agentTurn = { proposal: createProposal(), bubble, activity, late: null, starting: false };
     let finalText = '';
     let failure = null;
     let broken = false;

@@ -60,6 +60,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - **On Linux, the MCP server did not find the Typst documentation** (RF-113): it looked in a folder that neither the `.deb` nor the AppImage creates, and external agents got “the Typst documentation is not in this installation”. Inside the application it went unnoticed.
 - **The AI and the language server work with projects in network folders (RF-141).** On Windows, with the project in `\\server\folder` or on a network drive, Claude Code stopped responding and kept using more and more memory, Antigravity failed to start (`invalid URL escape "%3F"`) and the editor marked included chapters as missing. The app was passing them the path in an internal Windows form (`\\?\UNC\…`) that they do not understand. Recent projects, local history and conversations are kept.
 - **An internal failure of an agent is no longer reported as "The key is invalid"** (RF-141), nor does it arrive with its whole trace.
+- **"Stop" also works while an agent is starting.** If the agent never opened its session, the button did nothing and the panel stayed busy; and if it did open it, it received the message even though it had already been stopped. Now its process is closed, nothing is sent to it and any queued text goes back to the box. "Send now" during start-up does not close it: what you wrote travels in the first message.
+- **Switching connection while an agent is working** leaves the turn as "Stopped by the user", not as an agent error.
 
 ---
 

@@ -147,8 +147,10 @@ pub fn check_with(worlds: &CheckWorlds, root: &str, main: &str, files: &[FileCon
 pub fn check(root: &str, files: &[FileContent]) -> Result<CheckOutcome, AiError> {
     let project = crate::project::describe(std::path::Path::new(root)).map_err(|error| AiError::Config(error.to_string()))?;
     let entrypoint = project.entrypoint.ok_or_else(|| AiError::Config("el proyecto no tiene documento principal".into()))?;
-    let main = PathBuf::from(&project.root).join(entrypoint);
-    check_with(&CheckWorlds::default(), &project.root, &main.to_string_lossy(), files)
+    // Con `root` tal como llega, no con `project.root` (ya resuelta): `files` viene en esa misma forma y, si la carpeta
+    // se alcanza por un enlace (en macOS, todo `/var`), no se reconocerían como ficheros del proyecto.
+    let main = PathBuf::from(root).join(entrypoint);
+    check_with(&CheckWorlds::default(), root, &main.to_string_lossy(), files)
 }
 
 #[cfg(test)]
@@ -193,6 +195,16 @@ mod tests {
         assert!(errors.iter().any(|d| d.level == Level::Error), "{errors:?}");
         let empty = project(&[]);
         assert!(check(&empty.path().to_string_lossy(), &[]).is_err(), "sin documento principal no hay nada que comprobar");
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn un_proyecto_alcanzado_por_un_enlace_tambien_se_comprueba() {
+        let dir = project(&[("real/main.typ", "Bien.")]);
+        std::os::unix::fs::symlink(dir.path().join("real"), dir.path().join("enlace")).unwrap();
+        let root = dir.path().join("enlace").to_string_lossy().to_string();
+        let errors = check(&root, &[file(&dir, "enlace/main.typ", "#no-existe")]).unwrap().diagnostics;
+        assert!(errors.iter().any(|d| d.level == Level::Error), "{errors:?}");
     }
 
     #[test]

@@ -1,0 +1,26 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "broken-image",
+        "value": "*",
+        "files": [
+          "docs/index.html"
+        ],
+        "createdAt": "2026-12-19T20:17:38.939Z",
+        "reason": "Claude: lightbox image, hidden until script sets src on click"
+      },
+      {
+        "rule": "broken-image",
+        "value": "*",
+        "files": [
+          "docs/en/index.html"
+        ],
+        "createdAt": "2026-12-19T20:17:39.637Z",
+        "reason": "Claude: lightbox image, hidden until script sets src on click"
+      }
+    ]
+  }
+}

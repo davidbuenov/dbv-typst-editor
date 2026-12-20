@@ -1,5 +1,5 @@
 // =============================================================================
-// DBV Typst Editor — Manual de Usuario en Español (v0.15.1)
+// DBV Typst Editor — Manual de Usuario en Español (v0.16.0)
 // Copyright (c) 2026 David Bueno Vallejo · Licencia MIT
 // Compilar desde la raíz del repositorio:
 //   typst compile --root docs docs/manual/manual-es.typ docs/manual/manual-es.pdf
@@ -11,7 +11,7 @@
   lang: "es",
   title: "DBV Typst Editor",
   subtitle: "Manual completo de usuario: redacción académica y técnica, menús, colaboración con Git, herramientas visuales, asistentes e IA opcional",
-  version: "v0.15.1",
+  version: "v0.16.0",
   badge-label: "Manual de Usuario · Español",
   author-label: "Autor",
   license-label: "Licencia",
@@ -28,7 +28,7 @@ A diferencia de un editor de código genérico, la aplicación integra el compil
   Todo proyecto creado con DBV Typst Editor es un proyecto Typst estándar. Puedes compilarlo con el binario oficial `typst compile main.typ` desde cualquier terminal, compartirlo por Git con usuarios de otros editores o empaquetarlo completo en un archivo `.dbvt` con sus fuentes propias incluidas.
 ]
 
-#shot("01-editor-live-preview.png", caption: "Vista principal dividida de DBV Typst Editor v0.15.1: árbol de proyecto, editor con sintaxis Typst y vista previa SVG compuesta en tiempo real.")
+#shot("01-editor-live-preview.png", caption: "Vista principal dividida de DBV Typst Editor: árbol de proyecto, editor con sintaxis Typst y vista previa SVG compuesta en tiempo real.")
 
 == Novedades de la versión v0.16.0
 
@@ -146,7 +146,7 @@ Toda la funcionalidad de DBV Typst Editor está accesible de forma ordenada desd
   columns: (auto, 1fr),
   headers: ("Opción (Herramientas)", "Descripción y propósito"),
   rows: (
-    ([*Conectar una IA…*], [Abre el asistente en tres vías: IA local (Ollama, LM Studio, OpenAI-compatible), Agentes por suscripción (Claude Code, Gemini CLI, Codex, Copilot CLI, Antigravity) o Nube con clave en el almacén seguro del sistema.]),
+    ([*Conectar una IA…*], [Abre el asistente en tres vías: IA local (Ollama, LM Studio, OpenAI-compatible), Agentes por suscripción (Claude Code, Gemini CLI, Codex, Copilot CLI, Antigravity, Cursor, OpenCode) o Nube con clave en el almacén seguro del sistema.]),
     ([*Aplicar plantilla…*], [Adapta un documento ya redactado a la estructura formal de una plantilla oficial o de Typst Universe conservando el contenido existente.]),
     ([*Servidor MCP…*], [Inicia, detiene y muestra los detalles del servidor Model Context Protocol integrado para conectar clientes externos al proyecto.]),
     ([*Terminal de Typst…*], [Abre la consola flotante integrada (`>_`) para ejecutar subcomandos directos del compilador oficial (`compile`, `fonts`, `query`, `--version`).]),
@@ -460,7 +460,7 @@ La integración con Inteligencia Artificial es completamente *opcional*: sin con
   rows: (
     ([*IA local* (Ollama, LM Studio, `llama.cpp`)], [Servidor en marcha y al menos un modelo descargado.], [No (100 % local)], [Gratis (CPU/GPU)]),
     ([*API en la nube* (Claude, OpenAI, Gemini, OpenRouter)], [Una clave de API emitida por el proveedor.], [Sí, contexto enviado al proveedor], [Por uso (tarifa API)]),
-    ([*Suscripción* (Agentes CLI vía ACP)], [Agente instalado con sesión abierta: Claude Code, Codex, Gemini CLI, Google Antigravity o GitHub Copilot CLI.], [Sí, a través del agente], [Incluido en tu suscripción]),
+    ([*Suscripción* (Agentes CLI vía ACP)], [Agente instalado con sesión abierta: Claude Code, Codex, Gemini CLI, Google Antigravity, GitHub Copilot CLI, Cursor u OpenCode.], [Sí, a través del agente], [Incluido en tu suscripción]),
   ),
 )
 
@@ -507,6 +507,8 @@ La clave se guarda exclusivamente en el *almacén cifrado de credenciales del si
     ([*Gemini CLI*], [Gemini CLI instalado e identificado en terminal.], [`gemini --acp`]),
     ([*Google Antigravity*], [CLI `agy` + servidor oficial `agy_acp_server` descomprimido en `%LOCALAPPDATA%\agy\acp-server` (Windows) o `~/.local/share/agy-acp-server` (macOS/Linux).], [`agy_acp_server`]),
     ([*GitHub Copilot CLI*], [CLI real (`winget install GitHub.Copilot`, `brew install --cask copilot-cli` o `npm install -g @github/copilot`). El lanzador `copilot` de VS Code no basta.], [`copilot --acp`]),
+    ([*Cursor*], [CLI de Cursor (`agent`, antes `cursor-agent`) con la sesión iniciada.], [`agent acp`]),
+    ([*OpenCode*], [OpenCode instalado y configurado; también puede usar modelos locales.], [`opencode acp`]),
   ),
 )
 

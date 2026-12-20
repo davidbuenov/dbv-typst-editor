@@ -3,8 +3,8 @@
 ## Contexto del Proyecto (Context Snapshot)
 
 * **Objetivo**: el entorno de escritorio más accesible para Typst, orientado a documento y proyecto, ligero y sin conexión.
-* **Estado actual**: **v0.16.0 en la rama `release/0.16.0`, sin push** (RF-130 a RF-141). `/spec`, `/plan`, `/build`, `/test` y `/code-simplify` hechos. Publicada: v0.15.1.
-* **Próximo paso**: pruebas a mano de la lista de abajo y `/ship`.
+* **Estado actual**: **v0.16.0 con `/ship` hecho en local, en la rama `release/0.16.0`, sin push ni tag** (RF-130 a RF-141). Publicada: v0.15.1 (GitHub y Store).
+* **Próximo paso**: publicar en GitHub cuando el usuario lo autorice: unir a `master`, push, esperar la CI en verde, tag `v0.16.0`, esperar Linux, macOS y la receta de Arch, y publicar la Release con notas EN + ES (orden en `.claude/commands/ship.md`).
 
 ## Checklist de Tareas
 
@@ -15,13 +15,16 @@
 - [x] `/code-simplify`: «Detener» mientras arranca un agente y al cambiar de conexión
 - [ ] **A mano, en la ventana real:** zoom de la interfaz; un agente en «Preguntar al modificar» y en «Automático»; doble clic desde el Explorador; recorrido completo con teclado; lector de pantalla; movimiento reducido; macOS
 - [ ] **Sin probar:** un Omarchy real (Alberto Corbi no está disponible por ahora) y el workflow de Arch en GitHub, que corre al publicar
-- [ ] `/ship`: versión en los cinco sitios, manuales, insignias de la web, número de tests del README, «Novedades» de la Store y capturas
+- [x] `/ship` en local: versión, changelogs, manuales, web, fichas y notas de la Store, y paquete `src-tauri/target/msix/dbv-typst-editor_0.16.0.0.msixbundle` (79,1 MB)
+- [ ] Push, tag y Release en GitHub; responder y cerrar el Issue #6
+- [ ] **Usuario:** instalar el `.msixbundle`, subirlo a Partner Center con `notasActualizacionStore_v0.16.0.md`, y desplegar `davidbuenov.com` (ficha editada sin commit en el repositorio `web`)
+- [ ] Opcional: capturas nuevas; las actuales son de la 0.15
 
 ## Pendiente de versiones anteriores
 
 *Sin confirmar que sigan abiertos: preguntar al usuario.*
 
-- [ ] v0.15.1: subir el `.msixbundle` a la Store, desplegar la web, y probar a mano los menús en macOS (RF-125.11), RF-126 y RF-129
+- [ ] v0.15.1 (ya está en la Store): probar a mano los menús en macOS (RF-125.11), RF-126 y RF-129
 - [ ] v0.14.0: comprobar el alias `dbv-typst-editor.exe --mcp` con el paquete instalado (`ADR-V0140-003`)
 - [ ] Probar un libro grande y `typs` en un Mac real
 - [ ] Cuenta de Apple Developer para firmar la versión de macOS
@@ -63,7 +66,7 @@
 ## 🔄 Context Snapshot / Snapshot de Contexto
 
 > **Última actualización:** 2026-12-20
-> **Punto exacto:** v0.16.0 revisada; Vitest 1 753 y cargo 671 en verde, banco de accesibilidad a cero.
+> **Punto exacto:** v0.16.0 lista para publicar; Vitest 1 753 y cargo 671 en verde, banco de accesibilidad a cero.
 > **Pendiente:** las pruebas a mano de arriba.
-> **Próximo paso:** `/ship`, cuando el usuario lo pida. No hacer push sin su permiso.
+> **Próximo paso:** push y Release, con permiso del usuario.
 > **Reglas:** primero el ADR en `memory.md`, después el cambio. Un commit por unidad de trabajo, con la aplicación arrancable.

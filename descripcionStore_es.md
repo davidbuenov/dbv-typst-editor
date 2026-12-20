@@ -21,7 +21,7 @@ Características principales:
 • Panel de navegación estructural (esquema) con clic para saltar a esa página
 • Typst Universe integrado: plantillas y paquetes de la comunidad, con licencia visible antes de instalar
 • Exportación a PDF y PNG, y empaquetado del proyecto completo en un solo fichero (.dbvt) para compartirlo
-• Asistente de IA opcional: local (Ollama, LM Studio u otro servidor compatible con OpenAI), en la nube con tu clave de API (Anthropic, OpenAI, Gemini, OpenRouter) o con tu suscripción mediante tu agente instalado (Claude Code, Codex, Gemini CLI, Copilot CLI, Google Antigravity) y selector de modelo/esfuerzo
+• Asistente de IA opcional: local (Ollama, LM Studio u otro servidor compatible con OpenAI), en la nube con tu clave de API (Anthropic, OpenAI, Gemini, OpenRouter) o con tu suscripción mediante tu agente instalado (Claude Code, Codex, Gemini CLI, Copilot CLI, Google Antigravity, Cursor, OpenCode) y selector de modelo/esfuerzo
 • La IA propone cambios, también en varios ficheros; la aplicación comprueba que compilan antes de enseñártelos y los revisas trozo a trozo, con Deshacer
 • Tú decides cuánto pregunta un agente, en cinco niveles: de fábrica lee el proyecto sin preguntar y pide permiso para modificar o ejecutar. Puedes escribirle mientras trabaja y adjuntarle imágenes y documentos
 • IA sobre la selección (Ctrl+Mayús+I) y «Explicar y arreglar» en cada error de compilación
@@ -42,13 +42,16 @@ Sin conexión a internet requerida para compilar ni editar. Typst Universe, la c
 
 ## Novedades de esta versión
 
-Versión 0.15.1: arreglos de exportación y de plantillas, y mejoras para quien usa la aplicación en inglés.
+Versión 0.16.0: la IA pregunta lo que tú decidas, y el editor muestra el código tal y como lo escribes.
 
-• Exportar a PDF ya no falla con proyectos que importan una plantilla con funciones (los errores «the character # is not valid in code» que aparecían al exportar, aunque la vista previa funcionara). Exportar PDF, PNG y el esquema compilan ahora exactamente tu documento.
-• «Mostrar en el explorador» selecciona el fichero en el Explorador de Windows, también cuando la ruta tiene espacios (antes abría la carpeta por defecto).
-• Plantillas en tu idioma: con la aplicación en inglés, artículo, informe técnico, presentación, currículum y proyecto en blanco se crean en inglés (textos, ficheros, etiquetas del formulario e idioma del documento).
-• Cerrar pestaña en el menú Archivo (Ctrl+W), para cerrar el documento activo sin tocar la barra de pestañas.
-• Motor de la aplicación (Tauri) actualizado a la última versión.
+• Cinco niveles de autonomía para los agentes de IA, desde «Preguntar todo» hasta «Total». De fábrica, leer el proyecto no pregunta; modificar y ejecutar, sí.
+• Escribe a la IA mientras trabaja, mira qué está haciendo y adjúntale imágenes y documentos con 📎 o Ctrl+V.
+• Cursor y OpenCode se suman a los agentes que puedes conectar.
+• El editor muestra <= como lo escribes, no como «≤». Las ligaduras son opcionales y puedes elegir la fuente del editor.
+• De un documento suelto a su carpeta con un clic, sin perder los cambios ni el cursor. Al abrir un .typ de un proyecto conocido se abre su carpeta.
+• Interfaz ampliable del 80 al 200 % con Ctrl +/-, texto con más contraste en los 10 temas y diálogos que se manejan enteros con el teclado.
+• Archivo ▸ Salir (Ctrl+Q).
+• Arreglos: los proyectos en carpetas de red funcionan con Claude Code y Antigravity; «Detener» responde también mientras arranca un agente; y conectar una IA ya no falla con «El sistema no puede mover el archivo a otra unidad de disco».
 
 ---
 
@@ -72,7 +75,7 @@ Versión 0.15.1: arreglos de exportación y de plantillas, y mejoras para quien 
 15. Exportación a PDF y PNG, y empaquetado del proyecto en un solo fichero (.dbvt)
 16. 10 temas curados y tema personalizado con medidor de contraste, fuente del editor a elegir e interfaz del 80 al 200 %
 17. Modo Vim opcional, micro-barra inferior (Ln/Col), números relativos y snippets con atajos de teclado y menú contextual
-18. IA opcional (local, nube o tu suscripción: Claude Code, Codex, Gemini CLI, Copilot CLI, Antigravity) con selector de modelo y esfuerzo
+18. IA opcional (local, nube o tu suscripción: Claude Code, Codex, Gemini CLI, Copilot CLI, Antigravity, Cursor, OpenCode) con selector de modelo y esfuerzo
 19. La IA propone, la aplicación comprueba que compila y tú decides trozo a trozo (Ctrl+Mayús+I y «Explicar y arreglar»)
 20. Documentación Typst offline, visor CSV/TSV, «Aplicar plantilla…», IA con Universe/páginas renderizadas y servidor MCP
 

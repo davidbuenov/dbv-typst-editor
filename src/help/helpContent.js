@@ -347,12 +347,12 @@ export const HELP_SECTIONS = [
         list: {
           es: [
             'IA local en tu equipo: Ollama, LM Studio o cualquier servidor compatible con OpenAI. Nada sale de tu equipo.',
-            'Agentes locales (por suscripción): Claude Code, Gemini CLI, Codex, Copilot CLI y Antigravity (requiere servidor ACP compatible). Usan tu suscripción a través del propio agente; cada agente incluye selector de modelo y esfuerzo de razonamiento (⚙) y mantiene su sesión ACP independiente por conversación.',
+            'Agentes locales (por suscripción): Claude Code, Gemini CLI, Codex, Copilot CLI, Cursor, OpenCode y Antigravity (este último necesita su servidor ACP). Usan tu suscripción a través del propio agente; cada agente incluye selector de modelo y esfuerzo de razonamiento (⚙) y mantiene su sesión ACP independiente por conversación.',
             'En la nube, con clave de API: Anthropic (Claude), OpenAI, Google Gemini u OpenRouter. La clave se guarda en el almacén de credenciales del sistema, nunca en un fichero.',
           ],
           en: [
             'Local AI on your computer: Ollama, LM Studio, or any OpenAI-compatible server. Nothing leaves your computer.',
-            'Local agents (subscription): Claude Code, Gemini CLI, Codex, Copilot CLI and Antigravity (requires a compatible ACP server). They use your subscription through the agent itself; each CLI agent includes a model and reasoning-effort selector (⚙) and keeps its own independent ACP session per conversation.',
+            'Local agents (subscription): Claude Code, Gemini CLI, Codex, Copilot CLI, Cursor, OpenCode and Antigravity (the last one needs its ACP server). They use your subscription through the agent itself; each CLI agent includes a model and reasoning-effort selector (⚙) and keeps its own independent ACP session per conversation.',
             'In the cloud, with an API key: Anthropic (Claude), OpenAI, Google Gemini or OpenRouter. The key is stored in the system credential store, never in a file.',
           ],
         },

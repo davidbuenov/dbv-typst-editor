@@ -3,9 +3,9 @@
 **🇪🇸 Español · [🇬🇧 English](./README.en.md)**
 
 [![Sitio Web](https://img.shields.io/badge/Sitio%20Web-davidbuenov.github.io%2Fdbv--typst--editor-2563eb?style=flat&logo=googlechrome&logoColor=white)](https://davidbuenov.github.io/dbv-typst-editor/)
-[![Releases](https://img.shields.io/badge/Releases-v0.15.1-brightgreen?logo=github)](https://github.com/davidbuenov/dbv-typst-editor/releases)
+[![Releases](https://img.shields.io/badge/Releases-v0.16.0-brightgreen?logo=github)](https://github.com/davidbuenov/dbv-typst-editor/releases)
 [![Microsoft Store](https://img.shields.io/badge/Microsoft%20Store-9PCPSVTNJMP0-0078D6?logo=microsoft&logoColor=white)](https://apps.microsoft.com/store/detail/9PCPSVTNJMP0?cid=DevShareMCLPCB)
-![Status](https://img.shields.io/badge/status-estable%20%7C%20v0.15.1-success)
+![Status](https://img.shields.io/badge/status-estable%20%7C%20v0.16.0-success)
 ![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)
 ![Windows](https://img.shields.io/badge/Windows-10%20%2F%2011%20(Microsoft%20Store)-0078D6?logo=windows&logoColor=white)
 ![macOS](https://img.shields.io/badge/macOS-Universal%20(.dmg)-000000?logo=apple&logoColor=white)
@@ -68,7 +68,7 @@ Sigue la misma filosofía que su proyecto hermano [DBV Markdown Reader](https://
 
 ## 🚦 Estado actual
 
-**Versión actual:** `v0.15.1` · **Estado:** 🟢 Estable y listo para producción
+**Versión actual:** `v0.16.0` · **Estado:** 🟢 Estable y listo para producción
 
 - 🌐 **Sitio Web Oficial:** [https://davidbuenov.github.io/dbv-typst-editor/](https://davidbuenov.github.io/dbv-typst-editor/) (con galería interactiva de capturas en alta resolución y selector bilingüe ES/EN).
 - 📘 **Manual de Usuario en Typst (PDF):** [Español](./docs/manual/manual-es.pdf) · [English](./docs/manual/manual-en.pdf) (código fuente en [`docs/manual/`](./docs/manual/)).
@@ -77,7 +77,7 @@ Sigue la misma filosofía que su proyecto hermano [DBV Markdown Reader](https://
   - 🍎 **macOS**: Archivo `.dmg` universal (compatible con Apple Silicon e Intel).
   - 🐧 **Linux**: Paquetes `.AppImage` (portable) y `.deb` (Debian/Ubuntu/Mint), y desde la `v0.16.0` receta para Arch Linux y Omarchy.
 - 🏬 **Microsoft Store:** disponible en la tienda oficial. [🛒 Consíguelo en Microsoft Store (ID 9PCPSVTNJMP0)](https://apps.microsoft.com/store/detail/9PCPSVTNJMP0?cid=DevShareMCLPCB). Si instalaste una versión previa desde la Store, asegúrate de contar con `v0.3.1` o superior (ver [`CHANGELOG.md`](./CHANGELOG.md)).
-- 🧪 **Calidad y estabilidad:** 2.265 pruebas automatizadas pasando al 100% (1.617 tests de frontend + 648 tests de backend en Rust), evaluación de la IA con modelos locales reales y validación de layout en motor Chromium/WebKit real.
+- 🧪 **Calidad y estabilidad:** 2.424 pruebas automatizadas pasando al 100% (1.753 tests de frontend + 671 tests de backend en Rust), evaluación de la IA con modelos locales reales y validación de layout en motor Chromium/WebKit real.
 - 🚀 **Novedades de las últimas versiones** (lo que hace la aplicación, agrupado por temas, está en [«Qué puede hacer»](#-qué-puede-hacer)):
   - **Tú decides cuánto pregunta la IA, sin ligaduras sorpresa, de documento suelto a carpeta y Arch Linux (v0.16.0):** cinco **niveles de autonomía** para los agentes, desde «Preguntar todo» hasta «Total» (de fábrica, leer el proyecto no pregunta; modificar y ejecutar, sí); puedes **escribirle mientras trabaja**, ver qué está haciendo y **adjuntar imágenes y documentos**; el editor muestra `<=` como se escribe y deja elegir su **fuente**; un `.typ` suelto **pasa a su carpeta** sin cerrar nada; Archivo tiene **Salir**; la interfaz se amplía hasta el 200 % y llega a los mínimos de contraste de WCAG 2.2 AA en los 10 temas; y hay **receta para Arch Linux y Omarchy**.
   - **Exportar a PDF sin errores de anclas, plantillas en inglés y «Mostrar en el explorador» que selecciona (v0.15.1):** exportar PDF/PNG y el esquema compilan ya el documento exacto, sin las anclas de sincronización que rompían plantillas con funciones (`the character # is not valid in code`); con la aplicación en inglés, las cinco plantillas genéricas se crean en inglés; en Windows, «Mostrar en el explorador» selecciona el fichero aunque la ruta tenga espacios; y en macOS **Archivo, Herramientas y Preferencias pasan a la barra de menús del sistema** (⌘,, ⌘W…), con «Cerrar pestaña» nuevo en Archivo.
@@ -213,7 +213,7 @@ Agrupado por lo que quieres hacer. El detalle de cada versión está en el [`CHA
 - **Visor de datos** CSV/TSV, y ejecución de **Python** y **JavaScript** (jogs) para figuras y datos dinámicos.
 
 ### 🤖 IA opcional: local, en la nube o con tu suscripción
-- **Tú eliges dónde vive**: un modelo local (Ollama, LM Studio, llama.cpp…) sin que nada salga de tu equipo, un proveedor con tu clave de API (Anthropic, OpenAI, Gemini, OpenRouter) o tu agente instalado con tu suscripción (**Claude Code, Gemini CLI, Codex, GitHub Copilot CLI, Google Antigravity**) mediante un diálogo unificado por categorías con selector `⚙️` de modelo y esfuerzo de razonamiento. Sin ninguna IA conectada, el editor funciona igual.
+- **Tú eliges dónde vive**: un modelo local (Ollama, LM Studio, llama.cpp…) sin que nada salga de tu equipo, un proveedor con tu clave de API (Anthropic, OpenAI, Gemini, OpenRouter) o tu agente instalado con tu suscripción (**Claude Code, Gemini CLI, Codex, GitHub Copilot CLI, Google Antigravity, Cursor, OpenCode**) mediante un diálogo unificado por categorías con selector `⚙️` de modelo y esfuerzo de razonamiento. Sin ninguna IA conectada, el editor funciona igual.
 - **Un modelo propone y tú decides**: propone cambios en uno o varios ficheros, DBV los **compila en memoria**, y tú aceptas o rechazas cada trozo, con Deshacer.
 - **Un agente te pregunta lo que tú quieras**: cinco niveles de autonomía, de «Preguntar todo» a «Total». De fábrica lee el proyecto sin preguntar, y pide permiso para modificar o ejecutar. En ningún nivel se concede sin preguntar lo que declara tocar fuera de la carpeta o un fichero con cambios sin guardar, e instalar un paquete siempre pide tu confirmación; en «Total», DBV no puede limitar lo que hace una orden una vez en marcha.
 - **Puedes seguir escribiendo mientras trabaja**, ves qué está haciendo, y le **adjuntas imágenes y documentos** con 📎 o `Ctrl+V`.
@@ -381,7 +381,7 @@ Preparación para Microsoft Store documentada en [`dbv-specs-ops/docs/MICROSOFT_
 
 ## 📋 Changelog
 
-`v0.15.1` y el historial completo desde la `v0.1.0` viven en [`CHANGELOG.md`](./CHANGELOG.md) (exportación a PDF sin anclas, plantillas en inglés, «Mostrar en el explorador» que selecciona y menús en la barra de macOS; y antes: contraste oscuro + 10 temas WCAG, Modo Vim opcional, latencia cero en refresco manual, atajos y menú contextual para snippets, apilamiento de paneles y navegación por teclado, interfaz tripartita de IA con Google Antigravity y manual bilingüe en PDF compuesto en Typst).
+`v0.16.0` y el historial completo desde la `v0.1.0` viven en [`CHANGELOG.md`](./CHANGELOG.md) (los niveles de autonomía de los agentes, escribir a la IA mientras trabaja, fuente y ligaduras del editor, de documento suelto a carpeta, accesibilidad y Arch Linux; y antes: exportación a PDF sin anclas, plantillas en inglés, «Mostrar en el explorador» que selecciona y menús en la barra de macOS; y antes: contraste oscuro + 10 temas WCAG, Modo Vim opcional, latencia cero en refresco manual, atajos y menú contextual para snippets, apilamiento de paneles y navegación por teclado, interfaz tripartita de IA con Google Antigravity y manual bilingüe en PDF compuesto en Typst).
 
 El changelog se mantiene en los dos idiomas: [Español](./CHANGELOG.md) · [English](./CHANGELOG.en.md).
 

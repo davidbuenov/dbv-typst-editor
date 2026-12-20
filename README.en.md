@@ -3,9 +3,9 @@
 **[🇪🇸 Español](./README.md) · 🇬🇧 English**
 
 [![Website](https://img.shields.io/badge/Website-davidbuenov.github.io%2Fdbv--typst--editor-2563eb?style=flat&logo=googlechrome&logoColor=white)](https://davidbuenov.github.io/dbv-typst-editor/en/)
-[![Releases](https://img.shields.io/badge/Releases-v0.15.1-brightgreen?logo=github)](https://github.com/davidbuenov/dbv-typst-editor/releases)
+[![Releases](https://img.shields.io/badge/Releases-v0.16.0-brightgreen?logo=github)](https://github.com/davidbuenov/dbv-typst-editor/releases)
 [![Microsoft Store](https://img.shields.io/badge/Microsoft%20Store-9PCPSVTNJMP0-0078D6?logo=microsoft&logoColor=white)](https://apps.microsoft.com/store/detail/9PCPSVTNJMP0?cid=DevShareMCLPCB)
-![Status](https://img.shields.io/badge/status-stable%20%7C%20v0.15.1-success)
+![Status](https://img.shields.io/badge/status-stable%20%7C%20v0.16.0-success)
 ![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)
 ![Windows](https://img.shields.io/badge/Windows-10%20%2F%2011%20(Microsoft%20Store)-0078D6?logo=windows&logoColor=white)
 ![macOS](https://img.shields.io/badge/macOS-Universal%20(.dmg)-000000?logo=apple&logoColor=white)
@@ -68,7 +68,7 @@ It follows the same philosophy as its sibling project [DBV Markdown Reader](http
 
 ## 🚦 Current status
 
-**Current version:** `v0.15.1` · **Status:** 🟢 Stable and production ready
+**Current version:** `v0.16.0` · **Status:** 🟢 Stable and production ready
 
 - 🌐 **Official Website:** [https://davidbuenov.github.io/dbv-typst-editor/en/](https://davidbuenov.github.io/dbv-typst-editor/en/) (featuring full-resolution interactive screenshot gallery and bilingual ES/EN switch).
 - 📘 **Typst-typeset User Manual (PDF):** [English](./docs/manual/manual-en.pdf) · [Español](./docs/manual/manual-es.pdf) (source files in [`docs/manual/`](./docs/manual/)).
@@ -77,7 +77,7 @@ It follows the same philosophy as its sibling project [DBV Markdown Reader](http
   - 🍎 **macOS**: Universal `.dmg` (compatible with Apple Silicon & Intel).
   - 🐧 **Linux**: `.AppImage` (portable) and `.deb` (Debian/Ubuntu/Mint) packages and, since `v0.16.0`, a recipe for Arch Linux and Omarchy.
 - 🏬 **Microsoft Store:** published on the official store. [🛒 Get it from Microsoft Store (ID 9PCPSVTNJMP0)](https://apps.microsoft.com/store/detail/9PCPSVTNJMP0?cid=DevShareMCLPCB). If you installed an earlier Store package, make sure you get `v0.3.1` or later (see [`CHANGELOG.en.md`](./CHANGELOG.en.md)).
-- 🧪 **Quality & Stability:** 2,265 automated tests passing at 100% (1,617 frontend tests + 648 Rust backend tests), AI evaluation with real local models and layout verification in real rendering engines.
+- 🧪 **Quality & Stability:** 2,424 automated tests passing at 100% (1,753 frontend tests + 671 Rust backend tests), AI evaluation with real local models and layout verification in real rendering engines.
 - 🚀 **Key Highlights:**
   - **You decide how much the AI asks, no surprise ligatures, from single document to folder, and Arch Linux (v0.16.0):** five **autonomy levels** for agents, from "Ask for everything" to "Full" (by default, reading the project does not ask; changing and running do); you can **write to it while it works**, see what it is doing and **attach images and documents**; the editor shows `<=` as typed and lets you choose its **font**; a single `.typ` **moves to its folder** without closing anything; File has **Quit**; the interface scales up to 200% and reaches the WCAG 2.2 AA contrast minimums in all 10 themes; and there is a **recipe for Arch Linux and Omarchy**.
   - **PDF export without anchor errors, English templates and a "Reveal in file manager" that selects (v0.15.1):** PDF/PNG export and the outline now compile the exact document, without the sync anchors that broke templates with functions (`the character # is not valid in code`); with the app in English, the five generic templates are created in English; on Windows, "Reveal in file manager" selects the file even when the path contains spaces; and on macOS **File, Tools and Preferences move to the system menu bar** (⌘,, ⌘W…), with a new "Close tab" in File.
@@ -213,7 +213,7 @@ Grouped by what you want to do. Each version’s detail is in the [`CHANGELOG`](
 - **Data viewer** for CSV/TSV, and running **Python** and **JavaScript** (jogs) for figures and dynamic data.
 
 ### 🤖 Optional AI: local, cloud or your subscription
-- **You choose where it lives**: a local model (Ollama, LM Studio, llama.cpp…) with nothing leaving your computer, a provider with your API key (Anthropic, OpenAI, Gemini, OpenRouter) or your installed agent with your subscription (**Claude Code, Gemini CLI, Codex, GitHub Copilot CLI, Google Antigravity**) via a unified three-track dialog with `⚙️` model and reasoning-effort selector. With no AI connected, the editor works the same.
+- **You choose where it lives**: a local model (Ollama, LM Studio, llama.cpp…) with nothing leaving your computer, a provider with your API key (Anthropic, OpenAI, Gemini, OpenRouter) or your installed agent with your subscription (**Claude Code, Gemini CLI, Codex, GitHub Copilot CLI, Google Antigravity, Cursor, OpenCode**) via a unified three-track dialog with `⚙️` model and reasoning-effort selector. With no AI connected, the editor works the same.
 - **A model proposes and you decide**: it proposes changes in one or several files, DBV **compiles them in memory**, and you accept or reject each hunk, with Undo.
 - **An agent asks as much as you want**: five autonomy levels, from "Ask for everything" to "Full". By default it reads the project without asking, and asks before changing or running anything. At no level is something granted without asking if the agent declares that it touches anything outside the folder or a file with unsaved changes, and installing a package always needs your confirmation; in "Full", DBV cannot limit what a command does once it is running.
 - **You can keep writing while it works**, see what it is doing, and **attach images and documents** with 📎 or `Ctrl+V`.
@@ -381,7 +381,7 @@ Microsoft Store preparation checklist documented in [`dbv-specs-ops/docs/MICROSO
 
 ## 📋 Changelog
 
-`v0.15.1` and the full version history since `v0.1.0` are documented in [`CHANGELOG.en.md`](./CHANGELOG.en.md) (PDF export without anchors, English templates, a "Reveal in file manager" that selects, and macOS menu-bar menus; and before: dark contrast + 10 WCAG themes, optional Vim mode, zero typing latency in Manual Refresh, snippet keybindings & context menu, floating panel stacking & keyboard navigation, tripartite AI UI with Google Antigravity, and bilingual Typst-typeset PDF User Manual).
+`v0.16.0` and the full version history since `v0.1.0` are documented in [`CHANGELOG.en.md`](./CHANGELOG.en.md) (autonomy levels for agents, writing to the AI while it works, editor font and ligatures, from single document to folder, accessibility and Arch Linux; and before: PDF export without anchors, English templates, a "Reveal in file manager" that selects, and macOS menu-bar menus; and before: dark contrast + 10 WCAG themes, optional Vim mode, zero typing latency in Manual Refresh, snippet keybindings & context menu, floating panel stacking & keyboard navigation, tripartite AI UI with Google Antigravity, and bilingual Typst-typeset PDF User Manual).
 
 The changelog is maintained in both languages: [English](./CHANGELOG.en.md) · [Español](./CHANGELOG.md).
 

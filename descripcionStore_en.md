@@ -21,7 +21,7 @@ Key features:
 • Structural outline panel with click-to-jump to that page
 • Built-in Typst Universe: community templates and packages, with the license shown before installing
 • Export to PDF and PNG, and packing the whole project into a single file (.dbvt) to share it
-• Optional AI assistant: local (Ollama, LM Studio or any OpenAI-compatible server), cloud with your own API key (Anthropic, OpenAI, Gemini, OpenRouter), or your subscription through your installed agent (Claude Code, Codex, Gemini CLI, Copilot CLI, Google Antigravity) with a model and reasoning selector
+• Optional AI assistant: local (Ollama, LM Studio or any OpenAI-compatible server), cloud with your own API key (Anthropic, OpenAI, Gemini, OpenRouter), or your subscription through your installed agent (Claude Code, Codex, Gemini CLI, Copilot CLI, Google Antigravity, Cursor, OpenCode) with a model and reasoning selector
 • The AI proposes changes, across several files too; the app checks they compile before showing them and you review them hunk by hunk, with Undo
 • You decide how much an agent asks, in five levels: by default it reads the project without asking, and asks before changing or running anything. You can write to it while it works and attach images and documents
 • AI on the selection (Ctrl+Shift+I) and "Explain and fix" on every compile error
@@ -42,13 +42,16 @@ No internet connection required to compile or edit. Typst Universe, the manual u
 
 ## What's new in this version
 
-Version 0.15.1: export and template fixes, plus improvements for people who use the app in English.
+Version 0.16.0: the AI asks as much as you decide, and the editor shows code exactly as you type it.
 
-• Exporting to PDF no longer fails on projects that import a template with functions (the "the character # is not valid in code" errors that appeared on export even though the preview worked). PDF export, PNG export and the outline now compile exactly your document.
-• "Reveal in file manager" selects the file in Windows Explorer, also when the path contains spaces (it used to open the default folder instead).
-• Templates in your language: with the app in English, paper, technical report, presentation, CV and blank project are created in English (texts, file names, form labels and document language).
-• Close tab in the File menu (Ctrl+W), to close the active document without touching the tab bar.
-• The app engine (Tauri) was updated to the latest version.
+• Five autonomy levels for AI agents, from "Ask for everything" to "Full". By default, reading the project does not ask; changing files and running commands do.
+• Write to the AI while it works, see what it is doing, and attach images and documents with 📎 or Ctrl+V.
+• Cursor and OpenCode join the agents you can connect.
+• The editor shows <= as you type it, not as "≤". Ligatures are optional and you can choose the editor font.
+• Go from a single document to its folder in one click, keeping your changes and cursor. Opening a .typ from a known project opens its folder.
+• Interface size from 80 to 200% with Ctrl +/-, stronger text contrast in all 10 themes, and dialogs you can use entirely from the keyboard.
+• File ▸ Quit (Ctrl+Q).
+• Fixes: projects in network folders work with Claude Code and Antigravity; "Stop" also responds while an agent is starting; and connecting an AI no longer fails with "The system cannot move the file to a different disk drive".
 
 ---
 
@@ -72,7 +75,7 @@ Version 0.15.1: export and template fixes, plus improvements for people who use 
 15. Export to PDF and PNG, and packing the project into a single file (.dbvt)
 16. 10 curated themes and custom theme editor with a contrast meter, choice of editor font, and interface size from 80 to 200%
 17. Optional Vim mode, bottom status bar (Ln/Col), relative line numbers, and snippet keybindings + context menu
-18. Optional AI (local, cloud, or your subscription: Claude Code, Codex, Gemini CLI, Copilot CLI, Antigravity) with model & reasoning selector
+18. Optional AI (local, cloud, or your subscription: Claude Code, Codex, Gemini CLI, Copilot CLI, Antigravity, Cursor, OpenCode) with model & reasoning selector
 19. AI proposes compiled changes you review hunk by hunk (Ctrl+Shift+I inline actions and "Explain and fix" on errors)
 20. Offline Typst docs, CSV/TSV viewer, "Apply template…", Universe/page-aware AI, and read-only MCP server
 

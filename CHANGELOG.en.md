@@ -13,6 +13,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.16.0] - 2026-12-20
+
 ### Added
 
 - **Cursor and OpenCode as agents.** “Connect an AI” detects them when installed (`agent acp` or `cursor-agent acp`, and `opencode acp`) and links to their installation page when not.

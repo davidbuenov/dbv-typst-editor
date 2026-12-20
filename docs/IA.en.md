@@ -10,7 +10,7 @@ The AI assistant in **DBV Typst Editor** is **optional**. With nothing configure
 | --- | --- | --- | --- |
 | **A local AI** (Ollama, LM Studio, llama.cpp…) | The server program and at least one downloaded model | No | No (it uses your CPU/GPU and disk) |
 | **Claude, ChatGPT, Gemini or OpenRouter with an API key** | An API key from that provider | Yes, to the provider | Yes, pay-per-use at the provider's rates |
-| **My subscription** (Claude Pro/Max, ChatGPT Plus, Gemini / Google One, Copilot) | That service's **agent** installed and signed in: Claude Code, Codex, Gemini CLI, Google Antigravity or GitHub Copilot CLI | Yes, to the agent's service | Covered by your subscription |
+| **My subscription** (Claude Pro/Max, ChatGPT Plus, Gemini / Google One, Copilot) | That service's **agent** installed and signed in: Claude Code, Codex, Gemini CLI, Google Antigravity, GitHub Copilot CLI, Cursor or OpenCode | Yes, to the agent's service | Covered by your subscription |
 
 > ⚠️ **A subscription is not an API key.** Paying for Claude Pro, ChatGPT Plus or Gemini does not give you an API key (those are bought separately). With a subscription, the route is the **installed agent** (third row).
 
@@ -175,8 +175,10 @@ If you pay for **Claude Pro/Max, ChatGPT Plus, Gemini / Google One or GitHub Cop
 | **Gemini CLI** | Gemini CLI | `gemini --acp` |
 | **Google Antigravity** | Antigravity CLI (`agy`) **and its ACP server** (`agy_acp_server`, installed separately: [see below](#google-antigravity-installing-its-acp-server)) | `agy_acp_server` |
 | **GitHub Copilot CLI** | Copilot CLI (the `copilot` command that comes with VS Code is **not enough**: [see below](#github-copilot-vs-codes-copilot-command-is-not-the-cli)) | `copilot --acp` |
+| **Cursor** | Cursor CLI (`agent`, formerly `cursor-agent`), signed in | `agent acp` |
+| **OpenCode** | OpenCode; it can also use local models, depending on how you set it up | `opencode acp` |
 
-Install links: [Claude Code](https://docs.anthropic.com/en/docs/claude-code/setup) · [Codex](https://github.com/openai/codex) · [Gemini CLI](https://github.com/google-gemini/gemini-cli) · [Antigravity CLI](https://antigravity.google/product/antigravity-cli) · [Copilot CLI](https://docs.github.com/en/copilot/how-tos/copilot-cli/set-up-copilot-cli/install-copilot-cli) · [Node.js](https://nodejs.org).
+Install links: [Claude Code](https://docs.anthropic.com/en/docs/claude-code/setup) · [Codex](https://github.com/openai/codex) · [Gemini CLI](https://github.com/google-gemini/gemini-cli) · [Antigravity CLI](https://antigravity.google/product/antigravity-cli) · [Copilot CLI](https://docs.github.com/en/copilot/how-tos/copilot-cli/set-up-copilot-cli/install-copilot-cli) · [Cursor CLI](https://cursor.com/cli) · [OpenCode](https://opencode.ai/docs/) · [Node.js](https://nodejs.org).
 
 **Steps:**
 

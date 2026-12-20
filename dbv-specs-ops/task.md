@@ -3,8 +3,8 @@
 ## Contexto del Proyecto (Context Snapshot)
 
 * **Objetivo**: el entorno de escritorio más accesible para Typst, orientado a documento y proyecto, ligero y sin conexión.
-* **Estado actual**: **v0.16.0 con `/ship` hecho en local, en la rama `release/0.16.0`, sin push ni tag** (RF-130 a RF-141). Publicada: v0.15.1 (GitHub y Store).
-* **Próximo paso**: publicar en GitHub cuando el usuario lo autorice: unir a `master`, push, esperar la CI en verde, tag `v0.16.0`, esperar Linux, macOS y la receta de Arch, y publicar la Release con notas EN + ES (orden en `.claude/commands/ship.md`).
+* **Estado actual**: **v0.16.0 publicada el 2026-12-20** en GitHub (Linux, macOS y receta de Arch), Microsoft Store y Homebrew. Issue #6 respondido y cerrado.
+* **Próximo paso**: las pruebas a mano de abajo; lo que falle, en una 0.16.1.
 
 ## Checklist de Tareas
 
@@ -14,10 +14,11 @@
 - [x] `/test`: proyectos en carpetas de red (RF-141)
 - [x] `/code-simplify`: «Detener» mientras arranca un agente y al cambiar de conexión
 - [ ] **A mano, en la ventana real:** zoom de la interfaz; un agente en «Preguntar al modificar» y en «Automático»; doble clic desde el Explorador; recorrido completo con teclado; lector de pantalla; movimiento reducido; macOS
-- [ ] **Sin probar:** un Omarchy real (Alberto Corbi no está disponible por ahora) y el workflow de Arch en GitHub, que corre al publicar
+- [ ] **Sin probar:** un Omarchy real (Alberto Corbi no está disponible por ahora) y el `.dmg` instalado en un Mac
 - [x] `/ship` en local: versión, changelogs, manuales, web, fichas y notas de la Store, y paquete `src-tauri/target/msix/dbv-typst-editor_0.16.0.0.msixbundle` (79,1 MB)
-- [ ] Push, tag y Release en GitHub; responder y cerrar el Issue #6
-- [ ] **Usuario:** instalar el `.msixbundle`, subirlo a Partner Center con `notasActualizacionStore_v0.16.0.md`, y desplegar `davidbuenov.com` (ficha editada sin commit en el repositorio `web`)
+- [x] Push, tag y Release en GitHub; Issue #6. El tag `v0.16.0` es `4a460b1`; el `.dmg` se generó desde `7360933`, que solo añade el arreglo de un test que fallaba en macOS
+- [x] Microsoft Store: publicada por el usuario
+- [ ] **Usuario:** desplegar `davidbuenov.com` (ficha editada sin commit en el repositorio `web`)
 - [ ] Opcional: capturas nuevas; las actuales son de la 0.15
 
 ## Pendiente de versiones anteriores
@@ -66,7 +67,7 @@
 ## 🔄 Context Snapshot / Snapshot de Contexto
 
 > **Última actualización:** 2026-12-20
-> **Punto exacto:** v0.16.0 lista para publicar; Vitest 1 753 y cargo 671 en verde, banco de accesibilidad a cero.
+> **Punto exacto:** v0.16.0 publicada; Vitest 1 753 y cargo 671 en verde, banco de accesibilidad a cero.
 > **Pendiente:** las pruebas a mano de arriba.
-> **Próximo paso:** push y Release, con permiso del usuario.
+> **Próximo paso:** lo que salga de las pruebas a mano.
 > **Reglas:** primero el ADR en `memory.md`, después el cambio. Un commit por unidad de trabajo, con la aplicación arrancable.

@@ -6,7 +6,7 @@
 
 ## 🎯 Contexto Activo
 
-- **Estado (2026-12-20):** v0.16.0 en la rama `release/0.16.0`, con el ciclo completo hecho en local (`SPECIFICATIONS.md` §5s, RF-130 a RF-141). Falta publicarla. Última versión publicada: v0.15.1.
+- **Estado (2026-12-20):** v0.16.0 publicada en GitHub, Microsoft Store y Homebrew (`SPECIFICATIONS.md` §5s, RF-130 a RF-141).
 - **Dos ordenadores (Windows y Mac):** GitHub es la única fuente de verdad; `git pull` al empezar, sin rutas absolutas en el repositorio, releases siempre desde el PC (`ADR-WORKFLOW-001`).
 - **IA canónica:** los ficheros compartidos con `dbv-tauri-starter` se cambian allí y se traen; aquí solo se adaptan `aiApp.js`, `chatPanel.js`, `translations.js`, `agentError.js` y `autonomy.js`.
 
@@ -83,6 +83,7 @@
 - Un cambio de prompt se mide antes y después. Una evaluación larga guarda tras cada tarea y tiene tiempo límite.
 
 **Publicar y trabajar en Windows**
+- La CI no corre en macOS: un test de rutas debe pasar también con la carpeta alcanzada por un enlace (`/var` en Mac). No publicar el borrador hasta que estén Linux **y** macOS; si falta uno, `release-macos.yml` con `draft=false` lo añade y después se relanza `update-homebrew-tap.yml`.
 - La versión vive en cinco sitios, incluido `package-lock.json`. Antes de empaquetar, buscar cada novedad del changelog en la ayuda y las guías: en la 0.16.0 faltaban Cursor y OpenCode. Si una versión no llega a la Store, las novedades de la siguiente cubren las dos.
 - Python dentro de un heredoc de bash corrompe las barras invertidas: para código con escapes, la herramienta de edición.
 - Una prueba de shell mal escapada confirma cosas falsas: mirar qué recibió el proceso.

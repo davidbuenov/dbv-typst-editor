@@ -82,6 +82,6 @@ ADDITIONAL TECHNICAL CONTEXT:
 - [x] `AppxManifest.xml` con `Version="0.16.0.0"`, un único `<Extensions>`, la asociación `.typ` y `Alias="dbv-typst-editor.exe"`. *(verificado)*
 - [x] `src-tauri\target\msix\dbv-typst-editor_0.16.0.0.msixbundle`: **79,1 MB** (82.950.426 bytes), del orden de la 0.15.1. *(verificado)*
 - [ ] Instalar el `.msixbundle` en local (certificado de pruebas + `signtool` + `Add-AppxPackage`) y pasar la guía de prueba de 2 minutos.
-- [ ] En Partner Center → Envíos → Paquetes: subir `src-tauri/target/msix/dbv-typst-editor_0.16.0.0.msixbundle`.
+- [x] En Partner Center → Envíos → Paquetes: subir `src-tauri/target/msix/dbv-typst-editor_0.16.0.0.msixbundle`.
 - [ ] En Partner Center → Descripciones de la Store: copiar `descripcionStore_es.md` y `descripcionStore_en.md` (Descripción, Novedades y Características cambian en esta versión).
 - [ ] Opcional: capturas nuevas. Las de `docs/screenshots/` son de la 0.15 y no enseñan los niveles de autonomía ni los adjuntos.
